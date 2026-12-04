@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sonic — 850+ UI sounds from pure code</title>
+<title>Sonic | 850+ UI sounds from pure code</title>
 <meta name="description" content="850+ interaction sounds synthesized with the Web Audio API. No audio files, no dependencies. npm install sonic-flow and call play().">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)">
@@ -12,14 +12,14 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://sonic.uxasim.com/">
 <meta property="og:site_name" content="Sonic">
-<meta property="og:title" content="Sonic — 850+ UI sounds from pure code">
+<meta property="og:title" content="Sonic | 850+ UI sounds from pure code">
 <meta property="og:description" content="Interaction sounds synthesized with the Web Audio API. No audio files, no dependencies.">
 <meta property="og:image" content="https://sonic.uxasim.com/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Sonic — the sound layer your product deserves.">
+<meta property="og:image:alt" content="Sonic, the sound layer your product deserves.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Sonic — 850+ UI sounds from pure code">
+<meta name="twitter:title" content="Sonic | 850+ UI sounds from pure code">
 <meta name="twitter:description" content="Interaction sounds synthesized with the Web Audio API. No audio files, no dependencies.">
 <meta name="twitter:image" content="https://sonic.uxasim.com/og.png">
 
@@ -566,7 +566,7 @@ input[type="range"]:focus-visible { outline-offset: 4px; }
       </div>
       <div class="pad-wrap">
         <div class="pad" id="pad" role="group" aria-label="Sound pad"></div>
-        <p class="pad-caption"><span class="keys">Click a pad, or press 1–9 on your keyboard.</span><span class="touch">Tap a pad to hear it.</span></p>
+        <p class="pad-caption"><span class="keys">Click a pad, or press 1 to 9 on your keyboard.</span><span class="touch">Tap a pad to hear it.</span></p>
       </div>
     </div>
     <canvas class="scope" id="hero-scope" aria-hidden="true"></canvas>
@@ -761,17 +761,18 @@ import { bind } from <span class="tok-s">"sonic-flow"</span>;
   <div class="wrap">
     <div class="section-head">
       <h2 id="api-title">API</h2>
-      <p>Five functions and a handful of attributes. That’s the whole surface.</p>
+      <p>Six functions and a handful of attributes. That’s the whole surface.</p>
     </div>
     <div class="api-grid">
       <div>
         <h3>Functions</h3>
         <ul class="fn-list" role="list">
-          <li><code>play(name, options?)</code><p>Plays a sound by name. Pass <code>{ volume }</code> (0 to 1) to override the master volume for that call.</p></li>
-          <li><code>bind(options?)</code><p>Wires every <code>data-sf-*</code> element on the page. Call it once when the DOM is ready. <code>{ volume }</code> also sets the master volume.</p></li>
+          <li><code>play(name, options?)</code><p>Plays a sound by name. <code>{ volume }</code> (0 to 1) makes that one call louder or quieter. <code>{ force: true }</code> plays even when the visitor prefers reduced motion; use it only for sounds they asked to hear, like a preview button.</p></li>
+          <li><code>bind(options?)</code><p>Wires every <code>data-sf-*</code> element on the page, including ones added later. Call it once; calling it again does nothing. <code>{ volume }</code> also sets the master volume.</p></li>
           <li><code>setVolume(value)</code><p>Sets the master volume, from 0 to 1. The default is 0.7.</p></li>
-          <li><code>setPitch(semitones)</code><p>Shifts every sound up or down. 0 is the original pitch.</p></li>
+          <li><code>setPitch(semitones)</code><p>Shifts the tones in every sound up or down. 0 is the original pitch.</p></li>
           <li><code>getSounds()</code><p>Returns an array with the name of every sound.</p></li>
+          <li><code>getOutput()</code><p>Returns the master gain node, so you can connect an analyser or a recorder. It creates the audio context, so call it after a click or the first sound.</p></li>
         </ul>
       </div>
       <div>
@@ -779,17 +780,17 @@ import { bind } from <span class="tok-s">"sonic-flow"</span>;
         <table class="attrs">
           <thead><tr><th scope="col">Attribute</th><th scope="col">Plays on</th><th scope="col">Default sound</th></tr></thead>
           <tbody>
-            <tr><td><code>data-sf-hover</code></td><td>Pointer enter</td><td><code>hover</code></td></tr>
-            <tr><td><code>data-sf-press</code></td><td>Mouse down, touch start</td><td><code>press</code></td></tr>
-            <tr><td><code>data-sf-release</code></td><td>Mouse up, touch end</td><td><code>release</code></td></tr>
-            <tr><td><code>data-sf-toggle</code></td><td>Click, alternating</td><td><code>toggle-on</code> / <code>toggle-off</code></td></tr>
+            <tr><td><code>data-sf-hover</code></td><td>Mouse enter</td><td><code>hover</code></td></tr>
+            <tr><td><code>data-sf-press</code></td><td>Pointer down</td><td><code>press</code></td></tr>
+            <tr><td><code>data-sf-release</code></td><td>Pointer up</td><td><code>release</code></td></tr>
+            <tr><td><code>data-sf-toggle</code></td><td>Click, matching its on or off state</td><td><code>toggle-on</code> / <code>toggle-off</code></td></tr>
             <tr><td><code>data-sf-focus</code></td><td>Focus</td><td><code>focus</code></td></tr>
             <tr><td><code>data-sf-blur</code></td><td>Blur</td><td><code>blur</code></td></tr>
             <tr><td><code>data-sf="name"</code></td><td>Click</td><td>The named sound</td></tr>
           </tbody>
         </table>
         <p class="note">Hover, press and release take a sound name as their value, for example <code>data-sf-hover="hover-soft"</code>.</p>
-        <p class="note">Sounds stay silent for visitors who have <code>prefers-reduced-motion</code> turned on. Loaded from a CDN, the same functions are on <code>window.SonicFlow</code>.</p>
+        <p class="note">Sounds stay silent for visitors who have <code>prefers-reduced-motion</code> turned on, unless you pass <code>{ force: true }</code>. Loaded from a CDN, the same functions are on <code>window.SonicFlow</code>.</p>
       </div>
     </div>
   </div>
@@ -860,7 +861,8 @@ import { bind } from <span class="tok-s">"sonic-flow"</span>;
   </li>
 </template>
 
-<script src="sounds.js" defer></script>
-<script src="app.js" defer></script>
+<link rel="modulepreload" href="/src/index.js">
+<link rel="modulepreload" href="/sounds.js">
+<script type="module" src="/app.js"></script>
 </body>
 </html>

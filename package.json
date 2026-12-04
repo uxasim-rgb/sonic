@@ -1,7 +1,7 @@
 {
   "name": "sonic-flow",
-  "version": "1.0.2",
-  "description": "700 interaction sounds synthesized live with Web Audio. No files, no dependencies, under 3 kB.",
+  "version": "1.1.0",
+  "description": "852 UI sounds synthesized live with the Web Audio API. No audio files, no dependencies.",
   "main": "src/index.js",
   "module": "src/index.js",
   "type": "module",
@@ -18,7 +18,8 @@
     "LICENSE"
   ],
   "scripts": {
-    "dev": "npx serve ."
+    "dev": "npx serve .",
+    "test": "node --test"
   },
   "keywords": [
     "sound",
@@ -39,11 +40,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/uxasim-rgb/sonic-flow.git"
+    "url": "git+https://github.com/uxasim-rgb/sonic.git"
   },
-  "homepage": "https://sonic-flow-eta.vercel.app",
+  "homepage": "https://sonic.uxasim.com",
   "bugs": {
-    "url": "https://github.com/uxasim-rgb/sonic-flow/issues"
+    "url": "https://github.com/uxasim-rgb/sonic/issues"
   },
   "sideEffects": false
 }

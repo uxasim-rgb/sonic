@@ -1,7 +1,10 @@
 /*
- * Sonic — site UI for sonic.uxasim.com: sound pad, library, player, live demos, theme.
- * Runs after sounds.js, which defines SD and the Web Audio globals (ctx, masterGain, analyser, globalVol).
+ * Sonic: site UI for sonic.uxasim.com (sound pad, library, player, live demos, theme).
+ * Every sound plays through the npm package itself, so the site and the package can't drift apart.
  */
+import { play, bind, setVolume, getOutput } from './src/index.js';
+import { SD } from './sounds.js';
+
 (() => {
   'use strict';
 
@@ -33,6 +36,7 @@
 
   // ── Scope and activity meter ─────────────────────────────
   // Draws the live waveform on both canvases while audio is audible, then settles back to a flat line.
+  let analyser = null; // taps the package's output; made on the first sound, inside a click
   const meter = (() => {
     const scopes = ['#hero-scope', '#player-scope'].map(sel => {
       const canvas = $(sel);
@@ -123,13 +127,18 @@
   })();
 
   // ── Playback ─────────────────────────────────────────────
-  // Previews always play. Interface sounds (tabs, copy, theme) follow the header toggle.
+  // Previews force playback, even with reduced motion on: the visitor asked to hear them.
+  // Interface sounds (tabs, copy, theme) follow the header toggle and the package's reduced-motion rule.
   let uiSounds = store.get('sf-ui-sounds') !== 'off';
 
-  function trigger(id) {
-    const s = BY_ID.get(id);
-    if (!s) return;
-    s.fn();
+  function trigger(id, force) {
+    play(id, { force });
+    if (!analyser) {
+      const out = getOutput();
+      analyser = out.context.createAnalyser();
+      analyser.fftSize = 2048;
+      out.connect(analyser);
+    }
     meter.wake();
   }
   function uiSound(id) { if (uiSounds) trigger(id); }
@@ -143,7 +152,7 @@
     uiSounds = !uiSounds;
     store.set('sf-ui-sounds', uiSounds ? 'on' : 'off');
     syncUiButton();
-    if (uiSounds) trigger('toggle-on');
+    uiSound('toggle-on');
   });
   syncUiButton();
 
@@ -224,6 +233,12 @@
     meter.refresh();
   }
   function closePlayer() {
+    // Inert would drop focus to the top of the page; hand it back to the sound that was playing.
+    if (player.contains(document.activeElement)) {
+      const id = current && CSS.escape(current.id);
+      const back = id && (grid.querySelector(`.sound[data-id="${id}"] .sound-play`) || pad.querySelector(`[data-id="${id}"]`));
+      (back || search).focus();
+    }
     player.classList.remove('is-open');
     player.inert = true;
     document.body.classList.remove('has-player');
@@ -238,16 +253,15 @@
 
   const volume = $('#volume');
   const volumeOut = $('#volume-out');
-  function setVolume(v) {
+  function applyVolume(v) {
     volume.value = v;
     volumeOut.textContent = v;
-    globalVol = v / 100;
-    if (masterGain) masterGain.gain.setTargetAtTime(globalVol, ctx.currentTime, 0.03);
+    setVolume(v / 100);
   }
   const savedVolume = store.get('sf-volume');
-  if (savedVolume !== null && Number(savedVolume) >= 0 && Number(savedVolume) <= 100) setVolume(Number(savedVolume));
+  if (savedVolume !== null && Number(savedVolume) >= 0 && Number(savedVolume) <= 100) applyVolume(Number(savedVolume));
   volume.addEventListener('input', () => {
-    setVolume(Number(volume.value));
+    applyVolume(Number(volume.value));
     store.set('sf-volume', volume.value);
   });
 
@@ -261,7 +275,7 @@
   const state = { cat: 'all', query: '', limit: PAGE };
 
   function preview(s, card) {
-    trigger(s.id);
+    trigger(s.id, true);
     current = s;
     $$('.sound.is-current', grid).forEach(el => el.classList.remove('is-current'));
     const li = card || grid.querySelector(`.sound[data-id="${CSS.escape(s.id)}"]`);
@@ -431,25 +445,8 @@
   });
 
   // ── Live demos ───────────────────────────────────────────
-  // Same data-sf-* contract as bind() in the package.
-  function bindAttributes(scope) {
-    $$('[data-sf-hover]', scope).forEach(el => el.addEventListener('pointerenter', e => {
-      if (e.pointerType === 'mouse') trigger(el.dataset.sfHover || 'hover');
-    }));
-    $$('[data-sf-press]', scope).forEach(el => el.addEventListener('pointerdown', () => trigger(el.dataset.sfPress || 'press')));
-    $$('[data-sf-release]', scope).forEach(el => el.addEventListener('pointerup', () => trigger(el.dataset.sfRelease || 'release')));
-    $$('[data-sf-toggle]', scope).forEach(el => {
-      let on = false;
-      el.addEventListener('click', () => {
-        on = el.type === 'checkbox' ? el.checked : !on;
-        trigger(on ? 'toggle-on' : 'toggle-off');
-      });
-    });
-    $$('[data-sf-focus]', scope).forEach(el => el.addEventListener('focus', () => trigger('focus')));
-    $$('[data-sf-blur]', scope).forEach(el => el.addEventListener('blur', () => trigger('blur')));
-    $$('[data-sf]', scope).forEach(el => el.addEventListener('click', () => trigger(el.dataset.sf)));
-  }
-  bindAttributes($('#usage'));
+  // The data-sf-* demos run on the package's own bind(), so they behave exactly as they will in an app.
+  bind();
 
   const like = $('#like-demo');
   like.addEventListener('click', () => {

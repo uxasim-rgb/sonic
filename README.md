@@ -1,14 +1,14 @@
 # Sonic
 
-700 UI sounds from pure code. No audio files. Under 3 kB.
+852 UI sounds made from code with the Web Audio API. No audio files, no dependencies.
 
-[![Live Demo](https://img.shields.io/badge/demo-sonic--flow--eta.vercel.app-22c55e?style=flat-square&logo=vercel)](https://sonic-flow-eta.vercel.app/)
+[![Live demo](https://img.shields.io/badge/demo-sonic.uxasim.com-22c55e?style=flat-square)](https://sonic.uxasim.com/)
 [![npm](https://img.shields.io/npm/v/sonic-flow?style=flat-square&color=22c55e)](https://www.npmjs.com/package/sonic-flow)
 [![License](https://img.shields.io/badge/license-MIT-22c55e?style=flat-square)](./LICENSE)
 
-Every sound is built from oscillators at runtime using the Web Audio API. No MP3s, no WAVs, no network requests, no loading. Just `play("success")` and it plays.
+Every sound is built from oscillators and filtered noise at the moment it plays, so there is nothing to download. Call `play("success")` and it plays.
 
-**[Try them all →](https://sonic-flow-eta.vercel.app/#sounds)**
+**[Hear every sound](https://sonic.uxasim.com/#sounds)**
 
 ---
 
@@ -18,7 +18,7 @@ Every sound is built from oscillators at runtime using the Web Audio API. No MP3
 npm install sonic-flow
 ```
 
-Or yarn / pnpm:
+Or with yarn or pnpm:
 
 ```bash
 yarn add sonic-flow
@@ -28,25 +28,27 @@ yarn add sonic-flow
 pnpm add sonic-flow
 ```
 
-No bundler? Drop a script tag:
+No bundler? Load it as an ES module:
 
 ```html
-<script src="https://unpkg.com/sonic-flow@latest"></script>
-<script>SonicFlow.bind();</script>
+<script type="module">
+  import { bind } from "https://unpkg.com/sonic-flow";
+  bind();
+</script>
 ```
+
+Loaded this way, the same functions are also on `window.SonicFlow`.
 
 ---
 
 ## Quick start
 
-Two ways to use it.
-
-**Option A: data attributes** — add `data-sf-*` to your HTML elements, call `bind()` once.
+**Option A: data attributes.** Add `data-sf-*` to your elements and call `bind()` once.
 
 ```html
 <button data-sf-press data-sf-release>Save</button>
-<a data-sf-hover="tick">Docs</a>
-<input data-sf-toggle type="checkbox" />
+<a href="/docs" data-sf-hover="hover-soft">Docs</a>
+<input type="checkbox" data-sf-toggle>
 ```
 
 ```js
@@ -54,55 +56,70 @@ import { bind } from "sonic-flow";
 bind();
 ```
 
-Done. The button clicks, the link ticks on hover, the checkbox toggles.
+The button sounds on press and on release, the link plays a soft hover, and the checkbox plays on or off to match its state.
 
-**Option B: call `play()` directly** — for when you want control over exactly when a sound fires.
+**Option B: call `play()` yourself**, when you decide exactly when a sound fires.
 
 ```js
 import { play } from "sonic-flow";
 
-play("success");                  // plays at master volume
-play("error", { volume: 0.3 });   // quieter
+play("success");                  // at master volume
+play("error", { volume: 0.3 });   // quieter, this call only
 ```
 
 ---
 
 ## What's in the box
 
-700 sounds across 14 categories. Each one is its own thing — no pitch-shifted copies.
+852 sounds in 27 categories.
 
-| Category | Count | Some examples |
+| Category | Sounds | Examples |
 |---|---|---|
-| **Feedback** | 50 | success, error, warning, confirm, deny, complete, bloom, sparkle |
-| **Interaction** | 50 | hover, click, pop, toggle-on, toggle-off, press, release, scroll, swipe |
-| **Notification** | 50 | bell, chime, ping, message, mention, alert, call, reminder |
-| **System** | 50 | unlock, lock, open, close, save, delete, refresh, send, download |
-| **Form** | 50 | typing, backspace, enter, tab, copy, paste, focus, blur, validate |
-| **Media** | 50 | play, pause, stop, skip, vol-up, vol-down, mute, unmute, record |
-| **Gesture** | 50 | pinch, zoom, pull, drop, drag, drop-zone, spread, rotate, flick |
-| **Navigation** | 50 | page-in, page-out, tab-switch, sidebar-open, back, forward, home |
-| **Commerce** | 50 | cart-add, cart-remove, checkout, payment, coupon, receipt, wishlist |
-| **Social** | 50 | like, unlike, follow, unfollow, share, comment, react, bookmark |
-| **AI** | 50 | ai-thinking, ai-streaming, ai-complete, ai-error, ai-typing, ai-response |
-| **Gaming** | 50 | score, level-up, coin, powerup, damage, heal, countdown, game-over |
-| **Status** | 50 | online, offline, away, connecting, connected, syncing, permission |
-| **Ambient** | 50 | ambient-hum, ambient-drone, ambient-pulse, ambient-wind, ambient-rain |
+| **Feedback** | 50 | success, success-soft, success-bright, error, error-soft, error-shake |
+| **Interaction** | 50 | hover, hover-soft, hover-sharp, click, click-soft, click-mech |
+| **Notification** | 50 | notification, notify-soft, bell, chime, ping, ping-soft |
+| **System** | 50 | unlock, lock, open, close, save, delete |
+| **Form** | 50 | typing, backspace, enter, tab, select-all, copy |
+| **Media** | 50 | play, pause, stop, skip, skip-back, vol-up |
+| **Gesture** | 50 | pinch, zoom, pull, drop, drag, drop-zone |
+| **Navigation** | 50 | page-in, page-out, tab-switch, tab-next, tab-prev, sidebar-open |
+| **Commerce** | 50 | cart-add, cart-remove, checkout, payment, coupon, receipt |
+| **Social** | 50 | like, unlike, follow, unfollow, share, comment |
+| **AI** | 50 | ai-thinking, ai-streaming, ai-generating, ai-complete, ai-error, ai-typing |
+| **Gaming** | 50 | score, level-up, coin, powerup, damage, heal |
+| **Status** | 50 | online, offline, away, busy, connecting, connected |
+| **Ambient** | 50 | ambient-hum, ambient-drone, ambient-pulse, ambient-breath, ambient-static, ambient-wind |
+| **Retro** | 20 | retro-blip, retro-bloop, retro-laser, retro-jump, retro-coin, retro-powerup |
+| **Arcade** | 18 | arcade-insert-coin, arcade-ready, arcade-go, arcade-high-score, arcade-game-over, arcade-continue |
+| **Nostalgia** | 16 | dial-up, floppy-read, crt-on, crt-off, typewriter-key, typewriter-bell |
+| **Loops** | 12 | loop-loading, loop-processing, loop-recording, loop-connecting, loop-scanning, loop-streaming |
+| **Selection** | 8 | select, deselect, check, uncheck, expand, collapse |
+| **Progress** | 10 | start, progress-step, queued, checkpoint, retry, blocked |
+| **Reward** | 10 | reward, streak, rank-up, daily-bonus, multiplier, treasure |
+| **Health** | 10 | heartbeat, breathe-in, breathe-out, meditation-bell, timer-tick, timer-complete |
+| **Education** | 10 | correct-answer, wrong-answer, hint, quiz-start, quiz-end, lesson-complete |
+| **DevOps** | 10 | build-start, build-pass, build-fail, deploy-start, deploy-success, deploy-fail |
+| **Accessibility** | 8 | focus-ring, tab-navigate, screen-reader-enter, screen-reader-exit, landmark, skip-link |
+| **IoT** | 10 | device-pair, device-unpair, sensor-trigger, sensor-clear, firmware-update, battery-low |
+| **Cinematic** | 10 | dramatic-reveal, suspense, plot-twist, flashback, time-lapse, zoom-dramatic |
 
 ---
 
 ## Data attributes
 
-| Attribute | When it fires | Default sound |
+| Attribute | Plays on | Default sound |
 |---|---|---|
-| `data-sf-hover` | Pointer enters the element | hover |
-| `data-sf-press` | Mouse down / touch start | click |
-| `data-sf-release` | Mouse up / touch end | pop |
-| `data-sf-toggle` | Click (alternates) | toggle-on / toggle-off |
-| `data-sf-focus` | Element gets focus | focus |
-| `data-sf-blur` | Element loses focus | blur |
-| `data-sf` | Click | *(whatever you set)* |
+| `data-sf-hover` | Mouse enter | `hover` |
+| `data-sf-press` | Pointer down (mouse, touch or pen) | `press` |
+| `data-sf-release` | Pointer up | `release` |
+| `data-sf-toggle` | Click, matching the element's on or off state | `toggle-on` / `toggle-off` |
+| `data-sf-focus` | Focus | `focus` |
+| `data-sf-blur` | Blur | `blur` |
+| `data-sf` | Click | the sound you name |
 
-Override the default by passing a sound name: `data-sf-hover="hover-soft"`.
+Hover, press and release take a sound name as their value: `data-sf-hover="hover-soft"`.
+
+A toggle reads `checked` on a checkbox, and `aria-checked` or `aria-pressed` on other elements, so a switch that starts on plays the right sound.
 
 ---
 
@@ -110,18 +127,17 @@ Override the default by passing a sound name: `data-sf-hover="hover-soft"`.
 
 ### `play(name, options?)`
 
-Play a sound by name.
+Plays a sound by name.
 
 ```js
 play("success");
-play("notification", { volume: 0.5 });
+play("notification", { volume: 0.5 });   // louder or quieter, this call only
+play("success", { force: true });        // plays even with reduced motion on
 ```
-
-Skips silently if the user has `prefers-reduced-motion` enabled.
 
 ### `bind(options?)`
 
-Finds every `data-sf-*` element on the page and wires up the listeners. Call it once when the page loads.
+Listens on the whole page for `data-sf-*` elements, including ones added later. Call it once; calling it again does nothing.
 
 ```js
 bind();
@@ -130,7 +146,7 @@ bind({ volume: 0.6 });  // also sets master volume
 
 ### `setVolume(value)`
 
-Master volume. Takes a number from 0 to 1.
+Master volume, from 0 to 1. The default is 0.7.
 
 ```js
 setVolume(0.5);
@@ -138,21 +154,30 @@ setVolume(0.5);
 
 ### `setPitch(semitones)`
 
-Shift every sound up or down by semitones. 0 is normal. Positive goes higher, negative goes lower.
+Shifts the tones in every sound up or down by semitones. 0 is normal. Noise-based sounds stay as they are.
 
 ```js
-setPitch(2);   // everything two semitones up
+setPitch(2);   // two semitones up
 setPitch(-3);  // three semitones down
 setPitch(0);   // back to normal
 ```
 
 ### `getSounds()`
 
-Returns an array of all 700 sound names.
+Returns an array of every sound name.
 
 ```js
-const all = getSounds();
-console.log(all.length); // 700
+getSounds().length; // 852
+```
+
+### `getOutput()`
+
+Returns the master `GainNode`, so you can connect an analyser or a recorder. It creates the audio context, so call it after a click or the first sound.
+
+```js
+const out = getOutput();
+const analyser = out.context.createAnalyser();
+out.connect(analyser);
 ```
 
 ---
@@ -218,19 +243,13 @@ export default function Page() {
 
 ## Accessibility
 
-Sonic checks `prefers-reduced-motion` before every `play()` call. If the user has asked for reduced motion, sounds don't play. You don't need to do anything — it's handled automatically.
+Sonic checks `prefers-reduced-motion` before every `play()` call. If the visitor has asked for reduced motion, sounds don't play. Pass `{ force: true }` only for a sound the visitor asked to hear, like a preview button.
 
 ---
 
 ## Size
 
-```
-sonic-flow.js ........... 4.8 kB
-sonic-flow.js.gz ........ 2.1 kB
-sonic-flow.js.br ........ 1.8 kB
-```
-
-All 700 sounds. Smaller than most favicons.
+`src/index.js` is 126 kB, about 18 kB gzipped and 14 kB with Brotli. That covers all 852 sounds.
 
 ---
 
@@ -240,22 +259,32 @@ All 700 sounds. Smaller than most favicons.
 |---|---|---|---|
 | 66+ | 60+ | 14.1+ | 79+ |
 
-Uses the standard Web Audio API. Works everywhere that supports `AudioContext`.
+Uses the standard Web Audio API.
+
+---
+
+## Tests
+
+```bash
+npm test
+```
+
+Plays every sound against a strict fake `AudioContext`. It fails if a sound throws, never stops, or ignores the volume or pitch, if `bind()` doubles up, or if the site's catalog and the package list different sounds.
 
 ---
 
 ## Contributing
 
 ```bash
-git clone https://github.com/uxasim-rgb/sonic-flow.git
-cd sonic-flow
+git clone https://github.com/uxasim-rgb/sonic.git
+cd sonic
 npm run dev
 ```
 
-Open an issue if you want a new sound or find a bug.
+The sounds live in `src/index.js`. The site's library reads names, categories and descriptions from `sounds.js`, and plays every sound through the package. Open an issue if you want a new sound or find a bug.
 
 ---
 
 ## License
 
-MIT — [Asim](https://uxasim.com/)
+MIT, by [Asim](https://uxasim.com/)
