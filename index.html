@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sonic | Interface sounds, struck not sampled</title>
 <meta name="description" content="852 interface sounds modelled on glass, wood, felt and bell, synthesized live with the Web Audio API. No audio files, no dependencies. npm install sonic-flow and call play().">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#f7f6f3" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0b0b0b" media="(prefers-color-scheme: dark)">
 <link rel="canonical" href="https://sonic.uxasim.com/">
 
@@ -30,7 +30,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
 <script>
   // Apply a saved theme before first paint; otherwise the system setting wins.
@@ -41,15 +41,16 @@
 /* ── Tokens ─────────────────────────────────────────────── */
 :root {
   color-scheme: light;
-  --bg: #ffffff;
-  --bg-subtle: #f7f7f5;
-  --bg-muted: #efefec;
-  --line: #e6e6e2;
-  --line-strong: #d2d2cc;
-  --fg: #0b0b0b;
-  --fg-muted: #52524e;
-  --fg-subtle: #6b6b66;
-  --bar: #c9c9c2;
+  --bg: #f7f6f3;
+  --surface: #ffffff;
+  --bg-subtle: #f3f2ee;
+  --bg-muted: #ecebe6;
+  --line: #e8e6e0;
+  --line-strong: #d6d3cb;
+  --fg: #141413;
+  --fg-muted: #5c5a55;
+  --fg-subtle: #6e6c66;
+  --bar: #cfccc4;
   --brand: #ff5b3a;
   --brand-ink: #c43818;
   --on-brand: #0b0b0b;
@@ -67,13 +68,13 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --bg: #0b0b0b; --bg-subtle: #121211; --bg-muted: #1b1b19; --line: #242422; --line-strong: #363633;
+    --bg: #0c0c0b; --surface: #151514; --bg-subtle: #1a1a18; --bg-muted: #222220; --line: #262624; --line-strong: #383835;
     --fg: #f0f0ec; --fg-muted: #a8a8a2; --fg-subtle: #8c8c86; --bar: #3d3d39; --brand-ink: #ff7a5c;
   }
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #0b0b0b; --bg-subtle: #121211; --bg-muted: #1b1b19; --line: #242422; --line-strong: #363633;
+  --bg: #0c0c0b; --surface: #151514; --bg-subtle: #1a1a18; --bg-muted: #222220; --line: #262624; --line-strong: #383835;
   --fg: #f0f0ec; --fg-muted: #a8a8a2; --fg-subtle: #8c8c86; --bar: #3d3d39; --brand-ink: #ff7a5c;
 }
 
@@ -93,7 +94,7 @@ svg, canvas { display: block; }
 button, input { font: inherit; color: inherit; }
 button { background: none; border: 0; padding: 0; cursor: pointer; }
 a { color: inherit; text-decoration: none; }
-code, kbd, pre { font-family: var(--font-mono); font-size: 1em; font-feature-settings: normal; }
+code, kbd, pre { font-family: var(--font-mono); font-size: 1em; font-feature-settings: normal; font-variant-ligatures: none; }
 ul, ol { list-style: none; padding: 0; }
 [hidden] { display: none !important; }
 ::selection { background: color-mix(in srgb, var(--brand) 26%, transparent); }
@@ -349,10 +350,8 @@ ul, ol { list-style: none; padding: 0; }
 .ins-print svg { width: 100%; height: 100%; }
 .ins-print .print { color: var(--line-strong); }
 .ins-meta { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 12px; color: var(--fg-subtle); font-variant-numeric: tabular-nums; }
-.ins-actions { display: grid; gap: 8px; margin-top: 18px; }
-.ins-actions .btn { width: 100%; }
-.ins-actions .chip { min-width: 0; height: 40px; justify-content: space-between; }
-.ins-actions .chip code { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ins-actions { display: flex; gap: 8px; margin-top: 18px; }
+.ins-actions .btn-primary { flex: 1; }
 .ins-block { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); }
 .ins-block .label { margin-bottom: 10px; }
 .near { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -438,6 +437,211 @@ input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 12p
 input[type="range"]::-moz-range-track { height: 2px; border-radius: 1px; background: var(--line-strong); }
 input[type="range"]::-moz-range-thumb { width: 12px; height: 12px; border: 0; border-radius: 50%; background: var(--fg); }
 
+/* ── Calm layer ─────────────────────────────────────────
+   Fewer lines, fewer labels, one surface per idea, and whitespace doing the work. */
+:root { --radius: 12px; --radius-lg: 22px; }
+body { letter-spacing: -.006em; }
+.label { font-family: var(--font-sans); font-size: 13px; letter-spacing: 0; text-transform: none; color: var(--fg-subtle); }
+
+.site-header { background: color-mix(in srgb, var(--bg) 88%, transparent); border-bottom-color: transparent; transition: border-color .2s; }
+.site-header.is-scrolled { border-bottom-color: var(--line); }
+.nav { margin-left: auto; }
+.header-actions { margin-left: 8px; }
+.brand-mark { width: 16px; height: 20px; }
+
+.btn { height: 42px; padding: 0 20px; border-radius: 999px; border-color: var(--line-strong); background: var(--surface); font-size: 14.5px; }
+.btn-primary { background: var(--fg); border-color: var(--fg); color: var(--bg); }
+.seg { border-radius: 999px; background: var(--bg-subtle); border-color: transparent; }
+.seg button, .seg [role="tab"] { border-radius: 999px; }
+.cmd { border-radius: 999px; background: var(--surface); }
+
+/* Hero */
+.hero { padding: 120px 0 0; }
+.hero-center { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.pill { display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px 4px 4px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font-size: 13px; color: var(--fg-muted); transition: border-color .15s; }
+.pill:hover { border-color: var(--line-strong); }
+.pill b { font-family: var(--font-mono); font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: 999px; background: var(--fg); color: var(--bg); }
+.pill svg { width: 14px; height: 14px; color: var(--fg-subtle); }
+.hero h1 { margin-top: 28px; font-size: clamp(44px, 6.4vw, 76px); font-weight: 600; line-height: 1.02; letter-spacing: -.05em; text-wrap: balance; }
+.hero h1 span { color: var(--fg-subtle); white-space: nowrap; }
+.lede { margin-top: 22px; max-width: 46ch; font-size: 18px; color: var(--fg-muted); }
+.hero-actions { margin-top: 32px; justify-content: center; gap: 10px; }
+.install-line { margin-top: 18px; display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 8px; font-size: 13.5px; color: var(--fg-subtle); transition: color .15s, background-color .15s; }
+.install-line:hover { color: var(--fg); background: var(--bg-muted); }
+.install-line .icon { width: 14px; height: 14px; }
+.install-line .i-check { display: none; }
+.install-line.is-done { color: var(--brand-ink); }
+.install-line.is-done .i-copy { display: none; }
+.install-line.is-done .i-check { display: block; }
+.hero .app-wrap { max-width: 600px; margin: 72px auto 0; }
+.dare { justify-content: center; margin-top: 16px; font-size: 13.5px; color: var(--fg-subtle); }
+
+/* The app reads as one quiet object. */
+.app { border-color: var(--line); border-radius: var(--radius-lg); background: var(--surface); }
+.app-bar { border-bottom: 0; padding: 16px 16px 6px 22px; }
+.app-list { padding: 4px 10px; min-height: 172px; }
+.app-add { border-color: transparent; background: var(--bg-subtle); border-radius: 999px; margin: 0 12px 12px; }
+.app-add:focus-within { border-color: var(--line-strong); }
+.app-foot { border-top: 0; padding: 4px 16px 16px 22px; }
+.app-foot .btn { height: 32px; }
+.rec { border-top: 1px solid var(--line); background: var(--bg-subtle); }
+.task .tick { border-color: var(--line-strong); }
+
+/* Sections: whitespace instead of rules. */
+.section { padding: 144px 0 0; }
+.section + .section, .hero + .section { border-top: 0; }
+.hero + .section { margin-top: 0; }
+.section-head { margin-bottom: 48px; align-items: end; }
+.section-head h2 { margin-top: 0; font-size: clamp(30px, 3.6vw, 44px); letter-spacing: -.04em; line-height: 1.08; }
+.section-head p { font-size: 16px; }
+
+/* Library: one surface, borderless tiles, the inspector as a quiet side column. */
+.panel { border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); padding: 20px; }
+.lib-tools { margin-bottom: 14px; }
+.search { border-radius: 999px; background: var(--bg-subtle); border-color: transparent; max-width: none; }
+.search:focus-within { border-color: var(--line-strong); }
+.cat-list { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.cat-list::-webkit-scrollbar { display: none; }
+.cat { flex: none; white-space: nowrap; border-color: transparent; background: transparent; }
+.cat:hover { background: var(--bg-subtle); border-color: transparent; }
+.library { gap: 0; grid-template-columns: minmax(0, 1fr) 320px; }
+.wall { gap: 2px; padding-right: 20px; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+.tile { border-color: transparent; background: transparent; padding: 12px 10px 10px; }
+.tile:hover { border-color: transparent; background: var(--bg-subtle); }
+.tile[aria-current="true"] { border-color: transparent; background: var(--bg-muted); }
+.inspector { border: 0; border-left: 1px solid var(--line); border-radius: 0; background: transparent; padding: 6px 0 6px 24px; top: calc(var(--header-h) + 32px); }
+.ins-block { border-top: 0; padding-top: 0; margin-top: 22px; }
+.near button { border-color: transparent; background: var(--bg-subtle); }
+.chip { border-radius: 999px; border-color: var(--line); background: var(--surface); }
+.empty { border-radius: var(--radius); }
+
+/* Expression */
+.console { border-radius: var(--radius-lg); background: var(--surface); }
+.console-controls { border-right-color: var(--line); }
+.opt { border-bottom: 0; padding: 18px 0 8px; }
+.opt-head code.label { font-family: var(--font-mono); font-size: 12px; }
+.console-stage { background: var(--bg-subtle); }
+.console-code { background: var(--surface); }
+.big-play { width: 84px; height: 84px; }
+
+/* Proof */
+.score-num { font-size: clamp(80px, 10vw, 132px); }
+.metrics > li { padding: 20px 0; }
+.metrics > li:first-child { border-top: 0; }
+.metrics > li:last-child { border-bottom: 0; }
+.ab { border-top: 0; padding-top: 0; margin-top: 40px; }
+
+/* Install, API and closing */
+.code { border-radius: var(--radius-lg); background: var(--surface); }
+.code-head [role="tab"][aria-selected="true"] { background: var(--bg-subtle); }
+.step::before { border-color: var(--line); background: var(--surface); }
+.closing { margin-top: 144px; padding: 120px 0 128px; border-top: 0; text-align: center; }
+.closing h2 { margin-inline: auto; font-size: clamp(36px, 5vw, 60px); letter-spacing: -.05em; max-width: 16ch; }
+.closing .hero-actions { justify-content: center; }
+.site-footer { border-top-color: var(--line); }
+
+@media (max-width: 1080px) {
+  .wall { padding-right: 0; }
+  .inspector { border-left: 0; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); padding: 12px 14px; }
+}
+@media (max-width: 640px) {
+  .hero { padding-top: 72px; }
+  .hero .app-wrap { margin-top: 48px; }
+  .hero-actions .btn { width: auto; }
+  .section { padding-top: 104px; }
+  .panel { padding: 12px; margin-inline: -6px; }
+  .closing { margin-top: 104px; padding: 80px 0; }
+}
+
+/* ── Craft layer ────────────────────────────────────────
+   The small things: optical sizes, tactile presses, honest focus, one voice for feedback. */
+body { font-optical-sizing: auto; }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; border-radius: 8px; }
+.btn:focus-visible, .seg button:focus-visible, .cat:focus-visible, .chip:focus-visible, .pill:focus-visible, .kbar:focus-visible { border-radius: 999px; }
+.tile:focus-visible { outline-offset: 1px; border-radius: var(--radius); }
+
+/* Presses land like keys: a short dip, no bounce. */
+.btn, .tile, .chip, .seg button, .cat, .near button, .key, .big-play, .kbar, .pill, .task .tick, .switch .track-ui, .install-line {
+  transition-property: background-color, border-color, color, opacity, transform;
+  transition-duration: .15s, .15s, .15s, .15s, .09s;
+  transition-timing-function: var(--ease);
+}
+.btn:active, .tile:active, .chip:active, .seg button:active, .cat:active, .near button:active, .kbar:active, .pill:active, .install-line:active { transform: scale(.97); }
+.big-play:active { transform: scale(.94); }
+.task .tick:active { transform: scale(.88); }
+
+.btn-sm { height: 32px; padding: 0 14px; font-size: 13px; }
+.btn.sq { width: 42px; padding: 0; flex: none; }
+.btn.sq[aria-pressed="true"] { color: var(--brand-ink); border-color: var(--brand); }
+.btn.sq[aria-pressed="true"] svg { fill: var(--brand); stroke: var(--brand); }
+.seg-sm button { padding: 3px 10px; font-size: 12.5px; }
+kbd { font-family: var(--font-mono); }
+
+/* Header palette trigger */
+.kbar {
+  display: inline-flex; align-items: center; gap: 10px; height: 34px; padding: 0 6px 0 12px; margin-left: 16px;
+  border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--fg-subtle); font-size: 13.5px;
+}
+.kbar:hover { border-color: var(--line-strong); color: var(--fg); }
+.kbar kbd { font-size: 11px; padding: 1px 7px; border-radius: 999px; background: var(--bg-subtle); color: var(--fg-muted); }
+
+/* Inspector copy row */
+.ins-copy { display: grid; gap: 8px; margin-top: 10px; }
+.ins-copy .seg { justify-self: start; }
+.ins-copy .chip { height: 40px; justify-content: space-between; min-width: 0; }
+.ins-copy .chip code { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Starred sounds carry a small mark on their tile. */
+.tile { position: relative; }
+.tile.is-starred::after { content: ''; position: absolute; top: 10px; right: 10px; width: 6px; height: 6px; border-radius: 50%; background: var(--brand); }
+
+/* Palette */
+.palette {
+  width: min(640px, calc(100vw - 32px)); max-height: min(560px, calc(100vh - 120px)); margin: 12vh auto auto; padding: 0;
+  border: 1px solid var(--line-strong); border-radius: 20px; background: var(--surface); color: var(--fg); overflow: hidden;
+}
+.palette[open] { display: flex; flex-direction: column; }
+.palette::backdrop { background: color-mix(in srgb, var(--bg) 72%, transparent); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+@media (prefers-reduced-motion: no-preference) {
+  .palette[open] { animation: pal-in .18s var(--ease); }
+  @keyframes pal-in { from { opacity: 0; transform: translateY(-6px) scale(.99); } }
+}
+.pal-search { display: flex; align-items: center; gap: 12px; padding: 0 14px 0 18px; height: 60px; border-bottom: 1px solid var(--line); flex: none; }
+.pal-search > .icon { color: var(--fg-subtle); width: 18px; height: 18px; }
+.pal-search input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: none; font-size: 16.5px; }
+.pal-search input::placeholder { color: var(--fg-subtle); }
+.pal-audition { font-size: 12.5px; flex: none; }
+.pal-list { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 6px; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+.pal-group { padding: 10px 12px 6px; font-size: 12.5px; color: var(--fg-subtle); }
+.pal-item { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 9px 12px; border-radius: 12px; cursor: pointer; }
+.pal-item .print { width: 64px; height: 22px; }
+.pal-item[aria-selected="true"] { background: var(--bg-subtle); }
+.pal-item[aria-selected="true"] .print { color: var(--fg-subtle); }
+.pal-name { font-family: var(--font-mono); font-size: 13.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pal-name mark { background: none; color: var(--brand-ink); }
+.pal-desc { font-size: 12.5px; color: var(--fg-subtle); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pal-meta { font-family: var(--font-mono); font-size: 11.5px; color: var(--fg-subtle); text-align: right; white-space: nowrap; }
+.pal-empty { padding: 40px 16px; text-align: center; color: var(--fg-subtle); font-size: 14px; }
+.pal-foot { display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 10px 18px; border-top: 1px solid var(--line); font-size: 12px; color: var(--fg-subtle); background: var(--bg-subtle); flex: none; }
+.pal-foot kbd, .ins-keys kbd { display: inline-block; min-width: 20px; margin-right: 3px; padding: 0 5px; border: 1px solid var(--line-strong); border-radius: 5px; background: var(--surface); font-size: 11px; line-height: 18px; text-align: center; }
+
+/* One toast for every copy and save, so feedback always appears in the same place. */
+.toast-global {
+  position: fixed; left: 50%; bottom: 24px; z-index: 90; transform: translate(-50%, 12px);
+  display: inline-flex; align-items: center; gap: 10px; padding: 10px 16px; border-radius: 999px;
+  background: var(--fg); color: var(--bg); font-size: 13.5px; white-space: nowrap; max-width: calc(100vw - 32px); overflow: hidden; text-overflow: ellipsis;
+  opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .18s, transform .22s var(--ease), visibility 0s linear .22s;
+}
+.toast-global.is-on { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition: opacity .18s, transform .22s var(--ease); }
+.toast-global code { font-size: 12.5px; color: var(--brand); }
+
+@media (max-width: 860px) {
+  .kbar { margin-left: auto; padding: 0; width: 34px; justify-content: center; }
+  .kbar span, .kbar kbd { display: none; }
+  .header-actions { margin-left: 4px !important; }
+}
+@media (hover: none) { .pal-foot { display: none; } }
+
 /* ── Responsive ─────────────────────────────────────────── */
 @media (max-width: 1080px) {
   .hero-grid { grid-template-columns: 1fr; gap: 56px; }
@@ -454,10 +658,11 @@ input[type="range"]::-moz-range-thumb { width: 12px; height: 12px; border: 0; bo
   .ins-meta { grid-column: 1; }
   .ins-meta #ins-index { display: none; }
   .ins-actions { grid-column: 2; grid-row: 1 / 3; margin: 0; }
-  .ins-actions .chip { display: none; }
+  .ins-copy, #ins-link, #ins-star { display: none; }
 }
 @media (max-width: 860px) {
   .nav { display: none; }
+  .header-actions { margin-left: auto; }
   .section-head { grid-template-columns: 1fr; gap: 16px; }
   .cat-list { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(var(--gutter) * -1); padding: 2px var(--gutter); scrollbar-width: none; }
   .cat-list::-webkit-scrollbar { display: none; }
@@ -492,6 +697,9 @@ input[type="range"]::-moz-range-thumb { width: 12px; height: 12px; border: 0; bo
   <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
   <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" d="M12 1.95C17.525 1.95 22 6.426 22 11.95c0 2.096-.658 4.138-1.88 5.84-1.223 1.702-2.948 2.978-4.933 3.648-.5.1-.687-.212-.687-.475 0-.337.013-1.412.013-2.75 0-.937-.313-1.537-.675-1.85 2.225-.25 4.562-1.1 4.562-4.937 0-1.1-.387-1.988-1.025-2.688.1-.25.45-1.275-.1-2.65 0 0-.838-.275-2.75 1.025a9.28 9.28 0 00-5 0C7.613 6.084 6.775 6.338 6.775 6.338c-.55 1.375-.2 2.4-.1 2.65-.637.7-1.025 1.6-1.025 2.688 0 3.825 2.325 4.688 4.55 4.938-.288.25-.55.687-.637 1.337-.563.263-1.988.688-2.888-.838-.187-.3-.75-1.037-1.537-1.025-.838.013-.338.475.013.663.425.237.912 1.125 1.025 1.412.2.563.85 1.638 3.362 1.175 0 .838.013 1.625.013 1.863 0 .262-.188.575-.688.475A10.003 10.003 0 012 11.95C2 6.426 6.475 1.95 12 1.95z"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5Z"/></symbol>
 </svg>
 
@@ -510,6 +718,7 @@ input[type="range"]::-moz-range-thumb { width: 12px; height: 12px; border: 0; bo
       <a href="#install">Install</a>
       <a href="#api">API</a>
     </nav>
+    <button class="kbar" id="kbar" type="button" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><span>Find a sound</span><kbd class="mod-k">Ctrl K</kbd></button>
     <div class="header-actions">
       <button class="icon-btn ui-sound-btn" id="ui-sound-btn" type="button" aria-pressed="true" aria-label="Interface sounds" title="Interface sounds: on">
         <svg class="i-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
@@ -530,26 +739,17 @@ input[type="range"]::-moz-range-thumb { width: 12px; height: 12px; border: 0; bo
 
 <section class="hero" aria-labelledby="hero-title">
   <div class="wrap">
-    <div class="hero-grid">
-      <div>
-        <p class="kicker"><b>2.0</b> Every sound, rebuilt</p>
-        <h1 id="hero-title">Struck,<br><span>not sampled.</span></h1>
-        <p class="lede">Interface sounds modelled on glass, wood, felt and bell, synthesized live in the browser. Each one rings down the way a real object does.</p>
-        <div class="hero-actions">
-          <div class="cmd">
-            <span class="prompt" aria-hidden="true">$</span>
-            <code id="hero-cmd">npm install sonic-flow</code>
-            <button class="copy-btn" type="button" data-copy-from="#hero-cmd" aria-label="Copy install command">
-              <svg class="icon i-copy" aria-hidden="true"><use href="#i-copy"/></svg>
-              <svg class="icon i-check" aria-hidden="true"><use href="#i-check"/></svg>
-            </button>
-          </div>
-          <a class="btn" href="#sounds">Browse the library</a>
-        </div>
-        <p class="dare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Use the app, then switch its sound off. Notice what goes missing.</p>
+    <div class="hero-center">
+      <a class="pill" href="#proof"><b>2.0</b> Every sound rebuilt and measured <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+      <h1 id="hero-title">Struck, <span>not sampled.</span></h1>
+      <p class="lede">852 interface sounds modelled on glass, wood, felt and bell. Synthesized live, under 25 kB, with no audio files.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#install">Get started</a>
+        <a class="btn" href="#sounds">Browse sounds</a>
       </div>
-
-      <div class="app-wrap">
+      <button class="install-line" type="button" data-copy-from="#hero-cmd" aria-label="Copy install command"><code id="hero-cmd">npm install sonic-flow</code><svg class="icon i-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon i-check" aria-hidden="true"><use href="#i-check"/></svg></button>
+    </div>
+    <div class="app-wrap">
         <div class="app" id="app">
           <div class="app-bar">
             <span class="app-title">Today</span>
@@ -580,14 +780,8 @@ input[type="range"]::-moz-range-thumb { width: 12px; height: 12px; border: 0; bo
             <div class="rec-lane" id="rec-lane"></div>
           </div>
         </div>
-      </div>
+      <p class="dare">Use it, then turn its sound off. Notice what goes missing.</p>
     </div>
-    <dl class="specs">
-      <div class="spec"><dt>Sounds</dt><dd data-total>852</dd></div>
-      <div class="spec"><dt>Families</dt><dd data-cats>27</dd></div>
-      <div class="spec"><dt>Gzipped, all of them</dt><dd>&lt;25&nbsp;kB</dd></div>
-      <div class="spec"><dt>Audio files</dt><dd>0</dd></div>
-    </dl>
   </div>
 </section>
 
@@ -595,11 +789,11 @@ input[type="range"]::-moz-range-thumb { width: 12px; height: 12px; border: 0; bo
   <div class="wrap">
     <div class="section-head">
       <div>
-        <p class="label">Library</p>
         <h2 id="sounds-title"><span data-total>852</span> sounds, every one tuned.</h2>
       </div>
       <p>Each tile is drawn from the sound itself, so you can see a sharp tick or a long bell before you play it. Pick one to hear it and see its details.</p>
     </div>
+    <div class="panel">
     <div class="lib-tools">
       <div class="toolbar">
         <label class="search">
@@ -609,6 +803,7 @@ input[type="range"]::-moz-range-thumb { width: 12px; height: 12px; border: 0; bo
           <kbd aria-hidden="true">/</kbd>
         </label>
         <p class="result-count" id="result-count" aria-live="polite"></p>
+        <button class="btn btn-sm" id="kit-copy" type="button" hidden>Copy kit</button>
       </div>
       <ul class="cat-list" id="cat-list" role="list" aria-label="Sound families"></ul>
     </div>
@@ -631,6 +826,15 @@ input[type="range"]::-moz-range-thumb { width: 12px; height: 12px; border: 0; bo
         <div class="ins-meta"><span id="ins-ring"></span><span id="ins-index"></span></div>
         <div class="ins-actions">
           <button class="btn btn-primary" id="ins-play" type="button"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>Play</button>
+          <button class="btn sq" id="ins-star" type="button" aria-pressed="false" aria-label="Add to your kit" title="Add to your kit"><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg></button>
+          <button class="btn sq" id="ins-link" type="button" aria-label="Copy a link to this sound" title="Copy a link to this sound"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg></button>
+        </div>
+        <div class="ins-copy">
+          <div class="seg seg-sm" id="ins-as" role="group" aria-label="Copy as">
+            <button type="button" data-v="js" aria-pressed="true">JS</button>
+            <button type="button" data-v="html" aria-pressed="false">HTML</button>
+            <button type="button" data-v="react" aria-pressed="false">React</button>
+          </div>
           <button class="chip" id="ins-copy" type="button"><code id="ins-code"></code><svg class="icon i-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon i-check" aria-hidden="true"><use href="#i-check"/></svg></button>
         </div>
         <div class="ins-block" id="ins-em-block" hidden>
@@ -651,6 +855,7 @@ input[type="range"]::-moz-range-thumb { width: 12px; height: 12px; border: 0; bo
         <p class="ins-keys"><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> move and play, <kbd>/</kbd> search</p>
       </aside>
     </div>
+    </div>
   </div>
 </section>
 
@@ -658,7 +863,6 @@ input[type="range"]::-moz-range-thumb { width: 12px; height: 12px; border: 0; bo
   <div class="wrap">
     <div class="section-head">
       <div>
-        <p class="label">Expression</p>
         <h2 id="expression-title">One name, played many ways.</h2>
       </div>
       <p>No two strikes are identical, quick repeats land lighter, and three options shape a sound to the moment. Set them below and hear the difference.</p>
@@ -724,7 +928,6 @@ input[type="range"]::-moz-range-thumb { width: 12px; height: 12px; border: 0; bo
   <div class="wrap">
     <div class="section-head">
       <div>
-        <p class="label">Proof</p>
         <h2 id="proof-title">Measured, not described.</h2>
       </div>
       <p>A benchmark renders every sound offline and takes points off for clicks, harsh highs, flat organ holds, long tails and loudness that misses its target. Version 1 and 2.0 ran through the same rules.</p>
@@ -780,7 +983,6 @@ input[type="range"]::-moz-range-thumb { width: 12px; height: 12px; border: 0; bo
   <div class="wrap">
     <div class="section-head">
       <div>
-        <p class="label">Install</p>
         <h2 id="install-title">Ship sound in under a minute.</h2>
       </div>
     </div>
@@ -880,7 +1082,6 @@ import { bind } from <span class="tok-s">"sonic-flow"</span>;
   <div class="wrap">
     <div class="section-head">
       <div>
-        <p class="label">API</p>
         <h2 id="api-title">Six functions. That’s the surface.</h2>
       </div>
     </div>
@@ -955,6 +1156,22 @@ import { bind } from <span class="tok-s">"sonic-flow"</span>;
   </div>
 </footer>
 
+<dialog class="palette" id="palette" aria-label="Find a sound">
+  <div class="pal-search">
+    <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+    <input id="pal-q" type="text" placeholder="Find a sound by name, family or feel" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="pal-list" aria-autocomplete="list">
+    <button class="switch pal-audition" id="pal-audition" type="button" role="switch" aria-checked="true"><span class="track-ui" aria-hidden="true"></span>Play as I move</button>
+  </div>
+  <ul class="pal-list" id="pal-list" role="listbox" aria-label="Sounds"></ul>
+  <div class="pal-foot">
+    <span><kbd>↑</kbd><kbd>↓</kbd> audition</span>
+    <span><kbd>Enter</kbd> open in library</span>
+    <span><kbd class="mod">Ctrl</kbd><kbd>Enter</kbd> copy</span>
+    <span><kbd>Esc</kbd> close</span>
+  </div>
+</dialog>
+
+<div class="toast-global" id="toast" role="status" aria-live="polite"></div>
 <p class="sr-only" id="announcer" aria-live="polite"></p>
 
 <link rel="modulepreload" href="/src/index.js">

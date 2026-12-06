@@ -161,7 +161,7 @@ import { PRINTS } from './prints.js';
     const next = currentTheme() === 'dark' ? 'light' : 'dark';
     themeBtn.setAttribute('aria-label', `Switch to ${next} theme`);
     themeBtn.title = `Switch to ${next} theme`;
-    if (root.dataset.theme) $$('meta[name="theme-color"]').forEach(m => { m.content = root.dataset.theme === 'dark' ? '#0b0b0b' : '#ffffff'; });
+    if (root.dataset.theme) $$('meta[name="theme-color"]').forEach(m => { m.content = root.dataset.theme === 'dark' ? '#0c0c0b' : '#f7f6f3'; });
     scope.refresh();
   }
   themeBtn.addEventListener('click', () => {
@@ -185,13 +185,23 @@ import { PRINTS } from './prints.js';
       ta.remove(); return ok;
     }
   }
+  const toastEl = $('#toast');
+  let toastTimer = 0;
+  function toast(message) {
+    toastEl.textContent = message;
+    toastEl.classList.add('is-on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('is-on'), 1800);
+  }
   async function copyWithFeedback(btn, text, message = 'Copied to clipboard') {
-    if (!(await copyText(text))) return;
-    btn.classList.add('is-done');
-    clearTimeout(btn.doneTimer);
-    btn.doneTimer = setTimeout(() => btn.classList.remove('is-done'), 1600);
+    if (!(await copyText(text))) { toast('Copy was blocked by the browser'); return; }
+    if (btn) {
+      btn.classList.add('is-done');
+      clearTimeout(btn.doneTimer);
+      btn.doneTimer = setTimeout(() => btn.classList.remove('is-done'), 1600);
+    }
     uiSound('success-soft');
-    announce(message);
+    toast(message);
   }
   document.addEventListener('click', e => {
     const btn = e.target.closest('[data-copy-from]');
@@ -369,6 +379,17 @@ import { PRINTS } from './prints.js';
   const insPrint = $('#ins-print');
   const state = { cat: 'all', query: '', limit: PAGE };
   let current = BY_ID.get('success'), insEmphasis = 'normal';
+  let copyAs = ['js', 'html', 'react'].includes(store.get('sf-copy-as')) ? store.get('sf-copy-as') : 'js';
+  const stars = new Set((() => { try { return JSON.parse(store.get('sf-stars') || '[]').filter(id => BY_ID.has(id)); } catch { return []; } })());
+  const saveStars = () => store.set('sf-stars', JSON.stringify([...stars]));
+  // The same sound, written the way each kind of project calls it.
+  function snippet(id) {
+    const opt = CORE.has(id) && insEmphasis !== 'normal' ? `, { emphasis: "${insEmphasis}" }` : '';
+    if (copyAs === 'html') return opt ? `data-sf="${id}" /* emphasis needs play() */` : `data-sf="${id}"`;
+    if (copyAs === 'react') return `onClick={() => play("${id}"${opt})}`;
+    return `play("${id}"${opt})`;
+  }
+  const linkTo = id => `${location.origin}${location.pathname}?s=${encodeURIComponent(id)}#sounds`;
 
   function inspect(s, { sound = true, e } = {}) {
     current = s;
@@ -377,9 +398,13 @@ import { PRINTS } from './prints.js';
     $('#ins-desc').textContent = sentence(s.d);
     $('#ins-ring').textContent = `rings ${ringTime(s.id)}`;
     $('#ins-index').textContent = `${INDEX.get(s.id) + 1} of ${SD.length}`;
-    const code = CORE.has(s.id) && insEmphasis !== 'normal' ? `play("${s.id}", { emphasis: "${insEmphasis}" })` : `play("${s.id}")`;
+    const code = snippet(s.id);
     $('#ins-code').textContent = code;
     $('#ins-copy').setAttribute('aria-label', `Copy ${code}`);
+    const starred = stars.has(s.id);
+    $('#ins-star').setAttribute('aria-pressed', String(starred));
+    $('#ins-star').setAttribute('aria-label', starred ? 'Remove from your kit' : 'Add to your kit');
+    $('#ins-star').title = starred ? 'Remove from your kit' : 'Add to your kit';
     insPrint.innerHTML = printSvg(s.id, 64);
     $('#ins-em-block').hidden = !CORE.has(s.id);
     const fam = SD.filter(x => x.cat === s.cat), at = fam.indexOf(s), near = [];
@@ -394,6 +419,7 @@ import { PRINTS } from './prints.js';
     }));
     $$('.tile', wall).forEach(t => t.setAttribute('aria-current', String(t.dataset.id === s.id)));
     if (!sound) return;
+    if (history.replaceState) history.replaceState(null, '', `?s=${encodeURIComponent(s.id)}${location.hash}`);
     trigger(s.id, { input: inputOf(e), emphasis: CORE.has(s.id) ? insEmphasis : undefined });
     sweep(insPrint.querySelector('svg'), s.id);
     sweep(wall.querySelector(`.tile[data-id="${CSS.escape(s.id)}"] svg`), s.id);
@@ -402,12 +428,13 @@ import { PRINTS } from './prints.js';
 
   function matches() {
     const terms = state.query.toLowerCase().split(/\s+/).filter(Boolean);
-    return SD.filter((s, i) => (state.cat === 'all' || s.cat === state.cat) && terms.every(t => HAYSTACK[i].includes(t)));
+    const inCat = s => state.cat === 'all' || (state.cat === 'starred' ? stars.has(s.id) : s.cat === state.cat);
+    return SD.filter((s, i) => inCat(s) && terms.every(t => HAYSTACK[i].includes(t)));
   }
   function tile(s) {
     const li = document.createElement('li');
     const b = document.createElement('button');
-    b.type = 'button'; b.className = 'tile'; b.dataset.id = s.id;
+    b.type = 'button'; b.className = 'tile' + (stars.has(s.id) ? ' is-starred' : ''); b.dataset.id = s.id;
     b.setAttribute('aria-current', String(current && current.id === s.id));
     b.setAttribute('aria-label', `${s.id}: ${s.d}`);
     b.innerHTML = printSvg(s.id, 30) + '<span class="tile-name"></span>';
@@ -423,8 +450,25 @@ import { PRINTS } from './prints.js';
     $('#result-count').textContent = rest > 0 ? `${shown.length} of ${list.length}` : plural(list.length, 'sound');
     empty.hidden = list.length > 0;
     $('#empty-q').textContent = state.query.trim();
-    $('#empty-in').textContent = state.cat === 'all' ? '' : ` in ${label(state.cat)}`;
+    $('#empty-in').textContent = state.cat === 'all' ? '' : ` in ${state.cat === 'starred' ? 'your kit' : label(state.cat)}`;
     $('#empty-all').hidden = state.cat === 'all';
+    $('#kit-copy').hidden = state.cat !== 'starred' || !stars.size;
+  }
+  // The Starred chip appears once there is something in the kit.
+  function syncStarChip() {
+    let chip = catList.querySelector('[data-cat="starred"]');
+    if (!chip) {
+      const li = document.createElement('li');
+      chip = document.createElement('button');
+      chip.type = 'button'; chip.className = 'cat'; chip.dataset.cat = 'starred';
+      chip.innerHTML = '<span>Your kit</span><span class="count"></span>';
+      li.append(chip);
+      catList.firstChild.after(li);
+    }
+    chip.parentElement.hidden = !stars.size;
+    chip.setAttribute('aria-pressed', String(state.cat === 'starred'));
+    chip.lastChild.textContent = stars.size;
+    if (!stars.size && state.cat === 'starred') selectCategory('all');
   }
   function selectCategory(cat) {
     state.cat = cat; state.limit = PAGE;
@@ -452,6 +496,7 @@ import { PRINTS } from './prints.js';
     uiSound('click-soft');
   });
   $('#empty-all').addEventListener('click', () => selectCategory('all'));
+  syncStarChip();
 
   search.placeholder = `Search ${SD.length} sounds`;
   search.addEventListener('input', () => { state.query = search.value; state.limit = PAGE; render(); });
@@ -486,6 +531,34 @@ import { PRINTS } from './prints.js';
   });
   $('#ins-play').addEventListener('click', e => inspect(current, { e }));
   $('#ins-copy').addEventListener('click', e => copyWithFeedback(e.currentTarget, $('#ins-code').textContent, `Copied ${$('#ins-code').textContent}`));
+  $('#ins-as').addEventListener('click', e => {
+    const b = e.target.closest('button[data-v]');
+    if (!b) return;
+    copyAs = b.dataset.v;
+    store.set('sf-copy-as', copyAs);
+    $$('#ins-as button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    inspect(current, { sound: false });
+    uiSound('click-soft');
+  });
+  $$('#ins-as button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.v === copyAs)));
+  $('#ins-star').addEventListener('click', () => {
+    const id = current.id, on = !stars.has(id);
+    if (on) stars.add(id); else stars.delete(id);
+    saveStars();
+    const t = wall.querySelector(`.tile[data-id="${CSS.escape(id)}"]`);
+    if (t) t.classList.toggle('is-starred', on);
+    syncStarChip();
+    if (state.cat === 'starred') render();
+    inspect(current, { sound: false });
+    uiSound(on ? 'toggle-on' : 'toggle-off');
+    toast(on ? `Added ${id} to your kit` : `Removed ${id} from your kit`);
+  });
+  $('#ins-link').addEventListener('click', e => copyWithFeedback(e.currentTarget, linkTo(current.id), `Link to ${current.id} copied`));
+  $('#kit-copy').addEventListener('click', e => {
+    const ids = SD.filter(x => stars.has(x.id)).map(x => x.id);
+    const text = `import { play } from "sonic-flow";\n\n// Your Sonic kit\nexport const kit = {\n${ids.map(id => `  "${id}": () => play("${id}"),`).join('\n')}\n};\n`;
+    copyWithFeedback(e.currentTarget, text, `Copied a kit of ${plural(ids.length, 'sound')}`);
+  });
   $('#ins-near').addEventListener('click', e => {
     const b = e.target.closest('button[data-id]');
     if (b) inspect(BY_ID.get(b.dataset.id), { e });
@@ -578,8 +651,127 @@ import { PRINTS } from './prints.js';
     });
   });
 
+  // The header gains its hairline only once the page moves under it.
+  const header = $('.site-header');
+  const syncHeader = () => header.classList.toggle('is-scrolled', window.scrollY > 8);
+  window.addEventListener('scroll', syncHeader, { passive: true });
+  syncHeader();
+
+  // ── Palette ──────────────────────────────────────────────
+  // Ctrl or Cmd + K from anywhere: find, audition with the arrow keys, open or copy.
+  const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+  $$('.mod-k').forEach(k => { k.textContent = isMac ? '⌘K' : 'Ctrl K'; });
+  $$('.pal-foot .mod').forEach(k => { k.textContent = isMac ? '⌘' : 'Ctrl'; });
+  const palette = $('#palette'), palQ = $('#pal-q'), palList = $('#pal-list'), palAud = $('#pal-audition');
+  let palItems = [], palAt = 0, palReturn = null, audition = store.get('sf-audition') !== 'off';
+  palAud.setAttribute('aria-checked', String(audition));
+
+  // Name matches rank first, then family, then description; words can come in any order.
+  function rank(q) {
+    const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
+    if (!terms.length) return null;
+    const scored = [];
+    SD.forEach((s, i) => {
+      if (!terms.every(t => HAYSTACK[i].includes(t))) return;
+      let score = 0;
+      for (const t of terms) {
+        if (s.id === t) score += 100;
+        else if (s.id.startsWith(t)) score += 40;
+        else if (s.id.includes(t)) score += 20;
+        else if (s.cat.startsWith(t)) score += 10;
+        else score += 2;
+      }
+      scored.push([score - s.id.length * .1, s]);
+    });
+    return scored.sort((a, b) => b[0] - a[0]).slice(0, 60).map(x => x[1]);
+  }
+  const esc = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  function highlight(id, q) {
+    const t = q.trim().toLowerCase().split(/\s+/)[0];
+    const at = t ? id.indexOf(t) : -1;
+    return at < 0 ? esc(id) : `${esc(id.slice(0, at))}<mark>${esc(id.slice(at, at + t.length))}</mark>${esc(id.slice(at + t.length))}`;
+  }
+  function palRender() {
+    const q = palQ.value;
+    const ranked = rank(q);
+    const groups = ranked ? [[`${ranked.length}${ranked.length === 60 ? ' or more' : ''} ${ranked.length === 1 ? 'match' : 'matches'}`, ranked]]
+      : [...(stars.size ? [['Your kit', SD.filter(s => stars.has(s.id))]] : []), ['Core set', SD.filter(s => CORE.has(s.id))]];
+    palItems = [];
+    const html = [];
+    groups.forEach(([title, list]) => {
+      html.push(`<li class="pal-group" role="presentation">${esc(title)}</li>`);
+      list.forEach(s => {
+        const i = palItems.push(s) - 1;
+        html.push(`<li class="pal-item" role="option" id="pal-${i}" data-i="${i}" aria-selected="false">${printSvg(s.id, 16)}<div><div class="pal-name">${highlight(s.id, q)}</div><div class="pal-desc">${esc(sentence(s.d))}</div></div><span class="pal-meta">${esc(label(s.cat))}<br>${ringTime(s.id)}</span></li>`);
+      });
+    });
+    palList.innerHTML = palItems.length ? html.join('') : `<li class="pal-empty" role="presentation">Nothing called that yet. Try a feeling, like soft, bright or wood.</li>`;
+    palMove(0, false);
+  }
+  function palMove(i, sound) {
+    if (!palItems.length) { palQ.removeAttribute('aria-activedescendant'); return; }
+    palAt = Math.max(0, Math.min(palItems.length - 1, i));
+    $$('.pal-item', palList).forEach(el => el.setAttribute('aria-selected', String(Number(el.dataset.i) === palAt)));
+    const el = $(`#pal-${palAt}`);
+    palQ.setAttribute('aria-activedescendant', el.id);
+    el.scrollIntoView({ block: 'nearest' });
+    if (sound && audition) {
+      trigger(palItems[palAt].id, { input: 'keyboard' });
+      sweep(el.querySelector('svg'), palItems[palAt].id);
+    }
+  }
+  function openPalette() {
+    if (palette.open) return;
+    palReturn = document.activeElement;
+    palQ.value = '';
+    palRender();
+    palette.showModal();
+    palQ.focus();
+  }
+  function closePalette() { palette.close(); }
+  palette.addEventListener('close', () => { if (palReturn && palReturn.focus) palReturn.focus({ preventScroll: true }); });
+  // Open the chosen sound in the library inspector.
+  function palOpen(s) {
+    closePalette();
+    if (state.cat !== 'all' && state.cat !== s.cat) selectCategory('all');
+    state.query = ''; search.value = '';
+    const at = matches().indexOf(s);
+    if (at >= state.limit) state.limit = Math.ceil((at + 1) / PAGE) * PAGE;
+    render();
+    inspect(s, { e: { detail: 0 } });
+    const t = wall.querySelector(`.tile[data-id="${CSS.escape(s.id)}"]`);
+    if (t) { t.scrollIntoView({ block: 'center', behavior: 'instant' }); t.focus({ preventScroll: true }); }
+    else $('#sounds').scrollIntoView({ block: 'start', behavior: 'instant' });
+  }
+  palQ.addEventListener('input', palRender);
+  palQ.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); palMove(palAt + (e.key === 'ArrowDown' ? 1 : -1), true); }
+    else if (e.key === 'Enter' && palItems.length) {
+      e.preventDefault();
+      const s = palItems[palAt];
+      if (e.metaKey || e.ctrlKey) copyWithFeedback(null, snippet(s.id), `Copied ${snippet(s.id)}`);
+      else palOpen(s);
+    }
+  });
+  palList.addEventListener('click', e => {
+    const el = e.target.closest('.pal-item');
+    if (!el) return;
+    const i = Number(el.dataset.i);
+    if (i === palAt) palOpen(palItems[i]);
+    else palMove(i, true);
+  });
+  palette.addEventListener('click', e => { if (e.target === palette) closePalette(); });
+  palAud.addEventListener('click', () => {
+    audition = !audition;
+    palAud.setAttribute('aria-checked', String(audition));
+    store.set('sf-audition', audition ? 'on' : 'off');
+    palQ.focus();
+  });
+  $('#kbar').addEventListener('click', openPalette);
+
   // ── Keyboard ─────────────────────────────────────────────
   document.addEventListener('keydown', e => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); if (palette.open) closePalette(); else openPalette(); return; }
     if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || isTyping(e.target)) return;
     if (e.key === '/') { e.preventDefault(); search.focus(); search.select(); }
   });
@@ -587,5 +779,11 @@ import { PRINTS } from './prints.js';
   $$('[data-total]').forEach(el => { el.textContent = SD.length; });
   $$('[data-cats]').forEach(el => { el.textContent = CATS.length; });
   render();
+  // A shared link (?s=name) opens straight to that sound.
+  const linked = new URLSearchParams(location.search).get('s');
+  if (linked && BY_ID.has(linked)) {
+    current = BY_ID.get(linked);
+    requestAnimationFrame(() => $('#sounds').scrollIntoView({ block: 'start', behavior: 'instant' }));
+  }
   inspect(current, { sound: false });
 })();
