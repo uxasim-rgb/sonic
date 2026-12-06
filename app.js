@@ -212,6 +212,70 @@ import { PRINTS } from './prints.js';
     if (pane) copyWithFeedback(e.currentTarget, pane.textContent.trim());
   });
 
+  // ── Instrument ───────────────────────────────────────────
+  // Four plates, one per material. Where you strike sets the emphasis: centre strong, edge soft.
+  (() => {
+    const root = $('#inst');
+    if (!root) return;
+    const MATS = {
+      glass: { name: 'Glass', ids: ['complete', 'modal-open', 'loading'] },
+      wood: { name: 'Wood', ids: ['toggle-on', 'click', 'release'] },
+      felt: { name: 'Felt', ids: ['success', 'warning', 'copy', 'undo'] },
+      bell: { name: 'Bell', ids: ['notification', 'alert', 'bell'] },
+    };
+    Object.values(MATS).forEach(m => { m.ids = m.ids.filter(id => BY_ID.has(id)); m.at = 0; });
+    const wave = $('#inst-wave'), keys = { a: 'glass', s: 'wood', d: 'felt', f: 'bell' };
+
+    function show(mat, id, emphasis) {
+      const s = BY_ID.get(id);
+      $('#inst-mat').textContent = MATS[mat].name;
+      $('#inst-name').textContent = id;
+      $('#inst-desc').textContent = sentence(s.d);
+      $('#inst-meta').textContent = CORE.has(id) ? `rings ${ringTime(id)} · ${emphasis}` : `rings ${ringTime(id)}`;
+      wave.innerHTML = printSvg(id, 60);
+      return wave.querySelector('svg');
+    }
+    function strike(plate, e, x, y, forced) {
+      const mat = plate.dataset.mat, m = MATS[mat];
+      const id = m.ids[m.at++ % m.ids.length];
+      // Distance from the plate's centre, 0 at the middle, 1 at the nearest edge.
+      const r = Math.max(Math.abs(x - .5), Math.abs(y - .5)) * 2;
+      const emphasis = forced || (r < .45 ? 'strong' : r < .85 ? 'normal' : 'subtle');
+      trigger(id, { input: inputOf(e), emphasis: CORE.has(id) ? emphasis : undefined });
+      sweep(show(mat, id, emphasis), id);
+      plate.classList.add('is-struck');
+      setTimeout(() => plate.classList.remove('is-struck'), 90);
+      if (reduceMotion.matches) return;
+      const box = plate.getBoundingClientRect(), ring = document.createElement('span');
+      ring.className = 'ripple';
+      ring.style.left = `${x * box.width}px`; ring.style.top = `${y * box.height}px`;
+      ring.style.setProperty('--ring', `${Math.min(1.8, Math.max(.5, ringOf(id) / 1000))}s`);
+      ring.style.setProperty('--reach', String(Math.round(Math.hypot(box.width, box.height) / 16 * (emphasis === 'strong' ? 1.1 : emphasis === 'normal' ? .8 : .5))));
+      plate.append(ring);
+      ring.addEventListener('animationend', () => ring.remove());
+    }
+    $('#plates').addEventListener('pointerdown', e => {
+      const plate = e.target.closest('.plate');
+      if (!plate || e.button > 0) return;
+      const b = plate.getBoundingClientRect();
+      strike(plate, e, (e.clientX - b.left) / b.width, (e.clientY - b.top) / b.height);
+    });
+    // Keyboard and assistive clicks arrive with detail 0 and strike the middle of the plate.
+    $('#plates').addEventListener('click', e => {
+      const plate = e.target.closest('.plate');
+      if (plate && e.detail === 0) strike(plate, e, .5, .5, 'normal');
+    });
+    document.addEventListener('keydown', e => {
+      if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || isTyping(e.target) || $('#palette').open) return;
+      const mat = keys[e.key.toLowerCase()];
+      if (!mat) return;
+      const b = root.getBoundingClientRect();
+      if (b.bottom < 0 || b.top > innerHeight) return;
+      strike(root.querySelector(`.plate[data-mat="${mat}"]`), { detail: 0 }, .5, .5, 'normal');
+    });
+    show('felt', 'success', 'normal');
+  })();
+
   // ── Hero app and its track ───────────────────────────────
   // A small working to-do app. Every control plays a sound; the track records them in time.
   (() => {
@@ -437,7 +501,7 @@ import { PRINTS } from './prints.js';
     b.type = 'button'; b.className = 'tile' + (stars.has(s.id) ? ' is-starred' : ''); b.dataset.id = s.id;
     b.setAttribute('aria-current', String(current && current.id === s.id));
     b.setAttribute('aria-label', `${s.id}: ${s.d}`);
-    b.innerHTML = printSvg(s.id, 30) + '<span class="tile-name"></span>';
+    b.innerHTML = printSvg(s.id, 20) + '<span class="tile-name"></span>';
     b.querySelector('.tile-name').textContent = s.id;
     li.append(b);
     return li;
@@ -603,27 +667,6 @@ import { PRINTS } from './prints.js';
   $('#console-play').addEventListener('click', playConsole);
   $('#console-copy').addEventListener('click', e => copyWithFeedback(e.currentTarget, callText(false), `Copied ${callText(false)}`));
   consoleCode.innerHTML = callText(true);
-
-  // ── Proof ────────────────────────────────────────────────
-  $$('#metrics > li').forEach(li => {
-    const { old, new: now, max, unit } = li.dataset;
-    const row = (tag, v, cls) => `<div class="m-row ${cls}"><span>${tag}</span><span class="m-bar"><i style="width:${Math.min(100, v / max * 100)}%"></i></span><b>${v}${unit}</b></div>`;
-    li.insertAdjacentHTML('beforeend', `<div class="m-vals" role="img" aria-label="Version 1: ${old}${unit}. Version 2.0: ${now}${unit}.">${row('v1', old, 'was')}${row('2.0', now, 'now')}</div>`);
-  });
-  // Version 1 is the frozen 1.1 library, loaded only when someone asks to hear it.
-  let abName = 'success', v1 = null;
-  $('#ab-sound').addEventListener('click', e => {
-    const b = e.target.closest('button[data-v]');
-    if (!b) return;
-    abName = b.dataset.v;
-    $$('#ab-sound button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-  });
-  $$('[data-ab]').forEach(btn => btn.addEventListener('click', async () => {
-    $$('[data-ab]').forEach(x => x.setAttribute('aria-pressed', String(x === btn)));
-    if (btn.dataset.ab === 'new') { trigger(abName); return; }
-    v1 ||= await import('/lab/v1.js');
-    v1.play(abName, { force: true });
-  }));
 
   // ── Tabs (install and code samples) ──────────────────────
   $$('[role="tablist"]').forEach(list => {

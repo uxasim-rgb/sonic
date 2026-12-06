@@ -642,6 +642,82 @@ kbd { font-family: var(--font-mono); }
 }
 @media (hover: none) { .pal-foot { display: none; } }
 
+/* ── Instrument layer ───────────────────────────────────
+   One signature object: four material plates, felt more than seen. */
+:root { --glass: #e6edef; --wood: #ece1d1; --felt: #e5e1da; --bell: #ece2c6; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --glass: #182023; --wood: #231d16; --felt: #1d1b19; --bell: #252016; }
+}
+:root[data-theme="dark"] { --glass: #182023; --wood: #231d16; --felt: #1d1b19; --bell: #252016; }
+.plate-name { font-size: clamp(22px, 2.2vw, 28px); font-weight: 600; letter-spacing: -.035em; line-height: 1; }
+.inst-mat { font-size: 20px; font-weight: 600; letter-spacing: -.02em; line-height: 1; }
+
+/* The instrument */
+.inst { max-width: 1040px; margin: 72px auto 0; }
+.inst-screen {
+  display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 40px; align-items: end;
+  padding: 28px 32px 30px; border: 1px solid var(--line); border-bottom: 0; border-radius: 24px 24px 0 0; background: var(--surface);
+}
+.inst-mat { font-size: 30px; line-height: 1; }
+.inst-name { margin-top: 14px; }
+.inst-name code { font-size: 14px; font-weight: 500; }
+.inst-desc { margin-top: 4px; font-size: 14.5px; color: var(--fg-muted); min-height: 2.9em; }
+.inst-meta { margin-top: 14px; font-family: var(--font-mono); font-size: 12px; color: var(--fg-subtle); font-variant-numeric: tabular-nums; }
+.inst-wave { height: 148px; }
+.inst-wave svg { width: 100%; height: 100%; }
+.inst-wave .print { color: var(--line-strong); }
+.plates { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 0 0 24px 24px; overflow: hidden; }
+.plate {
+  position: relative; overflow: hidden; isolation: isolate;
+  display: grid; grid-template-columns: 1fr auto; grid-template-rows: 1fr auto; align-items: start;
+  aspect-ratio: 1 / .92; padding: 22px 22px 20px; text-align: left; color: var(--fg);
+  border-right: 1px solid color-mix(in srgb, var(--fg) 7%, transparent);
+  transition: filter .2s var(--ease), transform .09s var(--ease);
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+.plate:last-child { border-right: 0; }
+.plate[data-mat="glass"] { background: var(--glass); }
+.plate[data-mat="wood"] { background: var(--wood); }
+.plate[data-mat="felt"] { background: var(--felt); }
+.plate[data-mat="bell"] { background: var(--bell); }
+.plate:hover { filter: brightness(.985); }
+.plate:active { transform: none; }
+.plate kbd { justify-self: end; font-size: 11px; padding: 1px 7px; border-radius: 6px; border: 1px solid color-mix(in srgb, var(--fg) 16%, transparent); color: var(--fg-muted); }
+.plate-note { grid-column: 1 / -1; align-self: end; font-size: 13.5px; color: var(--fg-muted); }
+.plate.is-struck { filter: brightness(.96); transition: none; }
+.ripple {
+  position: absolute; z-index: -1; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%;
+  border: 1.5px solid color-mix(in srgb, var(--fg) 30%, transparent); pointer-events: none;
+  animation: ripple var(--ring, .9s) cubic-bezier(.1, .6, .3, 1) forwards;
+}
+@keyframes ripple { to { transform: scale(var(--reach, 22)); opacity: 0; border-width: .3px; } }
+.inst-hint { margin-top: 16px; text-align: center; font-size: 13.5px; color: var(--fg-subtle); }
+.inst-hint .touch-hint { display: none; }
+@media (hover: none) { .inst-hint .keys-hint, .plate kbd { display: none; } .inst-hint .touch-hint { display: inline; } }
+
+/* The app is now evidence, not the headline. */
+.app-wrap.ctx { max-width: 640px; margin: 0 auto; }
+.app-wrap.ctx .dare { display: none; }
+
+/* Quieter library tiles: the shapes read as a calm field, colour only when playing. */
+.tile .print { color: color-mix(in srgb, var(--bar) 80%, var(--surface)); }
+
+/* Header: lighter */
+.kbar span { display: none; }
+.kbar { padding: 0 6px 0 10px; }
+
+@media (max-width: 860px) {
+  .inst-screen { grid-template-columns: 1fr; gap: 18px; padding: 22px; }
+  .inst-wave { height: 110px; }
+  .plates { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .plate:nth-child(2) { border-right: 0; }
+  .plate:nth-child(-n+2) { border-bottom: 1px solid color-mix(in srgb, var(--fg) 7%, transparent); }
+}
+@media (max-width: 640px) {
+  .inst { margin-top: 56px; }
+  .plate { aspect-ratio: 1 / .8; padding: 16px; }
+}
+
 /* ── Responsive ─────────────────────────────────────────── */
 @media (max-width: 1080px) {
   .hero-grid { grid-template-columns: 1fr; gap: 56px; }
@@ -709,12 +785,11 @@ kbd { font-family: var(--font-mono); }
   <div class="wrap header-inner">
     <a class="brand" href="/" aria-label="Sonic, home">
       <svg class="brand-mark" aria-hidden="true"><use href="#mark"/></svg>
-      Sonic <span class="ver">2.0</span>
+      Sonic
     </a>
     <nav class="nav" aria-label="Primary">
       <a href="#sounds">Sounds</a>
       <a href="#expression">Expression</a>
-      <a href="#proof">Proof</a>
       <a href="#install">Install</a>
       <a href="#api">API</a>
     </nav>
@@ -740,7 +815,6 @@ kbd { font-family: var(--font-mono); }
 <section class="hero" aria-labelledby="hero-title">
   <div class="wrap">
     <div class="hero-center">
-      <a class="pill" href="#proof"><b>2.0</b> Every sound rebuilt and measured <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
       <h1 id="hero-title">Struck, <span>not sampled.</span></h1>
       <p class="lede">852 interface sounds modelled on glass, wood, felt and bell. Synthesized live, under 25 kB, with no audio files.</p>
       <div class="hero-actions">
@@ -749,7 +823,34 @@ kbd { font-family: var(--font-mono); }
       </div>
       <button class="install-line" type="button" data-copy-from="#hero-cmd" aria-label="Copy install command"><code id="hero-cmd">npm install sonic-flow</code><svg class="icon i-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon i-check" aria-hidden="true"><use href="#i-check"/></svg></button>
     </div>
-    <div class="app-wrap">
+    <div class="inst" id="inst">
+      <div class="inst-screen">
+        <div class="inst-read">
+          <p class="inst-mat" id="inst-mat">Felt</p>
+          <p class="inst-name"><code id="inst-name">success</code></p>
+          <p class="inst-desc" id="inst-desc"></p>
+          <p class="inst-meta" id="inst-meta"></p>
+        </div>
+        <div class="inst-wave" id="inst-wave" aria-hidden="true"></div>
+      </div>
+      <div class="plates" id="plates" role="group" aria-label="Strike a material">
+        <button class="plate" type="button" data-mat="glass" aria-keyshortcuts="A"><span class="plate-name">Glass</span><kbd>A</kbd><span class="plate-note">Bright, clear, rings long</span></button>
+        <button class="plate" type="button" data-mat="wood" aria-keyshortcuts="S"><span class="plate-name">Wood</span><kbd>S</kbd><span class="plate-note">Warm, hollow, quick</span></button>
+        <button class="plate" type="button" data-mat="felt" aria-keyshortcuts="D"><span class="plate-name">Felt</span><kbd>D</kbd><span class="plate-note">Soft, round, close</span></button>
+        <button class="plate" type="button" data-mat="bell" aria-keyshortcuts="F"><span class="plate-name">Bell</span><kbd>F</kbd><span class="plate-note">Rich, high, ringing out</span></button>
+      </div>
+      <p class="inst-hint"><span class="keys-hint">Strike near the edge of a plate for a soft hit and the centre for a strong one, or press A, S, D and F.</span><span class="touch-hint">Tap near the edge of a plate for a soft hit and the centre for a strong one.</span></p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="context" aria-labelledby="context-title">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="context-title">Hear it in a real interface.</h2>
+      <p>A small app with every control wired to a sound. Use it for a minute, then switch its sound off and notice what goes missing.</p>
+    </div>
+    <div class="app-wrap ctx">
         <div class="app" id="app">
           <div class="app-bar">
             <span class="app-title">Today</span>
@@ -780,7 +881,6 @@ kbd { font-family: var(--font-mono); }
             <div class="rec-lane" id="rec-lane"></div>
           </div>
         </div>
-      <p class="dare">Use it, then turn its sound off. Notice what goes missing.</p>
     </div>
   </div>
 </section>
@@ -920,61 +1020,6 @@ kbd { font-family: var(--font-mono); }
           <button class="copy-btn" type="button" id="console-copy" aria-label="Copy this call"><svg class="icon i-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon i-check" aria-hidden="true"><use href="#i-check"/></svg></button>
         </div>
       </div>
-    </div>
-  </div>
-</section>
-
-<section class="section" id="proof" aria-labelledby="proof-title">
-  <div class="wrap">
-    <div class="section-head">
-      <div>
-        <h2 id="proof-title">Measured, not described.</h2>
-      </div>
-      <p>A benchmark renders every sound offline and takes points off for clicks, harsh highs, flat organ holds, long tails and loudness that misses its target. Version 1 and 2.0 ran through the same rules.</p>
-    </div>
-    <div class="proof">
-      <div class="score">
-        <p class="label">Average score</p>
-        <div class="score-num" id="score-num">98.5<small>/100</small></div>
-        <p>Version 1 averaged 83.2. Nothing in 2.0 is silent or broken; 14 sounds were before.</p>
-        <a class="btn" href="/bench/" target="_blank" rel="noopener">Run it in your browser</a>
-        <div class="ab">
-          <p class="label">Hear the difference</p>
-          <div class="seg" id="ab-sound" role="group" aria-label="Sound to compare">
-            <button type="button" data-v="success" aria-pressed="true">success</button>
-            <button type="button" data-v="error" aria-pressed="false">error</button>
-            <button type="button" data-v="toggle-on" aria-pressed="false">toggle-on</button>
-            <button type="button" data-v="notification" aria-pressed="false">notification</button>
-            <button type="button" data-v="delete" aria-pressed="false">delete</button>
-          </div>
-          <div class="ab-btns">
-            <button class="btn" type="button" data-ab="old" aria-pressed="false">Version 1</button>
-            <button class="btn" type="button" data-ab="new" aria-pressed="false">2.0</button>
-          </div>
-        </div>
-      </div>
-      <ol class="metrics" id="metrics">
-        <li data-old="59" data-new="730" data-max="852" data-unit="">
-          <h3>Perfect scores</h3>
-          <p>Sounds that pass every rule without losing a single point.</p>
-        </li>
-        <li data-old="68" data-new="1" data-max="852" data-unit="">
-          <h3>Clicks</h3>
-          <p>A jump out of silence, or a stop while still audible. The ear hears both as a tick that was never designed.</p>
-        </li>
-        <li data-old="289" data-new="7" data-max="852" data-unit="">
-          <h3>Harsh highs</h3>
-          <p>Too much energy above 5 kHz, the range that turns tiring by the tenth play.</p>
-        </li>
-        <li data-old="5.9" data-new="3.0" data-max="6" data-unit=" dB">
-          <h3>Loudness spread</h3>
-          <p>How far sounds of the same kind drift apart in level. Lower means nothing jumps out of a set.</p>
-        </li>
-        <li data-old="212" data-new="3" data-max="852" data-unit="">
-          <h3>Below 80</h3>
-          <p>The three left are ticks so short that matching their level would mean clipping them.</p>
-        </li>
-      </ol>
     </div>
   </div>
 </section>

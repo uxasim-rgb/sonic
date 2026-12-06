@@ -63,8 +63,9 @@ function run(name, options) {
   return nodes.slice();
 }
 const gains = nodes => nodes.filter(n => n.kind === 'gain').map(n => n.gain.events.map(e => e[0]));
-// Tones only: oscillators wired into another node's param are modulators, not pitches.
-const tones = nodes => nodes.filter(n => n.kind === 'osc' && n.outs.every(o => o.kind)).map(n => n.frequency.events.length ? n.frequency.events[0][0] : n.frequency.value);
+// Tones only: oscillators wired into another node's param, directly or through a depth gain, are modulators, not pitches.
+const modulates = o => !o.kind || (o.kind === 'gain' && o.outs.length && o.outs.every(x => !x.kind));
+const tones = nodes => nodes.filter(n => n.kind === 'osc' && !n.outs.every(modulates)).map(n => n.frequency.events.length ? n.frequency.events[0][0] : n.frequency.value);
 
 test('every sound plays, stops, and follows volume and pitch', () => {
   for (const name of getSounds()) {

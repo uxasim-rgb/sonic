@@ -45,7 +45,7 @@ export async function render(url, name) {
   window.AudioContext = Off;
   window.setTimeout = (fn, ms = 0) => { cur._o += ms / 1000; try { fn(); } finally { cur._o -= ms / 1000; } return 0; };
   try {
-    const m = await import(url + (url.includes('?') ? '&' : '?') + 'r=' + realRandom());
+    const m = await import(url.startsWith('blob:') ? url : url + (url.includes('?') ? '&' : '?') + 'r=' + realRandom());
     if (m.getOutput) m.getOutput();
     m.play(name, { force: true });
   } finally {

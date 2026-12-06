@@ -250,6 +250,8 @@ export default function Page() {
 
 - Notes fade the way struck objects do, never in straight lines, and nothing starts or stops abruptly, so no sound clicks.
 - The core sounds are built from materials that say what kind of event it is: wood and keys for input, air for motion, a felt mallet for outcomes, glass and bell for presence.
+- Every name says what you will hear. In `meow-soft-pop` or `lock-hard-clack`, the first word sets the pitch, the direction, the mood and the material, the middle word the weight, and the last word how it is played: a pop, a knock, a swell, a twang. Good news answers itself a fifth up, bad news a minor third down, and urgent things play twice.
+- Sounds that are one particular thing have recipes of their own: a typewriter key, a camera shutter, a modem handshake, rain, a heartbeat. All of them are written from scratch.
 - Buzzy waveforms are softened, and a gentle shelf keeps the top end easy for a full working day.
 - Every sound plays at a level matched to its kind, through one gentle compressor and one faint shared room.
 - Playing a sound again lets the last one go, and quick repeats of input sounds land lighter, with each strike a little different.
@@ -265,7 +267,7 @@ Sonic checks `prefers-reduced-motion` before every `play()` call. If the visitor
 
 ## Size
 
-`src/index.js` is 146 kB, about 24 kB gzipped and 20 kB with Brotli. That covers all 852 sounds, the struck core set and a level for every sound.
+`src/index.js` is 74 kB, about 24 kB gzipped and 21 kB with Brotli. That covers all 852 sounds: the struck core set, the designer that builds the rest from their names, and a level for every sound.
 
 ---
 
