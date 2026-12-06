@@ -254,16 +254,21 @@ import { PRINTS } from './prints.js';
       plate.append(ring);
       ring.addEventListener('animationend', () => ring.remove());
     }
+    const at = (plate, e) => { const b = plate.getBoundingClientRect(); return [(e.clientX - b.left) / b.width, (e.clientY - b.top) / b.height]; };
+    // A mouse or pen strikes on press. A finger strikes on tap, so a scroll that starts on a plate stays silent.
+    let touched = false;
     $('#plates').addEventListener('pointerdown', e => {
       const plate = e.target.closest('.plate');
-      if (!plate || e.button > 0) return;
-      const b = plate.getBoundingClientRect();
-      strike(plate, e, (e.clientX - b.left) / b.width, (e.clientY - b.top) / b.height);
+      touched = e.pointerType === 'touch';
+      if (!plate || e.button > 0 || touched) return;
+      strike(plate, e, ...at(plate, e));
     });
     // Keyboard and assistive clicks arrive with detail 0 and strike the middle of the plate.
     $('#plates').addEventListener('click', e => {
       const plate = e.target.closest('.plate');
-      if (plate && e.detail === 0) strike(plate, e, .5, .5, 'normal');
+      if (!plate) return;
+      if (e.detail === 0) strike(plate, e, .5, .5, 'normal');
+      else if (touched) strike(plate, { pointerType: 'touch' }, ...at(plate, e));
     });
     document.addEventListener('keydown', e => {
       if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || isTyping(e.target) || $('#palette').open) return;

@@ -3,6 +3,8 @@
  * a level per sound (so each lands on its kind's loudness target), its fingerprint
  * for the site's wall, and a few traits for checking that no two sounds are alike.
  * Run in the browser: (await import('/bench/calibrate.js')).calibrate()
+ * Reload the page before each run: every render keeps a copy of the package in memory, and a
+ * second run in the same page can crash the tab. Don't press Run on /bench/ at the same time.
  */
 import { render, analyse, SR } from './bench.js';
 

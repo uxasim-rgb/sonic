@@ -466,17 +466,17 @@ function designed(name,cat,tex,trait,w,e,extra){
   if(!P.d&&Math.abs(P.m)===1)P.d=P.m;
   const pv=hard;hard*=[.75,1,1.3][e]*[.7,1,1.35][w];
   try{
-    const v=voice(.2,o.room!==undefined?o.room:cat==='ambient'||cat==='cinematic'?.6:.3);
+    const v=voice(.2,cat==='ambient'||cat==='cinematic'?.6:.3);
     const once=at=>{P.at=at;
       // A signature sound carries its texture word as a quieter accent.
       if(o.sig&&SIG[o.sig]){SIG[o.sig](v,P);if(!o.pure){const a=ctx.createGain();a.gain.value=.45;a.connect(v);TEX[tex](a,Object.assign({},P,{L:P.L*.6}))}}
       else if(o.notes)o.notes.forEach((s,i)=>TEX[tex](v,Object.assign({},P,{f:st(P.f,s),at:at+i*(o.G||.08)})));
       else{TEX[tex](v,P);
         // A mood or a direction answers the first note with a second.
-        if(TONAL.has(tex)){const s=P.m>0?7:P.m<0?-3:P.d===1?5:P.d===-1?-5:P.d===2?5:P.d===-2?-5:0;
+        if(TONAL.has(tex)){const s=P.m===1?7:P.m<0?-3:P.d===1?5:P.d===-1?-5:P.d===2?5:P.d===-2?-5:0;
           if(s)TEX[tex](v,Object.assign({},P,{f:st(P.f,s),at:at+.075}));if(Math.abs(P.d)===2)TEX[tex](v,Object.assign({},P,{at:at+.15}))}}
       // Air and noise textures carry a quiet note of their subject, so the first word is heard too.
-      if(o.tag&&!o.sig&&!TONAL.has(tex)){const a=ctx.createGain(),s=P.m>0?7:P.m<0?-3:P.d>0?5:P.d<0?-5:0;a.gain.value=.35;a.connect(v);
+      if(o.tag&&!o.sig&&!TONAL.has(tex)){const a=ctx.createGain(),s=P.m===1?7:P.m<0?-3:P.d>0?5:P.d<0?-5:0;a.gain.value=.35;a.connect(v);
         strike(a,P.f,{at,ring:.2,material:P.mat,atk:.004});if(s)strike(a,st(P.f,s),{at:at+.08,ring:.22,material:P.mat,atk:.004})}
       if(w===2&&!o.sig)tick(v,2400,{at,ring:.003,level:.35,q:1.4});
       if(o.and)o.and.forEach(t=>TEX[t](v,Object.assign({},P)));};
@@ -921,7 +921,7 @@ ambient wind-soft-hit rain-soft-knock storm-soft-ring thunder-soft-hum lightning
 // Each sound's level in dB, matched by the benchmark (bench/) to a loudness target
 // for its kind of sound. One character per sound, in getSounds() order:
 // char code minus 80 is the offset in half dB. Regenerate after changing a sound.
-const LEVELS='SkbOPmvW_rtQTQ[YYrgON@JpmaD=DQETQ:9Q9E7Y6lit_g_ik_OTU=RDT{M9A=OO:IJO<CR]UL^]aMZJYYBA><P}a}iUY]CMTT}_AKU[b]NPMKHEFOSRRA[kRLj_]bSiQRVMsRR=TBX;<Yt;VY;RTSUW^kPLpf_IfLeM?QrBaGJ[PEKEJdFQRI9QJOmBQSXNCPKXp0.?MTXHJQcR,tgk_JIMqMRHNf_QT]kKJ?QNJRPTJK:TMLiW9uCIV_dyEa]Sj}MIlocO7A:1ZJEG=NJXVVLGG}[<PLYUHQ?<@>DFO8F7PVU;u:AJBe=cRM<GCZn9OB[V==IWpMV}=>CeV6==MYLO>iiCD;D?i^<@K<C?@[kUF8^9><LDOB;[SXkYJUGHe]GQG8TWfA:N/13M;B77U>[g]_eVXb7BjMF8M9F=Z;I9J_IB:hH?HfiWL:=LQcOfHmYG3V;F;ORK7>YEakcc[GZkJILOPVgVfeA1Q1?7LSM;7U>OVT[VSXcCBHIIM_ZbTaQA1V5<4NNE.6P>STS^eVRLGCGIKKYOTS_R^SA6R446JCA-4R=RUUAV;DMGBGIIJRKcdTTUTSC60S353KOM77R@Ye^BeWW_GDHIJKSMZc_STT^XP:?;MFK7<VEV[ZJZBISHJJOMPXVYVWXfbdA;EG=E>TFK7=YE^lcalZXRNFNOOQXR[ZXchbfB:AL[E8MSS2<ZF_j_H[X^jMHINOSXSbfVSfVbWC@[rMAWLN7@[I[pgeo_IOSKNSQUZSe]_YZ[^HEEO_PZS49[F_[ZClGKIBLMOOS]Scg_XYXZWKDHr_]KJISBB8[EE;BPNF5W?7@CCEM=LOGHMDYUJCNeGAIK';
+const LEVELS='SkbOPmvW_rtQTQ[YYrgON@JpmaD=DQETQ:9Q9E7Y6lit_g_ik_OTU=RDT{M9A=OO:IJO<CR]UL^]aMZJYYBA><P}a}iUY]CMTT}_AKU[b]NPMKHEFOSRRA[kRLj_]bSiQRVMsRR=TBX;<Yt;VY;RTSUW^kPLpf_IfLeM?QrBaGJ[PEKEJdFQRI9QJOmBQSXNCPKXp0.?MTXHJQcR,tgk_JIMqMRHNf_QT]kKJ?QNJRPTJK:TMLiW9uCIV_dyEa]Sj}MIlocO7A:1ZJEG=NJXVVLGG}[<PLYUHQ?<@>DFO8F7PVU;u:AJBe=cRM<GCZn9OB[V==IWpMV}=>CeV6==MYLO>iiCD;D?i^<@K<C?@[kUF8^9><LDOB;[SXkYJUGHe]GQG8TWfA:N/13M;B77U>[g]_eVXb7HjTF8Q9F=Z;I9J_IB:hH?HfiWL:=PUcTfHmYG3V;F;ORK7>YEakcc[GZkJILOPVgVfeA1Q1?7LSM;7U>OVT[VSXcCBHIIM_ZbTaQA1V5<4NNE.6P>STS^eVRLGCGIKKYOTS_R^SA6R446JCA-4R=RUUAV;DMGBGIIJRKcdTTUTSC60S353KOM77R@Ye^BeWW_GDHIJKSMZc_STT^XP:?;MFK7<VEV[ZJZBISHJJOMPXVYVWXfbdA;EG=E>TFK7=YE^lcalZXRNFNOOQXR[ZXchbfB:AL[E8MSS2<ZF_j_H[X^jMHINOSXSbfVSfVbWC@[rMAWLN7@[I[pgeo_IOSKNSQUZSe]_YZ[^HEEO_PZS49[F_[ZJlGKLBLMOOS]Scg_XYXZWKDHr_]KJKSBB8[EE;BPNF5W?7@CCEM=LOGHMDYUJCNeGAIK';
 const names=Object.keys(sounds),levelOf={};
 names.forEach((n,i)=>{const c=LEVELS.charCodeAt(i);levelOf[n]=Number.isNaN(c)?1:Math.pow(10,(c-80)/40)});
 
