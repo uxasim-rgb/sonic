@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Sonic lab | old vs new</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #fff; --bg-subtle: #fafafa; --bg-muted: #f2f2f2; --line: #e8e8e8; --line-strong: #d4d4d4;
+  --fg: #0a0a0a; --fg-muted: #525252; --brand: #ff5b3a; --on-brand: #0a0a0a;
+  --sans: 'Inter', ui-sans-serif, system-ui, sans-serif; --mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0a0a0a; --bg-subtle: #111; --bg-muted: #1a1a1a; --line: #232323; --line-strong: #353535; --fg: #ededed; --fg-muted: #a3a3a3; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 var(--sans); }
+main { max-width: 880px; margin: 0 auto; padding: 48px 24px 96px; }
+h1 { font-size: 28px; font-weight: 600; letter-spacing: -.02em; margin: 0 0 8px; }
+.lede { color: var(--fg-muted); margin: 0 0 8px; max-width: 620px; }
+.keys { color: var(--fg-muted); font: 13px var(--mono); margin: 0 0 32px; }
+kbd { font: 12px var(--mono); border: 1px solid var(--line-strong); border-radius: 4px; padding: 1px 5px; }
+ol { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+li { display: grid; grid-template-columns: 1fr auto; gap: 12px 16px; align-items: center; padding: 16px 12px; border-bottom: 1px solid var(--line); }
+li[aria-current="true"] { background: var(--bg-subtle); }
+.name { font: 500 15px var(--mono); }
+.note { color: var(--fg-muted); font-size: 13px; }
+.row { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+button { font: 500 13px var(--sans); color: var(--fg); background: var(--bg); border: 1px solid var(--line-strong); border-radius: 8px; padding: 7px 12px; cursor: pointer; }
+button:hover { background: var(--bg-muted); }
+button:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+button.new { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+button.new:hover { opacity: .85; }
+.verdict { grid-column: 1 / -1; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.verdict span { color: var(--fg-muted); font-size: 13px; margin-right: 4px; }
+.verdict button[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: var(--on-brand); }
+.verdict input { flex: 1; min-width: 180px; font: 13px var(--sans); color: var(--fg); background: var(--bg); border: 1px solid var(--line-strong); border-radius: 8px; padding: 7px 10px; }
+li.group { display: block; padding: 28px 12px 8px; font: 500 12px var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--fg-muted); border-bottom: 1px solid var(--line); }
+.em { display: flex; gap: 6px; align-items: center; margin: 0 0 24px; }
+.em span { color: var(--fg-muted); font-size: 13px; margin-right: 4px; }
+.em button[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+#q { font: 14px var(--sans); color: var(--fg); background: var(--bg); border: 1px solid var(--line-strong); border-radius: 8px; padding: 8px 12px; width: 320px; max-width: 100%; }
+.count { color: var(--fg-muted); font-size: 13px; margin-left: 8px; }
+li[hidden] { display: none; }
+footer { position: sticky; bottom: 0; background: var(--bg); padding: 12px 0; border-top: 1px solid var(--line); margin-top: 32px; display: flex; gap: 12px; align-items: center; }
+#copied { color: var(--fg-muted); font-size: 13px; }
+@media (max-width: 640px) { li { grid-template-columns: 1fr; } .row { justify-content: flex-start; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Old vs new, the whole library</h1>
+  <p class="lede">Old is the live library. New is the revamped one: every sound now fades naturally, starts and ends without clicks, has a softer top end, and plays at a level matched to its kind. Judge as many as you like; only the ones you judge are copied. Your picks are saved in this browser.</p>
+  <p><input id="q" type="search" placeholder="Search 852 sounds" aria-label="Search sounds"> <span id="count" class="count"></span></p>
+  <div id="emphasis" class="em" role="group" aria-label="Emphasis for new sounds"><span>New sounds play</span><button type="button" data-em="subtle" aria-pressed="false">Subtle</button><button type="button" data-em="normal" aria-pressed="true">Normal</button><button type="button" data-em="strong" aria-pressed="false">Strong</button></div>
+  <p class="keys"><kbd>↑</kbd> <kbd>↓</kbd> move &nbsp; <kbd>A</kbd> old &nbsp; <kbd>B</kbd> new &nbsp; <kbd>Space</kbd> old then new &nbsp; <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> verdict</p>
+  <ol id="list"></ol>
+  <footer>
+    <button id="copy" class="new" type="button">Copy my verdicts</button>
+    <span id="copied" role="status"></span>
+  </footer>
+</main>
+<script type="module" src="/lab/lab.js"></script>
+</body>
+</html>

@@ -13,12 +13,13 @@ class Param {
   linearRampToValueAtTime(v, t) { this.events.push([finite(v), time(t)]); }
   exponentialRampToValueAtTime(v, t) { if (finite(v) === 0) throw new RangeError('exponential ramp to 0'); this.events.push([v, time(t)]); }
   setTargetAtTime(v, t, c) { if (finite(c) < 0) throw new RangeError('negative time constant'); this.events.push([finite(v), time(t)]); }
+  cancelScheduledValues(t) { time(t); }
 }
 class Node {
   constructor(ctx, kind) { this.context = ctx; this.kind = kind; this.outs = []; ctx.nodes.push(this); }
   connect(to) { if (!to) throw new TypeError('connect() needs a target'); this.outs.push(to); return to; }
   disconnect() { this.outs = []; }
-  start(t = 0) { if (this.started !== undefined) throw new Error('start() called twice'); this.started = time(t); }
+  start(t = 0, offset = 0, dur) { if (this.started !== undefined) throw new Error('start() called twice'); this.started = time(t); time(offset); if (dur !== undefined) time(dur); }
   stop(t = 0) { if (this.started === undefined) throw new Error('stop() before start()'); this.stopped = time(t); }
 }
 class FakeAudioContext {
@@ -26,7 +27,9 @@ class FakeAudioContext {
   createGain() { return Object.assign(new Node(this, 'gain'), { gain: new Param(1) }); }
   createOscillator() { return Object.assign(new Node(this, 'osc'), { type: 'sine', frequency: new Param(440), detune: new Param(0) }); }
   createBiquadFilter() { return Object.assign(new Node(this, 'filter'), { type: 'lowpass', frequency: new Param(350), Q: new Param(1), gain: new Param(0) }); }
-  createBufferSource() { return Object.assign(new Node(this, 'noise'), { buffer: null, playbackRate: new Param(1) }); }
+  createBufferSource() { return Object.assign(new Node(this, 'noise'), { buffer: null, loop: false, playbackRate: new Param(1) }); }
+  createConvolver() { return Object.assign(new Node(this, 'convolver'), { buffer: null }); }
+  createDynamicsCompressor() { const p = () => new Param(0); return Object.assign(new Node(this, 'compressor'), { threshold: p(), knee: p(), ratio: p(), attack: p(), release: p() }); }
   createBuffer(channels, length, rate) {
     if (Math.trunc(length) < 1) throw new Error(`buffer length ${length}`);
     const data = new Float32Array(Math.trunc(length));
@@ -107,9 +110,11 @@ test('bind() listens once on the page and follows the real toggle state', () => 
     nodes.length = 0;
     handlers.click.forEach(h => h({ target: el }));
     flushTimers();
-    return tones(nodes); // toggle-on is a 600 Hz tone, toggle-off 450 Hz
+    return tones(nodes);
   };
+  const off = tones(run('toggle-off')), on = tones(run('toggle-on'));
+  assert.notDeepEqual(off, on);
   // Both started on, so this click turns them off.
-  assert.deepEqual(clicked(element({ 'data-sf-toggle': '' }, { type: 'checkbox', checked: false })), [450]);
-  assert.deepEqual(clicked(element({ 'data-sf-toggle': '', 'aria-checked': 'true' }, {})), [450]);
+  assert.deepEqual(clicked(element({ 'data-sf-toggle': '' }, { type: 'checkbox', checked: false })), off);
+  assert.deepEqual(clicked(element({ 'data-sf-toggle': '', 'aria-checked': 'true' }, {})), off);
 });

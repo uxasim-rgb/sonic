@@ -573,7 +573,7 @@ input[type="range"]:focus-visible { outline-offset: 4px; }
     <dl class="stats">
       <div class="stat"><dt>Sounds</dt><dd data-total>852</dd></div>
       <div class="stat"><dt>Categories</dt><dd data-cats>27</dd></div>
-      <div class="stat"><dt>Gzipped, all sounds</dt><dd>&lt;20&nbsp;kB</dd></div>
+      <div class="stat"><dt>Gzipped, all sounds</dt><dd>&lt;25&nbsp;kB</dd></div>
       <div class="stat"><dt>Dependencies</dt><dd>0</dd></div>
     </dl>
   </div>
@@ -767,7 +767,7 @@ import { bind } from <span class="tok-s">"sonic-flow"</span>;
       <div>
         <h3>Functions</h3>
         <ul class="fn-list" role="list">
-          <li><code>play(name, options?)</code><p>Plays a sound by name. <code>{ volume }</code> (0 to 1) makes that one call louder or quieter. <code>{ force: true }</code> plays even when the visitor prefers reduced motion; use it only for sounds they asked to hear, like a preview button.</p></li>
+          <li><code>play(name, options?)</code><p>Plays a sound by name. <code>{ volume }</code> (0 to 1) makes that one call louder or quieter. <code>{ emphasis }</code> is <code>"subtle"</code>, <code>"normal"</code> or <code>"strong"</code>: subtle drops the extra layers for a secondary action, strong adds a low layer for one that matters, like a payment going through. The 26 core sounds respond to it. <code>{ direction }</code> is <code>"forward"</code> or <code>"back"</code> and leans the pitch up or down a little, for tabs, carousels and undo. <code>{ force: true }</code> plays even when the visitor prefers reduced motion; use it only for sounds they asked to hear, like a preview button.</p></li>
           <li><code>bind(options?)</code><p>Wires every <code>data-sf-*</code> element on the page, including ones added later. Call it once; calling it again does nothing. <code>{ volume }</code> also sets the master volume.</p></li>
           <li><code>setVolume(value)</code><p>Sets the master volume, from 0 to 1. The default is 0.7.</p></li>
           <li><code>setPitch(semitones)</code><p>Shifts the tones in every sound up or down. 0 is the original pitch.</p></li>

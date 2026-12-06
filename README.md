@@ -132,8 +132,13 @@ Plays a sound by name.
 ```js
 play("success");
 play("notification", { volume: 0.5 });   // louder or quieter, this call only
+play("success", { emphasis: "strong" }); // a payment, not an autosave
+play("copy", { emphasis: "subtle" });    // a secondary action
+play("page-in", { direction: "back" });  // leans the pitch down a little; "forward" leans it up
 play("success", { force: true });        // plays even with reduced motion on
 ```
+
+`emphasis` is `"subtle"`, `"normal"` (the default) or `"strong"`. Subtle drops the extra layers and strong adds a low one. The 26 core sounds respond to it: click, press, release, hover, typing, select, toggle-on, toggle-off, check, uncheck, open, close, modal-open, modal-close, page-in, page-out, undo, success, error, warning, delete, copy, notification, complete, alert and loading.
 
 ### `bind(options?)`
 
@@ -241,6 +246,17 @@ export default function Page() {
 
 ---
 
+## How it sounds
+
+- Notes fade the way struck objects do, never in straight lines, and nothing starts or stops abruptly, so no sound clicks.
+- The core sounds are built from materials that say what kind of event it is: wood and keys for input, air for motion, a felt mallet for outcomes, glass and bell for presence.
+- Buzzy waveforms are softened, and a gentle shelf keeps the top end easy for a full working day.
+- Every sound plays at a level matched to its kind, through one gentle compressor and one faint shared room.
+- Playing a sound again lets the last one go, and quick repeats of input sounds land lighter, with each strike a little different.
+- `bind()` hears what pressed the control: a fingertip lands softer than a mouse, a pen sounds crisper, and keys play a little quieter. Pass `{ input: "touch" }` to `play()` to do the same yourself.
+
+Run `npm run dev` and open `/bench/` for a benchmark that renders every sound and scores it for clicks, harshness, flat holds, length, clipping, rumble and level.
+
 ## Accessibility
 
 Sonic checks `prefers-reduced-motion` before every `play()` call. If the visitor has asked for reduced motion, sounds don't play. Pass `{ force: true }` only for a sound the visitor asked to hear, like a preview button.
@@ -249,7 +265,7 @@ Sonic checks `prefers-reduced-motion` before every `play()` call. If the visitor
 
 ## Size
 
-`src/index.js` is 126 kB, about 18 kB gzipped and 14 kB with Brotli. That covers all 852 sounds.
+`src/index.js` is 146 kB, about 24 kB gzipped and 20 kB with Brotli. That covers all 852 sounds, the struck core set and a level for every sound.
 
 ---
 
