@@ -3,24 +3,24 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sonic | 850+ UI sounds from pure code</title>
-<meta name="description" content="850+ interaction sounds synthesized with the Web Audio API. No audio files, no dependencies. npm install sonic-flow and call play().">
+<title>Sonic | Interface sounds, struck not sampled</title>
+<meta name="description" content="852 interface sounds modelled on glass, wood, felt and bell, synthesized live with the Web Audio API. No audio files, no dependencies. npm install sonic-flow and call play().">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#0b0b0b" media="(prefers-color-scheme: dark)">
 <link rel="canonical" href="https://sonic.uxasim.com/">
 
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://sonic.uxasim.com/">
 <meta property="og:site_name" content="Sonic">
-<meta property="og:title" content="Sonic | 850+ UI sounds from pure code">
-<meta property="og:description" content="Interaction sounds synthesized with the Web Audio API. No audio files, no dependencies.">
+<meta property="og:title" content="Sonic | Interface sounds, struck not sampled">
+<meta property="og:description" content="852 interface sounds synthesized live with the Web Audio API. No audio files, no dependencies.">
 <meta property="og:image" content="https://sonic.uxasim.com/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Sonic, the sound layer your product deserves.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Sonic | 850+ UI sounds from pure code">
-<meta name="twitter:description" content="Interaction sounds synthesized with the Web Audio API. No audio files, no dependencies.">
+<meta name="twitter:title" content="Sonic | Interface sounds, struck not sampled">
+<meta name="twitter:description" content="852 interface sounds synthesized live with the Web Audio API. No audio files, no dependencies.">
 <meta name="twitter:image" content="https://sonic.uxasim.com/og.png">
 
 <link rel="icon" href="/favicon.ico" sizes="32x32">
@@ -42,91 +42,69 @@
 :root {
   color-scheme: light;
   --bg: #ffffff;
-  --bg-subtle: #fafafa;
-  --bg-muted: #f2f2f2;
-  --line: #e8e8e8;
-  --line-strong: #d4d4d4;
-  --fg: #0a0a0a;
-  --fg-muted: #525252;
-  --fg-subtle: #6b6b6b;
+  --bg-subtle: #f7f7f5;
+  --bg-muted: #efefec;
+  --line: #e6e6e2;
+  --line-strong: #d2d2cc;
+  --fg: #0b0b0b;
+  --fg-muted: #52524e;
+  --fg-subtle: #6b6b66;
+  --bar: #c9c9c2;
   --brand: #ff5b3a;
-  --brand-ink: #c93a1c;
-  --on-brand: #0a0a0a;
+  --brand-ink: #c43818;
+  --on-brand: #0b0b0b;
 
   --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   --radius-sm: 6px;
   --radius: 10px;
-  --radius-lg: 14px;
+  --radius-lg: 16px;
   --header-h: 60px;
   --player-h: 64px;
-  --gutter: 24px;
+  --gutter: 32px;
   --ease: cubic-bezier(.2, .7, .2, 1);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --bg: #0a0a0a;
-    --bg-subtle: #111111;
-    --bg-muted: #1a1a1a;
-    --line: #232323;
-    --line-strong: #353535;
-    --fg: #ededed;
-    --fg-muted: #a3a3a3;
-    --fg-subtle: #8a8a8a;
-    --brand-ink: #ff7a5c;
+    --bg: #0b0b0b; --bg-subtle: #121211; --bg-muted: #1b1b19; --line: #242422; --line-strong: #363633;
+    --fg: #f0f0ec; --fg-muted: #a8a8a2; --fg-subtle: #8c8c86; --bar: #3d3d39; --brand-ink: #ff7a5c;
   }
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #0a0a0a;
-  --bg-subtle: #111111;
-  --bg-muted: #1a1a1a;
-  --line: #232323;
-  --line-strong: #353535;
-  --fg: #ededed;
-  --fg-muted: #a3a3a3;
-  --fg-subtle: #8a8a8a;
-  --brand-ink: #ff7a5c;
+  --bg: #0b0b0b; --bg-subtle: #121211; --bg-muted: #1b1b19; --line: #242422; --line-strong: #363633;
+  --fg: #f0f0ec; --fg-muted: #a8a8a2; --fg-subtle: #8c8c86; --bar: #3d3d39; --brand-ink: #ff7a5c;
 }
 
 /* ── Base ───────────────────────────────────────────────── */
 *, *::before, *::after { box-sizing: border-box; }
 * { margin: 0; }
-html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--header-h) + 16px); }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--header-h) + 24px); }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 body {
-  font-family: var(--font-sans);
-  font-size: 16px;
-  line-height: 1.6;
-  color: var(--fg);
-  background: var(--bg);
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  font-family: var(--font-sans); font-size: 16px; line-height: 1.6;
+  color: var(--fg); background: var(--bg);
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: 'cv11', 'ss01';
 }
 body.has-player { padding-bottom: var(--player-h); }
 svg, canvas { display: block; }
 button, input { font: inherit; color: inherit; }
 button { background: none; border: 0; padding: 0; cursor: pointer; }
 a { color: inherit; text-decoration: none; }
-code, kbd, pre { font-family: var(--font-mono); font-size: 1em; }
+code, kbd, pre { font-family: var(--font-mono); font-size: 1em; font-feature-settings: normal; }
 ul, ol { list-style: none; padding: 0; }
 [hidden] { display: none !important; }
 ::selection { background: color-mix(in srgb, var(--brand) 26%, transparent); }
 :focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; border-radius: var(--radius-sm); }
 
-.wrap { max-width: 1180px; margin-inline: auto; padding-inline: var(--gutter); }
-.sr-only {
-  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
-  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
-}
-.skip-link {
-  position: absolute; left: 12px; top: -60px; z-index: 100;
-  padding: 10px 16px; border-radius: var(--radius);
-  background: var(--fg); color: var(--bg); font-size: 14px; font-weight: 500;
-}
+.wrap { max-width: 1200px; margin-inline: auto; padding-inline: var(--gutter); }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.skip-link { position: absolute; left: 12px; top: -60px; z-index: 100; padding: 10px 16px; border-radius: var(--radius); background: var(--fg); color: var(--bg); font-size: 14px; font-weight: 500; }
 .skip-link:focus { top: 12px; }
 .icon { width: 16px; height: 16px; flex: none; }
+.label { font-family: var(--font-mono); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--fg-subtle); }
 
 /* ── Buttons & shared controls ──────────────────────────── */
 .btn {
@@ -144,26 +122,36 @@ ul, ol { list-style: none; padding: 0; }
 .icon-btn, .copy-btn {
   display: inline-grid; place-items: center; flex: none;
   width: 36px; height: 36px; border-radius: var(--radius-sm);
-  color: var(--fg-muted);
-  transition: background-color .15s, color .15s;
+  color: var(--fg-muted); transition: background-color .15s, color .15s;
 }
 .icon-btn:hover, .copy-btn:hover { color: var(--fg); background: var(--bg-muted); }
 .icon-btn svg { width: 18px; height: 18px; }
 .copy-btn { width: 32px; height: 32px; color: var(--fg-subtle); }
-.copy-btn .i-check { display: none; }
-.copy-btn.is-done { color: var(--brand-ink); }
-.copy-btn.is-done .i-copy { display: none; }
-.copy-btn.is-done .i-check { display: block; }
+.copy-btn .i-check, .chip .i-check { display: none; }
+.copy-btn.is-done, .chip.is-done { color: var(--brand-ink); }
+.copy-btn.is-done .i-copy, .chip.is-done .i-copy { display: none; }
+.copy-btn.is-done .i-check, .chip.is-done .i-check { display: block; }
 
 .cmd {
   display: flex; align-items: center; gap: 10px;
   height: 44px; padding: 0 6px 0 14px;
   border: 1px solid var(--line); border-radius: var(--radius);
-  background: var(--bg-subtle);
-  font-family: var(--font-mono); font-size: 14px;
+  background: var(--bg-subtle); font-family: var(--font-mono); font-size: 14px;
 }
 .cmd .prompt { color: var(--fg-subtle); user-select: none; }
 .cmd code { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.seg { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-subtle); }
+.seg button { padding: 5px 12px; border-radius: 7px; font-size: 13.5px; color: var(--fg-muted); transition: color .15s, background-color .15s; }
+.seg button:hover { color: var(--fg); }
+.seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+.seg [role="tab"][aria-selected="true"] { background: var(--bg); color: var(--fg); box-shadow: 0 0 0 1px var(--line-strong); }
+.seg [role="tab"] { padding: 4px 12px; border-radius: 7px; font-size: 13px; color: var(--fg-muted); }
+
+/* Fingerprints: each sound's real envelope, rendered offline from the package. */
+.print { color: var(--bar); }
+.print rect { fill: currentColor; transition: fill .25s var(--ease); }
+.print rect.lit { fill: var(--brand); transition: none; }
 
 .eq { display: inline-flex; align-items: center; justify-content: center; gap: 2px; width: 16px; height: 16px; flex: none; }
 .eq i { display: block; width: 2px; height: 6px; border-radius: 1px; background: var(--fg-subtle); transform-origin: center; }
@@ -174,20 +162,15 @@ ul, ol { list-style: none; padding: 0; }
 @keyframes eq { from { transform: scaleY(.35); } to { transform: scaleY(1.25); } }
 
 /* ── Header ─────────────────────────────────────────────── */
-.site-header {
-  position: sticky; top: 0; z-index: 50;
-  height: var(--header-h);
-  background: var(--bg);
-  border-bottom: 1px solid var(--line);
-}
+.site-header { position: sticky; top: 0; z-index: 50; height: var(--header-h); background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
 .header-inner { height: 100%; display: flex; align-items: center; gap: 28px; }
 .brand { display: inline-flex; align-items: center; gap: 9px; font-size: 16px; font-weight: 600; letter-spacing: -.01em; }
 .brand-mark { width: 18px; height: 22px; color: var(--brand); }
+.ver { font-family: var(--font-mono); font-size: 11px; font-weight: 500; padding: 1px 6px; border: 1px solid var(--line-strong); border-radius: 999px; color: var(--fg-muted); }
 .nav { display: flex; gap: 2px; }
 .nav a { padding: 6px 10px; border-radius: var(--radius-sm); font-size: 14px; color: var(--fg-muted); transition: color .15s, background-color .15s; }
 .nav a:hover { color: var(--fg); background: var(--bg-muted); }
 .header-actions { margin-left: auto; display: flex; gap: 2px; }
-
 .theme-btn .i-sun { display: none; }
 :root[data-theme="dark"] .theme-btn .i-sun { display: block; }
 :root[data-theme="dark"] .theme-btn .i-moon { display: none; }
@@ -200,188 +183,211 @@ ul, ol { list-style: none; padding: 0; }
 .ui-sound-btn[aria-pressed="false"] .i-off { display: block; }
 
 /* ── Hero ───────────────────────────────────────────────── */
-.hero { padding-top: 88px; }
-.hero-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 64px; align-items: center; }
-.hero h1 {
-  font-size: clamp(40px, 5.6vw, 66px);
-  font-weight: 600; line-height: 1.02; letter-spacing: -.045em;
-  text-wrap: balance;
-}
-.lede { margin-top: 22px; max-width: 46ch; font-size: 18px; line-height: 1.6; color: var(--fg-muted); text-wrap: pretty; }
-.hero-actions { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 12px; }
-.hero-actions .cmd { width: 300px; max-width: 100%; }
+.hero { padding: 88px 0 0; }
+.hero-grid { display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); gap: 64px; align-items: center; }
+.kicker { display: inline-flex; align-items: center; gap: 10px; margin-bottom: 28px; font-size: 13.5px; color: var(--fg-muted); }
+.kicker b { font-family: var(--font-mono); font-size: 11.5px; font-weight: 500; padding: 2px 8px; border-radius: 999px; background: var(--fg); color: var(--bg); }
+.hero h1 { font-size: clamp(44px, 5.8vw, 80px); font-weight: 600; line-height: .98; letter-spacing: -.055em; }
+.hero h1 span { color: var(--fg-subtle); white-space: nowrap; }
+.lede { margin-top: 26px; max-width: 42ch; font-size: 18.5px; line-height: 1.6; color: var(--fg-muted); text-wrap: pretty; }
+.hero-actions { margin-top: 36px; display: flex; flex-wrap: wrap; gap: 12px; }
+.hero-actions .cmd { width: 290px; max-width: 100%; }
+.dare { margin-top: 28px; display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--fg-muted); }
+.dare svg { width: 16px; height: 16px; color: var(--brand); flex: none; }
 
-.pad { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.pad-key {
-  aspect-ratio: 5 / 4;
-  display: flex; flex-direction: column; justify-content: space-between;
-  padding: 12px 14px; text-align: left;
-  border: 1px solid var(--line); border-radius: var(--radius-lg);
-  background: var(--bg-subtle);
-  transition: background-color .35s var(--ease), border-color .35s var(--ease), color .35s var(--ease);
-}
-.pad-key:hover { border-color: var(--line-strong); background: var(--bg-muted); }
-.pad-key .num { font-family: var(--font-mono); font-size: 11px; color: var(--fg-subtle); transition: color .35s var(--ease); }
-.pad-key .name { font-family: var(--font-mono); font-size: 13.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.pad-key.is-hit { background: var(--brand); border-color: var(--brand); color: var(--on-brand); transition: none; }
-.pad-key.is-hit .num { color: var(--on-brand); transition: none; }
-.pad-caption { margin-top: 14px; font-size: 13px; color: var(--fg-subtle); }
-.pad-caption .touch { display: none; }
-@media (hover: none) {
-  .pad-key .num { visibility: hidden; }
-  .search kbd { display: none; }
-  .pad-caption .keys { display: none; }
-  .pad-caption .touch { display: inline; }
-}
+/* A small working app. Every control in it makes a sound, and the track below records them. */
+.app { border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--bg); overflow: hidden; }
+.app-bar { display: flex; align-items: center; gap: 12px; padding: 12px 14px 12px 18px; border-bottom: 1px solid var(--line); }
+.app-title { font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
+.app-count { font-family: var(--font-mono); font-size: 12px; color: var(--fg-subtle); font-variant-numeric: tabular-nums; }
+.app-bar .seg { margin-left: auto; }
+.app-bar .seg button { padding: 3px 10px; font-size: 12.5px; }
+.app-list { min-height: 196px; padding: 6px 8px; }
+.task { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: var(--radius); transition: background-color .15s; }
+.task:hover { background: var(--bg-subtle); }
+.task .tick { width: 20px; height: 20px; flex: none; display: grid; place-items: center; border: 1.5px solid var(--line-strong); border-radius: 50%; transition: background-color .15s, border-color .15s; }
+.task .tick svg { width: 11px; height: 11px; color: var(--bg); opacity: 0; }
+.task.done .tick { background: var(--fg); border-color: var(--fg); }
+.task.done .tick svg { opacity: 1; }
+.task-text { flex: 1; min-width: 0; font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color .15s; }
+.task.done .task-text { color: var(--fg-subtle); text-decoration: line-through; text-decoration-color: var(--line-strong); }
+.task .del { width: 28px; height: 28px; display: grid; place-items: center; border-radius: var(--radius-sm); color: var(--fg-subtle); opacity: 0; transition: opacity .15s, background-color .15s; }
+.task:hover .del, .task:focus-within .del { opacity: 1; }
+.task .del:hover { background: var(--bg-muted); color: var(--fg); }
+.task .del svg { width: 15px; height: 15px; }
+@media (hover: none) { .task .del { opacity: 1; } }
+.app-empty { padding: 56px 12px; text-align: center; font-size: 14px; color: var(--fg-subtle); }
+.app-add { display: flex; align-items: center; gap: 10px; margin: 0 8px 8px; padding: 0 6px 0 14px; height: 42px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-subtle); }
+.app-add:focus-within { border-color: var(--fg); }
+.app-add input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: none; font-size: 14.5px; }
+.app-add input::placeholder { color: var(--fg-subtle); }
+.app-add kbd { font-size: 11px; padding: 0 6px; line-height: 20px; border: 1px solid var(--line); border-radius: 5px; color: var(--fg-subtle); }
+.app-foot { display: flex; align-items: center; gap: 12px; padding: 12px 14px 12px 18px; border-top: 1px solid var(--line); }
+.switch { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; font-size: 13.5px; color: var(--fg-muted); }
+.switch .track-ui { width: 34px; height: 20px; border-radius: 999px; background: var(--line-strong); position: relative; transition: background-color .2s var(--ease); flex: none; }
+.switch .track-ui::after { content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--bg); transition: transform .2s var(--ease); }
+.switch[aria-checked="true"] .track-ui { background: var(--fg); }
+.switch[aria-checked="true"] .track-ui::after { transform: translateX(14px); }
+.app-foot .btn { margin-left: auto; height: 34px; padding: 0 14px; font-size: 13.5px; }
+.toast { position: absolute; left: 50%; bottom: 62px; transform: translate(-50%, 8px); visibility: hidden; display: flex; align-items: center; gap: 14px; padding: 8px 8px 8px 14px; border-radius: var(--radius); background: var(--fg); color: var(--bg); font-size: 13.5px; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s var(--ease); white-space: nowrap; }
+.toast.is-on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; visibility: visible; }
+.toast button { padding: 3px 10px; border-radius: 6px; font-weight: 500; color: var(--brand); }
+.toast button:hover { background: color-mix(in srgb, var(--bg) 14%, transparent); }
+.app-body { position: relative; }
 
-.scope { width: 100%; height: 72px; margin-top: 64px; }
-.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding-bottom: 88px; }
-.stat { padding-top: 16px; }
-.stat + .stat { padding-left: 24px; border-left: 1px solid var(--line); }
-.stat dt { order: 2; font-size: 13px; color: var(--fg-subtle); }
-.stat dd { margin: 0; font-size: 28px; font-weight: 600; letter-spacing: -.03em; line-height: 1.2; font-variant-numeric: tabular-nums; }
-.stat { display: flex; flex-direction: column; gap: 2px; }
+/* The track: what you just heard, drawn from each sound's real decay. */
+.rec { position: relative; height: 104px; border-top: 1px solid var(--line); background: var(--bg-subtle); overflow: hidden; }
+.rec-head { position: absolute; top: 10px; left: 18px; right: 14px; display: flex; justify-content: space-between; align-items: center; z-index: 1; pointer-events: none; }
+.rec-dot { display: inline-flex; align-items: center; gap: 8px; }
+.rec-dot i { width: 7px; height: 7px; border-radius: 50%; background: var(--line-strong); transition: background-color .2s; }
+.rec.is-live .rec-dot i { background: var(--brand); }
+.rec-hint { position: absolute; inset: 30px 18px 0; display: flex; align-items: center; font-size: 13px; color: var(--fg-subtle); }
+.rec.has-items .rec-hint { display: none; }
+.rec-lane { position: absolute; left: 0; right: 0; top: 36px; height: 60px; }
+.blip { position: absolute; top: 0; left: 0; height: 60px; will-change: transform; }
+.blip svg { height: 40px; width: 100%; color: var(--fg-subtle); }
+.blip span { display: block; margin-top: 3px; font-family: var(--font-mono); font-size: 10.5px; color: var(--fg-subtle); white-space: nowrap; }
+.blip.muted svg { color: var(--line-strong); }
+.blip.muted span { text-decoration: line-through; }
+.hero-note { margin-top: 14px; font-size: 13px; color: var(--fg-subtle); }
 
+.specs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 96px; border-top: 1px solid var(--line); }
+.spec { padding: 20px 0 0; display: flex; flex-direction: column; gap: 2px; }
+.spec + .spec { padding-left: 24px; border-left: 1px solid var(--line); }
+.spec dt { order: 2; font-size: 13px; color: var(--fg-subtle); }
+.spec dd { margin: 0; font-size: 30px; font-weight: 600; letter-spacing: -.035em; line-height: 1.2; font-variant-numeric: tabular-nums; }
 /* ── Sections ───────────────────────────────────────────── */
-.section { padding: 104px 0; border-top: 1px solid var(--line); }
-.section-head { max-width: 620px; margin-bottom: 40px; }
-.section-head h2 { font-size: clamp(28px, 3.4vw, 40px); font-weight: 600; line-height: 1.1; letter-spacing: -.035em; text-wrap: balance; }
-.section-head p { margin-top: 12px; font-size: 16.5px; color: var(--fg-muted); text-wrap: pretty; }
-.section-head code, .step p code, .note code {
-  font-size: .88em; padding: 1px 6px; border-radius: 5px;
-  background: var(--bg-muted); color: var(--fg); white-space: nowrap;
+.section { padding: 128px 0; }
+.section + .section, .hero + .section { border-top: 1px solid var(--line); }
+.hero + .section { margin-top: 96px; }
+.section-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: end; margin-bottom: 56px; }
+.section-head h2 { margin-top: 14px; font-size: clamp(34px, 4.4vw, 56px); font-weight: 600; line-height: 1.02; letter-spacing: -.045em; text-wrap: balance; }
+.section-head p { font-size: 17px; color: var(--fg-muted); text-wrap: pretty; max-width: 48ch; }
+.section-head p code, .step p code, .note code, .opt p code {
+  font-size: .86em; padding: 1px 6px; border-radius: 5px; background: var(--bg-muted); color: var(--fg); white-space: nowrap;
 }
+.link { color: var(--fg); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
+.link:hover { text-decoration-color: currentColor; }
 
-/* ── Library ────────────────────────────────────────────── */
-.library { display: grid; grid-template-columns: 196px minmax(0, 1fr); gap: 40px; align-items: start; }
-.cat-nav {
-  position: sticky; top: calc(var(--header-h) + 24px);
-  max-height: calc(100vh - var(--header-h) - 48px);
-  overflow-y: auto; overscroll-behavior: contain;
-  scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent;
-}
-.cat-list { display: flex; flex-direction: column; gap: 1px; }
-.cat {
-  width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  padding: 5px 10px; border-radius: var(--radius-sm);
-  font-size: 14px; line-height: 1.45; color: var(--fg-muted); text-align: left;
-  transition: background-color .15s, color .15s;
-}
-.cat:hover { color: var(--fg); background: var(--bg-muted); }
-.cat[aria-pressed="true"] { color: var(--fg); background: var(--bg-muted); font-weight: 500; box-shadow: inset 2px 0 0 var(--brand); }
-.cat .count { font-family: var(--font-mono); font-size: 12px; font-weight: 400; color: var(--fg-subtle); font-variant-numeric: tabular-nums; }
+/* ── Proof ──────────────────────────────────────────────── */
+.proof { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 72px; align-items: start; }
+.score { position: sticky; top: calc(var(--header-h) + 32px); }
+.score-num { font-size: clamp(96px, 13vw, 168px); font-weight: 600; line-height: .9; letter-spacing: -.06em; font-variant-numeric: tabular-nums; }
+.score-num small { font-size: .26em; letter-spacing: -.02em; color: var(--fg-subtle); font-weight: 500; margin-left: 6px; }
+.score p { margin-top: 18px; font-size: 15px; color: var(--fg-muted); max-width: 34ch; }
+.score .btn { margin-top: 24px; }
+.metrics > li { display: grid; grid-template-columns: minmax(0, 1fr) 168px; gap: 8px 32px; padding: 22px 0; border-bottom: 1px solid var(--line); }
+.metrics > li:first-child { border-top: 1px solid var(--line); }
+.metrics h3 { font-size: 16px; font-weight: 600; letter-spacing: -.01em; }
+.metrics p { font-size: 14.5px; color: var(--fg-muted); max-width: 46ch; }
+.m-vals { grid-row: 1 / 3; grid-column: 2; display: grid; gap: 8px; align-content: center; }
+.m-row { display: grid; grid-template-columns: 34px 1fr 58px; gap: 10px; align-items: center; font-family: var(--font-mono); font-size: 12px; color: var(--fg-subtle); font-variant-numeric: tabular-nums; }
+.m-row b { font-weight: 500; text-align: right; color: var(--fg-muted); }
+.m-row.now b { color: var(--fg); }
+.m-bar { height: 6px; border-radius: 3px; background: var(--bg-muted); overflow: hidden; }
+.m-bar i { display: block; height: 100%; border-radius: 3px; background: var(--bar); min-width: 2px; }
+.m-row.now .m-bar i { background: var(--brand); }
 
-.toolbar { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; }
-.search {
-  flex: 1; display: flex; align-items: center; gap: 10px;
-  height: 42px; padding: 0 12px;
-  border: 1px solid var(--line); border-radius: var(--radius);
-  background: var(--bg);
-  transition: border-color .15s;
+/* ── Expression console ─────────────────────────────────── */
+.console { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden; }
+.console-controls { padding: 12px 28px 28px; border-right: 1px solid var(--line); }
+.opt { padding: 20px 0; border-bottom: 1px solid var(--line); }
+.opt:last-child { border-bottom: 0; padding-bottom: 0; }
+.opt-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 12px; }
+.opt-head h3 { font-size: 15px; font-weight: 600; }
+.opt p { margin-top: 10px; font-size: 14px; color: var(--fg-muted); }
+.console-stage { display: flex; flex-direction: column; background: var(--bg-subtle); }
+.stage-play { flex: 1; display: grid; place-items: center; gap: 20px; padding: 40px 28px 16px; text-align: center; }
+.big-play {
+  width: 96px; height: 96px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--fg); color: var(--bg); transition: transform .12s var(--ease), background-color .15s;
 }
+.big-play:hover { background: color-mix(in srgb, var(--fg) 85%, var(--bg)); }
+.big-play:active { transform: scale(.96); }
+.big-play svg { width: 30px; height: 30px; margin-left: 4px; }
+.stage-play p { font-size: 13px; color: var(--fg-subtle); }
+.console-scope { width: 100%; height: 96px; padding-inline: 28px; }
+.console-code { display: flex; align-items: center; gap: 8px; padding: 10px 10px 10px 20px; border-top: 1px solid var(--line); background: var(--bg); }
+.console-code code { flex: 1; min-width: 0; font-size: 13px; line-height: 1.6; color: var(--fg-muted); }
+.console-code .tok-s { color: var(--brand-ink); }
+.console-code .tok-a { color: var(--fg); }
+
+/* ── Library: a wall of real decays and an inspector ───── */
+.lib-tools { display: flex; flex-direction: column; gap: 14px; margin-bottom: 20px; }
+.toolbar { display: flex; align-items: center; gap: 16px; }
+.search { flex: 1; max-width: 520px; display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); transition: border-color .15s; }
 .search:focus-within { border-color: var(--fg); }
 .search svg { color: var(--fg-subtle); }
 .search input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: none; font-size: 15px; }
 .search input::placeholder { color: var(--fg-subtle); }
-.search input::-webkit-search-cancel-button { cursor: pointer; }
-.search kbd {
-  padding: 0 6px; border: 1px solid var(--line); border-radius: 5px;
-  font-size: 11.5px; line-height: 20px; color: var(--fg-subtle);
-}
+.search kbd { padding: 0 6px; border: 1px solid var(--line); border-radius: 5px; font-size: 11.5px; line-height: 20px; color: var(--fg-subtle); }
 .search input:not(:placeholder-shown) + kbd { display: none; }
-.result-count { font-size: 13px; color: var(--fg-subtle); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.result-count { margin-left: auto; font-size: 13px; color: var(--fg-subtle); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cat-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.cat { display: inline-flex; align-items: center; gap: 7px; padding: 4px 11px; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; color: var(--fg-muted); transition: background-color .15s, color .15s, border-color .15s; }
+.cat:hover { color: var(--fg); border-color: var(--line-strong); }
+.cat[aria-pressed="true"] { background: var(--fg); border-color: var(--fg); color: var(--bg); }
+.cat .count { font-family: var(--font-mono); font-size: 11px; opacity: .6; font-variant-numeric: tabular-nums; }
 
-.sound-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.sound { position: relative; }
-.sound-play {
-  width: 100%; display: flex; align-items: center; gap: 12px;
-  padding: 11px 44px 11px 14px; text-align: left;
-  border: 1px solid var(--line); border-radius: var(--radius);
-  background: var(--bg);
+.library { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; align-items: start; }
+.wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+.tile {
+  width: 100%; display: flex; flex-direction: column; gap: 10px; padding: 12px 12px 10px; text-align: left;
+  border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg);
   transition: border-color .15s, background-color .15s;
 }
-.sound-play:hover { border-color: var(--line-strong); background: var(--bg-subtle); }
-.sound.is-current .sound-play { border-color: var(--fg); background: var(--bg-subtle); }
-.sound-text { display: flex; flex-direction: column; min-width: 0; }
-.sound-name, .sound-desc { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sound-name { font-family: var(--font-mono); font-size: 13.5px; font-weight: 500; line-height: 1.5; }
-.sound-desc { font-size: 12.5px; line-height: 1.45; color: var(--fg-subtle); }
-.sound-desc::first-letter { text-transform: uppercase; }
-.sound .copy-btn { position: absolute; top: 50%; right: 7px; transform: translateY(-50%); opacity: 0; }
-.sound:hover .copy-btn, .sound:focus-within .copy-btn, .sound .copy-btn.is-done { opacity: 1; }
-@media (hover: none) { .sound .copy-btn { opacity: 1; } }
+.tile:hover { border-color: var(--line-strong); background: var(--bg-subtle); }
+.tile[aria-current="true"] { border-color: var(--fg); background: var(--bg-subtle); }
+.tile .print { width: 100%; height: 28px; }
+.tile[aria-current="true"] .print { color: var(--fg-subtle); }
+.tile-name { font-family: var(--font-mono); font-size: 12.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-.empty {
-  padding: 48px 24px; text-align: center;
-  border: 1px dashed var(--line-strong); border-radius: var(--radius-lg);
-  color: var(--fg-muted); font-size: 15px;
-}
+.inspector { position: sticky; top: calc(var(--header-h) + 20px); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--bg-subtle); padding: 22px; }
+.ins-name { margin-top: 6px; font-family: var(--font-mono); font-size: 22px; font-weight: 500; letter-spacing: -.02em; line-height: 1.25; word-break: break-word; }
+.ins-desc { margin-top: 6px; font-size: 14.5px; color: var(--fg-muted); min-height: 3.2em; }
+.ins-print { height: 96px; margin: 18px 0 10px; }
+.ins-print svg { width: 100%; height: 100%; }
+.ins-print .print { color: var(--line-strong); }
+.ins-meta { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 12px; color: var(--fg-subtle); font-variant-numeric: tabular-nums; }
+.ins-actions { display: grid; gap: 8px; margin-top: 18px; }
+.ins-actions .btn { width: 100%; }
+.ins-actions .chip { min-width: 0; height: 40px; justify-content: space-between; }
+.ins-actions .chip code { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ins-block { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); }
+.ins-block .label { margin-bottom: 10px; }
+.near { display: flex; flex-wrap: wrap; gap: 6px; }
+.near button { padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; font-family: var(--font-mono); font-size: 12px; color: var(--fg-muted); background: var(--bg); transition: color .15s, border-color .15s; }
+.near button:hover { color: var(--fg); border-color: var(--line-strong); }
+.vol { display: flex; align-items: center; gap: 10px; color: var(--fg-subtle); }
+.vol input { flex: 1; }
+.vol output { min-width: 3ch; font-family: var(--font-mono); font-size: 12px; text-align: right; font-variant-numeric: tabular-nums; }
+.ins-keys { margin-top: 16px; font-size: 12.5px; color: var(--fg-subtle); }
+.ins-keys kbd { font-size: 11px; padding: 0 5px; border: 1px solid var(--line-strong); border-radius: 4px; }
+
+.empty { padding: 48px 24px; text-align: center; border: 1px dashed var(--line-strong); border-radius: var(--radius-lg); color: var(--fg-muted); font-size: 15px; }
 .empty p + p { margin-top: 8px; display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 20px; }
-.empty a, .request a, .link { color: var(--fg); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
-.empty a:hover, .request a:hover, .link:hover { text-decoration-color: currentColor; }
-.more { display: flex; justify-content: center; margin-top: 24px; }
-.request { margin-top: 24px; font-size: 14px; color: var(--fg-subtle); text-align: center; }
+.empty a, .request a { color: var(--fg); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
+.more { display: flex; justify-content: center; margin-top: 20px; }
+.request { margin-top: 20px; font-size: 14px; color: var(--fg-subtle); text-align: center; }
 
-/* ── Usage demos ────────────────────────────────────────── */
-.demos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-.demo { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden; }
-.demo-stage { flex: 1; min-height: 168px; display: grid; place-items: center; padding: 32px; background: var(--bg-subtle); border-bottom: 1px solid var(--line); }
-.demo-body { padding: 16px 20px 20px; }
-.demo-body code { font-size: 12.5px; color: var(--brand-ink); }
-.demo-body p { margin-top: 6px; font-size: 14px; color: var(--fg-muted); }
+.chip { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: var(--radius); font-family: var(--font-mono); font-size: 12.5px; color: var(--fg-muted); background: var(--bg); transition: color .15s, border-color .15s; }
+.chip:hover { color: var(--fg); border-color: var(--fg-subtle); }
 
-.like {
-  display: inline-flex; align-items: center; gap: 10px;
-  height: 44px; padding: 0 18px 0 16px;
-  border: 1px solid var(--line-strong); border-radius: 999px;
-  background: var(--bg); font-size: 15px; font-weight: 500; font-variant-numeric: tabular-nums;
-  transition: border-color .15s, color .15s;
-}
-.like svg { width: 18px; height: 18px; transition: transform .2s var(--ease); }
-.like:hover { border-color: var(--fg-subtle); }
-.like[aria-pressed="true"] { border-color: var(--brand); color: var(--brand-ink); }
-.like[aria-pressed="true"] svg { fill: var(--brand); stroke: var(--brand); transform: scale(1.1); }
-
-.check { display: inline-flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 500; cursor: pointer; user-select: none; }
-.check input { position: absolute; opacity: 0; pointer-events: none; }
-.check .box {
-  width: 20px; height: 20px; display: grid; place-items: center;
-  border: 1.5px solid var(--line-strong); border-radius: 6px; background: var(--bg);
-  transition: background-color .15s, border-color .15s;
-}
-.check .box svg { width: 12px; height: 12px; color: var(--on-brand); opacity: 0; transition: opacity .15s; }
-.check input:checked + .box { background: var(--brand); border-color: var(--brand); }
-.check input:checked + .box svg { opacity: 1; }
-.check input:focus-visible + .box { outline: 2px solid var(--fg); outline-offset: 2px; }
-
-.cart { min-width: 148px; }
-.cart .added { display: none; }
-.cart.is-added .label { display: none; }
-.cart.is-added .added { display: inline-flex; align-items: center; gap: 6px; }
-.cart:active { transform: translateY(1px); }
-
+/* Proof: hear it, not just read it. */
+.ab { margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--line); }
+.ab .seg { margin: 10px 0 12px; }
+.ab-btns { display: flex; gap: 8px; }
+.ab-btns .btn { flex: 1; }
+.ab-btns .btn[aria-pressed="true"] { border-color: var(--brand); }
 /* ── Install ────────────────────────────────────────────── */
-.install-grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 56px; align-items: start; }
+.install-grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 64px; align-items: start; }
 .steps { display: grid; gap: 32px; counter-reset: step; }
 .step { display: grid; grid-template-columns: 28px minmax(0, 1fr); column-gap: 14px; counter-increment: step; }
-.step::before {
-  content: counter(step);
-  width: 28px; height: 28px; display: grid; place-items: center;
-  border: 1px solid var(--line-strong); border-radius: 50%;
-  font-family: var(--font-mono); font-size: 12.5px; color: var(--fg-muted);
-}
+.step::before { content: counter(step); width: 28px; height: 28px; display: grid; place-items: center; border: 1px solid var(--line-strong); border-radius: 50%; font-family: var(--font-mono); font-size: 12.5px; color: var(--fg-muted); }
 .step h3 { font-size: 16px; font-weight: 600; line-height: 28px; }
 .step p { font-size: 14.5px; color: var(--fg-muted); }
 .step-body { grid-column: 2; }
-
-.seg {
-  display: inline-flex; gap: 2px; margin: 12px 0;
-  padding: 3px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-subtle);
-}
-.seg [role="tab"] { padding: 4px 12px; border-radius: 7px; font-size: 13px; color: var(--fg-muted); transition: color .15s, background-color .15s; }
-.seg [role="tab"]:hover { color: var(--fg); }
-.seg [role="tab"][aria-selected="true"] { background: var(--bg); color: var(--fg); box-shadow: 0 0 0 1px var(--line); }
-
+.step-body .seg { margin: 12px 0; }
 .code { border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--bg-subtle); overflow: hidden; }
 .code-head { display: flex; align-items: center; gap: 2px; padding: 6px 6px 6px 8px; border-bottom: 1px solid var(--line); }
 .code-head [role="tab"] { padding: 5px 12px; border-radius: 7px; font-size: 13px; color: var(--fg-muted); transition: color .15s, background-color .15s; }
@@ -398,8 +404,8 @@ ul, ol { list-style: none; padding: 0; }
 .tok-a { color: var(--fg); }
 
 /* ── API ────────────────────────────────────────────────── */
-.api-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: start; }
-.api-grid h3 { margin-bottom: 8px; font-size: 13px; font-weight: 500; color: var(--fg-subtle); }
+.api-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; align-items: start; }
+.api-grid h3 { margin-bottom: 8px; }
 .fn-list > li { padding: 16px 0; border-bottom: 1px solid var(--line); }
 .fn-list > li:first-child { border-top: 1px solid var(--line); }
 .fn-list code { font-size: 14px; font-weight: 500; }
@@ -413,7 +419,10 @@ ul, ol { list-style: none; padding: 0; }
 .note + .note { margin-top: 8px; }
 
 /* ── Footer ─────────────────────────────────────────────── */
-.site-footer { padding: 36px 0 44px; border-top: 1px solid var(--line); font-size: 14px; color: var(--fg-muted); }
+.closing { padding: 128px 0; border-top: 1px solid var(--line); }
+.closing h2 { font-size: clamp(40px, 6vw, 76px); font-weight: 600; line-height: 1; letter-spacing: -.055em; max-width: 14ch; }
+.closing .hero-actions { margin-top: 36px; }
+.site-footer { padding: 32px 0 44px; border-top: 1px solid var(--line); font-size: 14px; color: var(--fg-muted); }
 .footer-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; }
 .footer-brand { display: flex; align-items: center; gap: 10px; }
 .footer-brand .brand-mark { width: 14px; height: 17px; }
@@ -423,79 +432,53 @@ ul, ol { list-style: none; padding: 0; }
 .footer-links a { color: var(--fg-muted); }
 .footer-links a:hover { color: var(--fg); }
 
-/* ── Player ─────────────────────────────────────────────── */
-.player {
-  position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
-  background: var(--bg); border-top: 1px solid var(--line);
-  transform: translateY(100%); visibility: hidden;
-  transition: transform .3s var(--ease), visibility 0s linear .3s;
-}
-.player.is-open { transform: none; visibility: visible; transition: transform .3s var(--ease), visibility 0s; }
-.player-inner { height: var(--player-h); display: flex; align-items: center; gap: 20px; }
-.player-meta { display: flex; align-items: center; gap: 12px; flex: 0 1 300px; min-width: 0; }
-.player-text { min-width: 0; }
-.player-name { font-family: var(--font-mono); font-size: 14px; font-weight: 500; line-height: 1.4; }
-.player-desc { font-size: 12.5px; color: var(--fg-subtle); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.player-scope { flex: 1; min-width: 0; height: 36px; }
-.player-controls { display: flex; align-items: center; gap: 6px; }
-.chip {
-  display: inline-flex; align-items: center; gap: 8px;
-  height: 32px; padding: 0 10px;
-  border: 1px solid var(--line); border-radius: var(--radius-sm);
-  font-family: var(--font-mono); font-size: 12.5px; color: var(--fg-muted);
-  transition: color .15s, border-color .15s;
-}
-.chip:hover { color: var(--fg); border-color: var(--line-strong); }
-.chip .i-check { display: none; }
-.chip.is-done { color: var(--brand-ink); }
-.chip.is-done .i-copy { display: none; }
-.chip.is-done .i-check { display: block; }
-.vol { display: flex; align-items: center; gap: 8px; margin-inline: 6px; color: var(--fg-subtle); }
-.vol output { min-width: 3ch; font-size: 12px; text-align: right; font-variant-numeric: tabular-nums; }
-
 input[type="range"] { -webkit-appearance: none; appearance: none; width: 88px; height: 20px; background: transparent; cursor: pointer; }
 input[type="range"]::-webkit-slider-runnable-track { height: 2px; border-radius: 1px; background: var(--line-strong); }
 input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; margin-top: -5px; border: 0; border-radius: 50%; background: var(--fg); }
 input[type="range"]::-moz-range-track { height: 2px; border-radius: 1px; background: var(--line-strong); }
 input[type="range"]::-moz-range-thumb { width: 12px; height: 12px; border: 0; border-radius: 50%; background: var(--fg); }
-input[type="range"]:focus-visible { outline-offset: 4px; }
 
 /* ── Responsive ─────────────────────────────────────────── */
 @media (max-width: 1080px) {
-  .hero-grid { grid-template-columns: 1fr; gap: 48px; }
-  .pad-wrap { max-width: 540px; }
-  .sound-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .install-grid, .api-grid { grid-template-columns: 1fr; gap: 48px; }
+  .hero-grid { grid-template-columns: 1fr; gap: 56px; }
+  .app-wrap { max-width: 640px; }
+  .install-grid, .api-grid, .proof { grid-template-columns: 1fr; gap: 48px; }
+  .score { position: static; }
+  .console { grid-template-columns: 1fr; }
+  .console-controls { border-right: 0; border-bottom: 1px solid var(--line); }
+  /* The inspector docks to the bottom of the screen while the library is in view. */
+  .library { grid-template-columns: minmax(0, 1fr); }
+  .inspector { position: sticky; top: auto; bottom: 12px; padding: 14px 16px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 12px; }
+  .inspector > .label, .ins-desc, .ins-print, .ins-block, .ins-keys { display: none; }
+  .ins-name { margin: 0; font-size: 15px; grid-column: 1; }
+  .ins-meta { grid-column: 1; }
+  .ins-meta #ins-index { display: none; }
+  .ins-actions { grid-column: 2; grid-row: 1 / 3; margin: 0; }
+  .ins-actions .chip { display: none; }
 }
 @media (max-width: 860px) {
   .nav { display: none; }
-  .library { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-  .cat-nav {
-    position: static; max-height: none;
-    margin-inline: calc(var(--gutter) * -1); padding: 2px var(--gutter);
-    overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
-  }
-  .cat-nav::-webkit-scrollbar { display: none; }
-  .cat-list { flex-direction: row; gap: 6px; width: max-content; }
-  .cat { padding: 6px 12px; gap: 8px; border: 1px solid var(--line); border-radius: 999px; }
-  .cat[aria-pressed="true"] { background: var(--fg); border-color: var(--fg); color: var(--bg); box-shadow: none; }
-  .cat[aria-pressed="true"] .count { color: inherit; opacity: .65; }
-  .demos { grid-template-columns: minmax(0, 1fr); }
-  .player-scope { display: none; }
+  .section-head { grid-template-columns: 1fr; gap: 16px; }
+  .cat-list { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(var(--gutter) * -1); padding: 2px var(--gutter); scrollbar-width: none; }
+  .cat-list::-webkit-scrollbar { display: none; }
+  .cat { flex: none; }
 }
 @media (max-width: 640px) {
-  :root { --gutter: 16px; }
+  :root { --gutter: 18px; }
   .hero { padding-top: 56px; }
   .lede { font-size: 17px; }
   .hero-actions .cmd, .hero-actions .btn { width: 100%; }
-  .scope { margin-top: 48px; height: 56px; }
-  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 20px; padding-bottom: 64px; }
-  .stat:nth-child(3) { padding-left: 0; border-left: 0; }
-  .section { padding: 72px 0; }
-  .sound-grid { grid-template-columns: minmax(0, 1fr); }
+  .app-bar { flex-wrap: wrap; }
+  .app-bar .seg { margin-left: 0; }
+  .specs { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 20px; margin-top: 64px; }
+  .spec:nth-child(3) { padding-left: 0; border-left: 0; }
+  .section, .closing { padding: 80px 0; }
+  .hero + .section { margin-top: 64px; }
+  .metrics > li { grid-template-columns: 1fr; }
+  .m-vals { grid-row: auto; grid-column: auto; margin-top: 8px; }
+  .console-controls { padding: 4px 18px 22px; }
+  .wall { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .result-count { display: none; }
-  .player-inner { gap: 12px; }
-  .vol, .chip .chip-text { display: none; }
   .attrs th:nth-child(2), .attrs td:nth-child(2) { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -509,6 +492,7 @@ input[type="range"]:focus-visible { outline-offset: 4px; }
   <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
   <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" d="M12 1.95C17.525 1.95 22 6.426 22 11.95c0 2.096-.658 4.138-1.88 5.84-1.223 1.702-2.948 2.978-4.933 3.648-.5.1-.687-.212-.687-.475 0-.337.013-1.412.013-2.75 0-.937-.313-1.537-.675-1.85 2.225-.25 4.562-1.1 4.562-4.937 0-1.1-.387-1.988-1.025-2.688.1-.25.45-1.275-.1-2.65 0 0-.838-.275-2.75 1.025a9.28 9.28 0 00-5 0C7.613 6.084 6.775 6.338 6.775 6.338c-.55 1.375-.2 2.4-.1 2.65-.637.7-1.025 1.6-1.025 2.688 0 3.825 2.325 4.688 4.55 4.938-.288.25-.55.687-.637 1.337-.563.263-1.988.688-2.888-.838-.187-.3-.75-1.037-1.537-1.025-.838.013-.338.475.013.663.425.237.912 1.125 1.025 1.412.2.563.85 1.638 3.362 1.175 0 .838.013 1.625.013 1.863 0 .262-.188.575-.688.475A10.003 10.003 0 012 11.95C2 6.426 6.475 1.95 12 1.95z"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5Z"/></symbol>
 </svg>
 
 <a class="skip-link" href="#main">Skip to content</a>
@@ -517,11 +501,12 @@ input[type="range"]:focus-visible { outline-offset: 4px; }
   <div class="wrap header-inner">
     <a class="brand" href="/" aria-label="Sonic, home">
       <svg class="brand-mark" aria-hidden="true"><use href="#mark"/></svg>
-      Sonic
+      Sonic <span class="ver">2.0</span>
     </a>
     <nav class="nav" aria-label="Primary">
       <a href="#sounds">Sounds</a>
-      <a href="#usage">Usage</a>
+      <a href="#expression">Expression</a>
+      <a href="#proof">Proof</a>
       <a href="#install">Install</a>
       <a href="#api">API</a>
     </nav>
@@ -547,8 +532,9 @@ input[type="range"]:focus-visible { outline-offset: 4px; }
   <div class="wrap">
     <div class="hero-grid">
       <div>
-        <h1 id="hero-title">The sound layer your product deserves</h1>
-        <p class="lede"><span data-total>852</span> interaction sounds, synthesized in the browser with the Web Audio API. No audio files, no dependencies, nothing to load.</p>
+        <p class="kicker"><b>2.0</b> Every sound, rebuilt</p>
+        <h1 id="hero-title">Struck,<br><span>not sampled.</span></h1>
+        <p class="lede">Interface sounds modelled on glass, wood, felt and bell, synthesized live in the browser. Each one rings down the way a real object does.</p>
         <div class="hero-actions">
           <div class="cmd">
             <span class="prompt" aria-hidden="true">$</span>
@@ -558,23 +544,49 @@ input[type="range"]:focus-visible { outline-offset: 4px; }
               <svg class="icon i-check" aria-hidden="true"><use href="#i-check"/></svg>
             </button>
           </div>
-          <a class="btn" href="https://github.com/uxasim-rgb/sonic" target="_blank" rel="noopener">
-            <svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>
-            View on GitHub
-          </a>
+          <a class="btn" href="#sounds">Browse the library</a>
+        </div>
+        <p class="dare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Use the app, then switch its sound off. Notice what goes missing.</p>
+      </div>
+
+      <div class="app-wrap">
+        <div class="app" id="app">
+          <div class="app-bar">
+            <span class="app-title">Today</span>
+            <span class="app-count" id="app-count"></span>
+            <div class="seg" id="app-tabs" role="group" aria-label="Show">
+              <button type="button" data-f="all" aria-pressed="true">All</button>
+              <button type="button" data-f="open" aria-pressed="false">Open</button>
+              <button type="button" data-f="done" aria-pressed="false">Done</button>
+            </div>
+          </div>
+          <div class="app-body">
+            <ul class="app-list" id="app-list" role="list" aria-label="Tasks"></ul>
+            <label class="app-add">
+              <span class="sr-only">New task</span>
+              <input id="app-input" type="text" placeholder="Add a task" autocomplete="off" maxlength="48">
+              <kbd aria-hidden="true">Enter</kbd>
+            </label>
+            <div class="toast" id="app-toast" role="status"><span id="toast-text"></span><button type="button" id="toast-undo">Undo</button></div>
+          </div>
+          <div class="app-foot">
+            <button class="switch" id="app-sound" type="button" role="switch" aria-checked="true"><span class="track-ui" aria-hidden="true"></span>Sound</button>
+            <button class="switch" id="app-remind" type="button" role="switch" aria-checked="false"><span class="track-ui" aria-hidden="true"></span>Remind me</button>
+            <button class="btn" id="app-share" type="button">Share list</button>
+          </div>
+          <div class="rec" id="rec" aria-hidden="true">
+            <div class="rec-head"><span class="label rec-dot"><i></i>What you just heard</span><span class="label" id="rec-total"></span></div>
+            <p class="rec-hint">Every sound the app makes lands here, drawn from its real decay.</p>
+            <div class="rec-lane" id="rec-lane"></div>
+          </div>
         </div>
       </div>
-      <div class="pad-wrap">
-        <div class="pad" id="pad" role="group" aria-label="Sound pad"></div>
-        <p class="pad-caption"><span class="keys">Click a pad, or press 1 to 9 on your keyboard.</span><span class="touch">Tap a pad to hear it.</span></p>
-      </div>
     </div>
-    <canvas class="scope" id="hero-scope" aria-hidden="true"></canvas>
-    <dl class="stats">
-      <div class="stat"><dt>Sounds</dt><dd data-total>852</dd></div>
-      <div class="stat"><dt>Categories</dt><dd data-cats>27</dd></div>
-      <div class="stat"><dt>Gzipped, all sounds</dt><dd>&lt;25&nbsp;kB</dd></div>
-      <div class="stat"><dt>Dependencies</dt><dd>0</dd></div>
+    <dl class="specs">
+      <div class="spec"><dt>Sounds</dt><dd data-total>852</dd></div>
+      <div class="spec"><dt>Families</dt><dd data-cats>27</dd></div>
+      <div class="spec"><dt>Gzipped, all of them</dt><dd>&lt;25&nbsp;kB</dd></div>
+      <div class="spec"><dt>Audio files</dt><dd>0</dd></div>
     </dl>
   </div>
 </section>
@@ -582,80 +594,184 @@ input[type="range"]:focus-visible { outline-offset: 4px; }
 <section class="section" id="sounds" aria-labelledby="sounds-title">
   <div class="wrap">
     <div class="section-head">
-      <h2 id="sounds-title">Sounds</h2>
-      <p>Click any sound to hear it, then use the arrow keys to audition its neighbours. Copy gives you the exact <code>play()</code> call.</p>
+      <div>
+        <p class="label">Library</p>
+        <h2 id="sounds-title"><span data-total>852</span> sounds, every one tuned.</h2>
+      </div>
+      <p>Each tile is drawn from the sound itself, so you can see a sharp tick or a long bell before you play it. Pick one to hear it and see its details.</p>
+    </div>
+    <div class="lib-tools">
+      <div class="toolbar">
+        <label class="search">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <span class="sr-only">Search sounds</span>
+          <input id="search" type="search" placeholder="Search sounds" autocomplete="off" spellcheck="false">
+          <kbd aria-hidden="true">/</kbd>
+        </label>
+        <p class="result-count" id="result-count" aria-live="polite"></p>
+      </div>
+      <ul class="cat-list" id="cat-list" role="list" aria-label="Sound families"></ul>
     </div>
     <div class="library">
-      <nav class="cat-nav" aria-label="Sound categories">
-        <ul class="cat-list" id="cat-list" role="list"></ul>
-      </nav>
       <div>
-        <div class="toolbar">
-          <label class="search">
-            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-            <span class="sr-only">Search sounds</span>
-            <input id="search" type="search" placeholder="Search sounds" autocomplete="off" spellcheck="false">
-            <kbd aria-hidden="true">/</kbd>
-          </label>
-          <p class="result-count" id="result-count" aria-live="polite"></p>
-        </div>
-        <ul class="sound-grid" id="sound-grid" role="list"></ul>
+        <ul class="wall" id="wall" role="list"></ul>
         <noscript><p class="empty">Turn on JavaScript to browse and play the sounds.</p></noscript>
         <div class="empty" id="empty" hidden>
           <p>No sounds match “<span id="empty-q"></span>”<span id="empty-in"></span>.</p>
-          <p><button class="link" id="empty-all" type="button">Search all categories</button> <a href="https://github.com/uxasim-rgb/sonic/issues/new" target="_blank" rel="noopener">Request it on GitHub</a></p>
+          <p><button class="link" id="empty-all" type="button">Search all families</button> <a href="https://github.com/uxasim-rgb/sonic/issues/new" target="_blank" rel="noopener">Request it on GitHub</a></p>
         </div>
         <div class="more"><button class="btn" id="more-btn" type="button" hidden>Show more</button></div>
         <p class="request">Missing a sound? <a href="https://github.com/uxasim-rgb/sonic/issues/new" target="_blank" rel="noopener">Request one on GitHub</a>.</p>
+      </div>
+      <aside class="inspector" id="inspector" aria-label="Selected sound">
+        <p class="label" id="ins-cat"></p>
+        <p class="ins-name" id="ins-name"></p>
+        <p class="ins-desc" id="ins-desc"></p>
+        <div class="ins-print" id="ins-print" aria-hidden="true"></div>
+        <div class="ins-meta"><span id="ins-ring"></span><span id="ins-index"></span></div>
+        <div class="ins-actions">
+          <button class="btn btn-primary" id="ins-play" type="button"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>Play</button>
+          <button class="chip" id="ins-copy" type="button"><code id="ins-code"></code><svg class="icon i-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon i-check" aria-hidden="true"><use href="#i-check"/></svg></button>
+        </div>
+        <div class="ins-block" id="ins-em-block" hidden>
+          <p class="label">Emphasis</p>
+          <div class="seg" id="ins-em" role="group" aria-label="Emphasis">
+            <button type="button" data-v="subtle" aria-pressed="false">Subtle</button>
+            <button type="button" data-v="normal" aria-pressed="true">Normal</button>
+            <button type="button" data-v="strong" aria-pressed="false">Strong</button>
+          </div>
+        </div>
+        <div class="ins-block">
+          <p class="label">Same family</p>
+          <div class="near" id="ins-near"></div>
+        </div>
+        <div class="ins-block">
+          <label class="vol"><span class="label" style="margin:0">Volume</span><input id="volume" type="range" min="0" max="100" value="70"><output id="volume-out" for="volume">70</output></label>
+        </div>
+        <p class="ins-keys"><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> move and play, <kbd>/</kbd> search</p>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="expression" aria-labelledby="expression-title">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <p class="label">Expression</p>
+        <h2 id="expression-title">One name, played many ways.</h2>
+      </div>
+      <p>No two strikes are identical, quick repeats land lighter, and three options shape a sound to the moment. Set them below and hear the difference.</p>
+    </div>
+    <div class="console">
+      <div class="console-controls">
+        <div class="opt">
+          <div class="opt-head"><h3>Sound</h3></div>
+          <div class="seg" data-opt="name" role="group" aria-label="Sound">
+            <button type="button" data-v="success" aria-pressed="true">success</button>
+            <button type="button" data-v="click" aria-pressed="false">click</button>
+            <button type="button" data-v="toggle-on" aria-pressed="false">toggle-on</button>
+            <button type="button" data-v="notification" aria-pressed="false">notification</button>
+            <button type="button" data-v="error" aria-pressed="false">error</button>
+            <button type="button" data-v="delete" aria-pressed="false">delete</button>
+          </div>
+        </div>
+        <div class="opt">
+          <div class="opt-head"><h3>Emphasis</h3><code class="label">emphasis</code></div>
+          <div class="seg" data-opt="emphasis" role="group" aria-label="Emphasis">
+            <button type="button" data-v="subtle" aria-pressed="false">Subtle</button>
+            <button type="button" data-v="normal" aria-pressed="true">Normal</button>
+            <button type="button" data-v="strong" aria-pressed="false">Strong</button>
+          </div>
+          <p>Subtle drops the extra layers for a secondary action. Strong adds weight for the one that matters.</p>
+        </div>
+        <div class="opt">
+          <div class="opt-head"><h3>Direction</h3><code class="label">direction</code></div>
+          <div class="seg" data-opt="direction" role="group" aria-label="Direction">
+            <button type="button" data-v="back" aria-pressed="false">Back</button>
+            <button type="button" data-v="" aria-pressed="true">None</button>
+            <button type="button" data-v="forward" aria-pressed="false">Forward</button>
+          </div>
+          <p>Leans the pitch a little, so tabs, carousels and undo feel like they move somewhere.</p>
+        </div>
+        <div class="opt">
+          <div class="opt-head"><h3>Input</h3><code class="label">input</code></div>
+          <div class="seg" data-opt="input" role="group" aria-label="Input">
+            <button type="button" data-v="mouse" aria-pressed="true">Mouse</button>
+            <button type="button" data-v="touch" aria-pressed="false">Touch</button>
+            <button type="button" data-v="pen" aria-pressed="false">Pen</button>
+            <button type="button" data-v="keyboard" aria-pressed="false">Keyboard</button>
+          </div>
+          <p>A fingertip lands softer and a pen strikes crisper. <code>bind()</code> reads it from the event for you.</p>
+        </div>
+      </div>
+      <div class="console-stage">
+        <div class="stage-play">
+          <button class="big-play" id="console-play" type="button" aria-label="Play with these settings"><svg aria-hidden="true"><use href="#i-play"/></svg></button>
+          <p>Change any setting and it plays.</p>
+        </div>
+        <canvas class="console-scope" id="console-scope" aria-hidden="true"></canvas>
+        <div class="console-code">
+          <code id="console-code"></code>
+          <button class="copy-btn" type="button" id="console-copy" aria-label="Copy this call"><svg class="icon i-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon i-check" aria-hidden="true"><use href="#i-check"/></svg></button>
+        </div>
       </div>
     </div>
   </div>
 </section>
 
-<section class="section" id="usage" aria-labelledby="usage-title">
+<section class="section" id="proof" aria-labelledby="proof-title">
   <div class="wrap">
     <div class="section-head">
-      <h2 id="usage-title">One attribute. Instant feedback.</h2>
-      <p>Add a <code>data-sf-*</code> attribute to any element and call <code>bind()</code> once. These three are live.</p>
+      <div>
+        <p class="label">Proof</p>
+        <h2 id="proof-title">Measured, not described.</h2>
+      </div>
+      <p>A benchmark renders every sound offline and takes points off for clicks, harsh highs, flat organ holds, long tails and loudness that misses its target. Version 1 and 2.0 ran through the same rules.</p>
     </div>
-    <div class="demos">
-      <div class="demo">
-        <div class="demo-stage">
-          <button class="like" id="like-demo" type="button" aria-pressed="false">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
-            <span class="like-count">12</span><span class="sr-only"> likes</span>
-          </button>
-        </div>
-        <div class="demo-body">
-          <code>play(liked ? "like" : "unlike")</code>
-          <p>A distinct cue for each state, fired from your own handler.</p>
-        </div>
-      </div>
-      <div class="demo">
-        <div class="demo-stage">
-          <label class="check">
-            <input type="checkbox" data-sf-toggle>
-            <span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
-            Enable notifications
-          </label>
-        </div>
-        <div class="demo-body">
-          <code>data-sf-toggle</code>
-          <p>Alternates between toggle-on and toggle-off. Works on any checkbox or switch.</p>
+    <div class="proof">
+      <div class="score">
+        <p class="label">Average score</p>
+        <div class="score-num" id="score-num">98.5<small>/100</small></div>
+        <p>Version 1 averaged 83.2. Nothing in 2.0 is silent or broken; 14 sounds were before.</p>
+        <a class="btn" href="/bench/" target="_blank" rel="noopener">Run it in your browser</a>
+        <div class="ab">
+          <p class="label">Hear the difference</p>
+          <div class="seg" id="ab-sound" role="group" aria-label="Sound to compare">
+            <button type="button" data-v="success" aria-pressed="true">success</button>
+            <button type="button" data-v="error" aria-pressed="false">error</button>
+            <button type="button" data-v="toggle-on" aria-pressed="false">toggle-on</button>
+            <button type="button" data-v="notification" aria-pressed="false">notification</button>
+            <button type="button" data-v="delete" aria-pressed="false">delete</button>
+          </div>
+          <div class="ab-btns">
+            <button class="btn" type="button" data-ab="old" aria-pressed="false">Version 1</button>
+            <button class="btn" type="button" data-ab="new" aria-pressed="false">2.0</button>
+          </div>
         </div>
       </div>
-      <div class="demo">
-        <div class="demo-stage">
-          <button class="btn btn-primary cart" id="cart-demo" type="button" data-sf-press data-sf-release>
-            <span class="label">Add to cart</span>
-            <span class="added"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Added</span>
-          </button>
-        </div>
-        <div class="demo-body">
-          <code>data-sf-press data-sf-release</code>
-          <p>A paired down and up sound, like pressing a physical key.</p>
-        </div>
-      </div>
+      <ol class="metrics" id="metrics">
+        <li data-old="59" data-new="730" data-max="852" data-unit="">
+          <h3>Perfect scores</h3>
+          <p>Sounds that pass every rule without losing a single point.</p>
+        </li>
+        <li data-old="68" data-new="1" data-max="852" data-unit="">
+          <h3>Clicks</h3>
+          <p>A jump out of silence, or a stop while still audible. The ear hears both as a tick that was never designed.</p>
+        </li>
+        <li data-old="289" data-new="7" data-max="852" data-unit="">
+          <h3>Harsh highs</h3>
+          <p>Too much energy above 5 kHz, the range that turns tiring by the tenth play.</p>
+        </li>
+        <li data-old="5.9" data-new="3.0" data-max="6" data-unit=" dB">
+          <h3>Loudness spread</h3>
+          <p>How far sounds of the same kind drift apart in level. Lower means nothing jumps out of a set.</p>
+        </li>
+        <li data-old="212" data-new="3" data-max="852" data-unit="">
+          <h3>Below 80</h3>
+          <p>The three left are ticks so short that matching their level would mean clipping them.</p>
+        </li>
+      </ol>
     </div>
   </div>
 </section>
@@ -663,7 +779,10 @@ input[type="range"]:focus-visible { outline-offset: 4px; }
 <section class="section" id="install" aria-labelledby="install-title">
   <div class="wrap">
     <div class="section-head">
-      <h2 id="install-title">Ship sound in under a minute.</h2>
+      <div>
+        <p class="label">Install</p>
+        <h2 id="install-title">Ship sound in under a minute.</h2>
+      </div>
     </div>
     <div class="install-grid">
       <ol class="steps">
@@ -760,15 +879,17 @@ import { bind } from <span class="tok-s">"sonic-flow"</span>;
 <section class="section" id="api" aria-labelledby="api-title">
   <div class="wrap">
     <div class="section-head">
-      <h2 id="api-title">API</h2>
-      <p>Six functions and a handful of attributes. That’s the whole surface.</p>
+      <div>
+        <p class="label">API</p>
+        <h2 id="api-title">Six functions. That’s the surface.</h2>
+      </div>
     </div>
     <div class="api-grid">
       <div>
-        <h3>Functions</h3>
+        <h3 class="label">Functions</h3>
         <ul class="fn-list" role="list">
-          <li><code>play(name, options?)</code><p>Plays a sound by name. <code>{ volume }</code> (0 to 1) makes that one call louder or quieter. <code>{ emphasis }</code> is <code>"subtle"</code>, <code>"normal"</code> or <code>"strong"</code>: subtle drops the extra layers for a secondary action, strong adds a low layer for one that matters, like a payment going through. The 26 core sounds respond to it. <code>{ direction }</code> is <code>"forward"</code> or <code>"back"</code> and leans the pitch up or down a little, for tabs, carousels and undo. <code>{ force: true }</code> plays even when the visitor prefers reduced motion; use it only for sounds they asked to hear, like a preview button.</p></li>
-          <li><code>bind(options?)</code><p>Wires every <code>data-sf-*</code> element on the page, including ones added later. Call it once; calling it again does nothing. <code>{ volume }</code> also sets the master volume.</p></li>
+          <li><code>play(name, options?)</code><p>Plays a sound by name. <code>{ volume }</code> (0 to 1) changes that one call. <code>{ emphasis }</code>, <code>{ direction }</code> and <code>{ input }</code> work as shown under Expression; the 26 core sounds respond to emphasis. <code>{ force: true }</code> plays even when the visitor prefers reduced motion; use it only for sounds they asked to hear, like a preview button.</p></li>
+          <li><code>bind(options?)</code><p>Wires every <code>data-sf-*</code> element on the page, including ones added later, and passes the input type along. Call it once; calling it again does nothing. <code>{ volume }</code> also sets the master volume.</p></li>
           <li><code>setVolume(value)</code><p>Sets the master volume, from 0 to 1. The default is 0.7.</p></li>
           <li><code>setPitch(semitones)</code><p>Shifts the tones in every sound up or down. 0 is the original pitch.</p></li>
           <li><code>getSounds()</code><p>Returns an array with the name of every sound.</p></li>
@@ -776,7 +897,7 @@ import { bind } from <span class="tok-s">"sonic-flow"</span>;
         </ul>
       </div>
       <div>
-        <h3>Attributes</h3>
+        <h3 class="label">Attributes</h3>
         <table class="attrs">
           <thead><tr><th scope="col">Attribute</th><th scope="col">Plays on</th><th scope="col">Default sound</th></tr></thead>
           <tbody>
@@ -792,6 +913,26 @@ import { bind } from <span class="tok-s">"sonic-flow"</span>;
         <p class="note">Hover, press and release take a sound name as their value, for example <code>data-sf-hover="hover-soft"</code>.</p>
         <p class="note">Sounds stay silent for visitors who have <code>prefers-reduced-motion</code> turned on, unless you pass <code>{ force: true }</code>. Loaded from a CDN, the same functions are on <code>window.SonicFlow</code>.</p>
       </div>
+    </div>
+  </div>
+</section>
+
+<section class="closing" aria-labelledby="closing-title">
+  <div class="wrap">
+    <h2 id="closing-title">Give your interface a voice worth keeping on.</h2>
+    <div class="hero-actions">
+      <div class="cmd">
+        <span class="prompt" aria-hidden="true">$</span>
+        <code id="close-cmd">npm install sonic-flow</code>
+        <button class="copy-btn" type="button" data-copy-from="#close-cmd" aria-label="Copy install command">
+          <svg class="icon i-copy" aria-hidden="true"><use href="#i-copy"/></svg>
+          <svg class="icon i-check" aria-hidden="true"><use href="#i-check"/></svg>
+        </button>
+      </div>
+      <a class="btn" href="https://github.com/uxasim-rgb/sonic" target="_blank" rel="noopener">
+        <svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>
+        Star on GitHub
+      </a>
     </div>
   </div>
 </section>
@@ -814,55 +955,11 @@ import { bind } from <span class="tok-s">"sonic-flow"</span>;
   </div>
 </footer>
 
-<div class="player" id="player" inert>
-  <div class="wrap player-inner">
-    <div class="player-meta">
-      <span class="eq" id="player-eq" aria-hidden="true"><i></i><i></i><i></i></span>
-      <div class="player-text">
-        <div class="player-name" id="player-name"></div>
-        <div class="player-desc" id="player-desc"></div>
-      </div>
-    </div>
-    <canvas class="player-scope" id="player-scope" aria-hidden="true"></canvas>
-    <div class="player-controls">
-      <button class="icon-btn" id="player-replay" type="button" aria-label="Play again" title="Play again">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
-      </button>
-      <button class="chip" id="player-copy" type="button" aria-label="Copy code">
-        <span class="chip-text" id="player-code"></span>
-        <svg class="icon i-copy" aria-hidden="true"><use href="#i-copy"/></svg>
-        <svg class="icon i-check" aria-hidden="true"><use href="#i-check"/></svg>
-      </button>
-      <label class="vol" title="Volume">
-        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
-        <span class="sr-only">Volume</span>
-        <input id="volume" type="range" min="0" max="100" value="70">
-        <output id="volume-out" for="volume">70</output>
-      </label>
-      <button class="icon-btn" id="player-close" type="button" aria-label="Close player" title="Close">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
-      </button>
-    </div>
-  </div>
-</div>
-
 <p class="sr-only" id="announcer" aria-live="polite"></p>
-
-<template id="sound-tpl">
-  <li class="sound">
-    <button class="sound-play" type="button">
-      <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
-      <span class="sound-text"><span class="sound-name"></span><span class="sound-desc"></span></span>
-    </button>
-    <button class="copy-btn" type="button">
-      <svg class="icon i-copy" aria-hidden="true"><use href="#i-copy"/></svg>
-      <svg class="icon i-check" aria-hidden="true"><use href="#i-check"/></svg>
-    </button>
-  </li>
-</template>
 
 <link rel="modulepreload" href="/src/index.js">
 <link rel="modulepreload" href="/sounds.js">
+<link rel="modulepreload" href="/prints.js">
 <script type="module" src="/app.js"></script>
 </body>
 </html>

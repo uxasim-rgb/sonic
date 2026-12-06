@@ -1,9 +1,11 @@
 /*
- * Sonic: site UI for sonic.uxasim.com (sound pad, library, player, live demos, theme).
+ * Sonic: site UI for sonic.uxasim.com.
  * Every sound plays through the npm package itself, so the site and the package can't drift apart.
+ * The bars everywhere are fingerprints: each sound's real envelope, rendered offline (prints.js).
  */
-import { play, bind, setVolume, getOutput } from './src/index.js';
+import { play, setVolume, getOutput } from './src/index.js';
 import { SD } from './sounds.js';
+import { PRINTS } from './prints.js';
 
 (() => {
   'use strict';
@@ -12,17 +14,22 @@ import { SD } from './sounds.js';
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
   const BY_ID = new Map(SD.map(s => [s.id, s]));
+  const INDEX = new Map(SD.map((s, i) => [s.id, i]));
   const CATS = [...new Set(SD.map(s => s.cat))];
   const COUNT = SD.reduce((m, s) => { m[s.cat] = (m[s.cat] || 0) + 1; return m; }, {});
   const HAYSTACK = SD.map(s => `${s.id} ${s.cat} ${s.d}`.toLowerCase());
   const LABELS = { ai: 'AI', iot: 'IoT', devops: 'DevOps' };
-  const PAD = ['success', 'error', 'bell', 'pop', 'toggle-on', 'message', 'sparkle', 'coin', 'level-up'];
-  const PAGE = 60;
+  // The 26 core sounds respond to emphasis.
+  const CORE = new Set(['click', 'press', 'release', 'hover', 'typing', 'select', 'toggle-on', 'toggle-off', 'check', 'uncheck', 'open', 'close',
+    'modal-open', 'modal-close', 'page-in', 'page-out', 'undo', 'success', 'error', 'warning', 'delete', 'copy', 'notification', 'complete', 'alert', 'loading']);
+  const PAGE = 72;
 
   const label = cat => LABELS[cat] || cat.charAt(0).toUpperCase() + cat.slice(1);
   const sentence = text => text.charAt(0).toUpperCase() + text.slice(1);
   const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
   const isTyping = el => el instanceof Element && el.closest('input, textarea, select, [contenteditable="true"]');
+  const inputOf = e => (e && e.pointerType) || (e && e.detail === 0 ? 'keyboard' : 'mouse');
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const store = {
     get(key) { try { return localStorage.getItem(key); } catch { return null; } },
     set(key, value) { try { localStorage.setItem(key, value); } catch { /* storage unavailable */ } },
@@ -34,114 +41,103 @@ import { SD } from './sounds.js';
     requestAnimationFrame(() => { announcer.textContent = message; });
   }
 
-  // ── Scope and activity meter ─────────────────────────────
-  // Draws the live waveform on both canvases while audio is audible, then settles back to a flat line.
-  let analyser = null; // taps the package's output; made on the first sound, inside a click
-  const meter = (() => {
-    const scopes = ['#hero-scope', '#player-scope'].map(sel => {
-      const canvas = $(sel);
-      return { canvas, g: canvas.getContext('2d'), w: 0, h: 0 };
-    });
-    const marked = new Set();
-    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-    let buf = null, raf = 0, wokeAt = 0, loudAt = 0, colors = {};
+  // ── Fingerprints ─────────────────────────────────────────
+  // 48 steps per sound, base36, 0 = -54 dB or quieter, z = the peak.
+  const FP = new Map(PRINTS.map(([id, dur, str]) => [id, { dur, v: [...str].map(c => parseInt(c, 36)) }]));
+  const ringOf = id => (FP.get(id) || { dur: 400 }).dur;
+  const ringTime = id => { const d = ringOf(id); return d >= 1000 ? `${(d / 1000).toFixed(1)} s` : `${d} ms`; };
+  function printSvg(id, n) {
+    const f = FP.get(id);
+    const v = f ? f.v : new Array(48).fill(0);
+    const rects = [];
+    for (let i = 0; i < n; i++) {
+      const x = i * (v.length - 1) / (n - 1), a = Math.floor(x), b = Math.min(v.length - 1, a + 1);
+      const val = v[a] + (v[b] - v[a]) * (x - a);
+      const amp = Math.pow(10, ((val / 35) * 54 - 54) / 20);
+      const h = Math.max(.05, Math.pow(amp, .5)) * 40;
+      rects.push(`<rect x="${i * 4}" y="${(20 - h / 2).toFixed(2)}" width="2.4" height="${h.toFixed(2)}"/>`);
+    }
+    return `<svg class="print" viewBox="0 0 ${n * 4 - 1.6} 40" preserveAspectRatio="none" aria-hidden="true">${rects.join('')}</svg>`;
+  }
+  // Light the bars in step with the sound, then let them settle.
+  function sweep(svg, id) {
+    if (!svg || reduceMotion.matches) return;
+    const rects = svg.querySelectorAll('rect'), dur = Math.max(160, ringOf(id));
+    cancelAnimationFrame(svg.sweepRaf);
+    const t0 = performance.now();
+    const step = t => {
+      const frac = (t - t0) / dur;
+      rects.forEach((r, i) => r.classList.toggle('lit', frac <= 1.25 && i / rects.length <= frac));
+      if (frac <= 1.25) svg.sweepRaf = requestAnimationFrame(step);
+    };
+    svg.sweepRaf = requestAnimationFrame(step);
+  }
 
-    function readColors() {
+  // ── Scope ────────────────────────────────────────────────
+  // The Expression console draws the live output, so emphasis and direction can be seen as well as heard.
+  let analyser = null;
+  const scope = (() => {
+    const canvas = $('#console-scope'), g = canvas.getContext('2d');
+    let w = 0, h = 0, buf = null, raf = 0, loudAt = 0, wokeAt = 0, colors = {};
+    function size() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2), r = canvas.getBoundingClientRect();
+      w = r.width; h = r.height;
+      canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
       const css = getComputedStyle(document.documentElement);
       colors = { idle: css.getPropertyValue('--line-strong').trim(), live: css.getPropertyValue('--brand').trim() };
     }
-    function size() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      for (const s of scopes) {
-        const { width, height } = s.canvas.getBoundingClientRect();
-        s.w = width; s.h = height;
-        if (!width) continue;
-        s.canvas.width = Math.round(width * dpr);
-        s.canvas.height = Math.round(height * dpr);
-        s.g.setTransform(dpr, 0, 0, dpr, 0, 0);
-      }
-    }
-    function draw(s, data) {
-      const { g, w, h } = s;
+    function draw(data) {
       if (!w) return;
       const mid = h / 2;
       g.clearRect(0, 0, w, h);
-      g.lineWidth = 1.5;
-      g.lineJoin = 'round';
-      g.lineCap = 'round';
-      g.strokeStyle = data ? colors.live : colors.idle;
+      g.lineWidth = 1.5; g.lineJoin = 'round'; g.strokeStyle = data ? colors.live : colors.idle;
       g.beginPath();
-      if (!data) {
-        g.moveTo(0, mid);
-        g.lineTo(w, mid);
-      } else {
+      if (!data) { g.moveTo(0, mid); g.lineTo(w, mid); }
+      else {
         const n = data.length, step = Math.max(1, Math.floor(n / w));
         for (let i = 0; i < n; i += step) {
-          const x = (i / (n - 1)) * w;
-          const y = Math.max(1, Math.min(h - 1, mid - data[i] * h * 1.6));
+          const x = (i / (n - 1)) * w, y = Math.max(1, Math.min(h - 1, mid - data[i] * h * 1.6));
           if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
         }
       }
       g.stroke();
     }
-    const flat = () => scopes.forEach(s => draw(s, null));
-
     function tick(t) {
       raf = 0;
       let data = null;
       if (analyser) {
-        if (!buf || buf.length !== analyser.fftSize) buf = new Float32Array(analyser.fftSize);
+        if (!buf) buf = new Float32Array(analyser.fftSize);
         analyser.getFloatTimeDomainData(buf);
-        let sum = 0;
-        for (let i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
-        if (Math.sqrt(sum / buf.length) > 0.002) loudAt = t;
+        let sum = 0; for (let i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
+        if (Math.sqrt(sum / buf.length) > .002) loudAt = t;
         data = buf;
       }
-      // Stay awake briefly after a trigger so staggered notes are caught.
-      if (t - loudAt > 350 && t - wokeAt > 250) {
-        flat();
-        unmark();
-        return;
-      }
-      if (!reducedMotion.matches) scopes.forEach(s => draw(s, data));
+      if (t - loudAt > 350 && t - wokeAt > 250) { draw(null); return; }
+      if (!reduceMotion.matches) draw(data);
       raf = requestAnimationFrame(tick);
     }
-    function wake() {
-      wokeAt = loudAt = performance.now();
-      if (!raf) raf = requestAnimationFrame(tick);
-    }
-    function mark(elements) {
-      unmark();
-      for (const el of elements) if (el) { el.classList.add('is-playing'); marked.add(el); }
-    }
-    function unmark() {
-      marked.forEach(el => el.classList.remove('is-playing'));
-      marked.clear();
-    }
-    function refresh() { readColors(); size(); if (!raf) flat(); }
-
-    let resizeTimer;
-    window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(refresh, 100); });
+    function refresh() { size(); if (!raf) draw(null); }
+    let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(refresh, 100); });
     refresh();
-    return { wake, mark, refresh };
+    return { wake() { wokeAt = loudAt = performance.now(); if (!raf) raf = requestAnimationFrame(tick); }, refresh };
   })();
 
   // ── Playback ─────────────────────────────────────────────
   // Previews force playback, even with reduced motion on: the visitor asked to hear them.
   // Interface sounds (tabs, copy, theme) follow the header toggle and the package's reduced-motion rule.
   let uiSounds = store.get('sf-ui-sounds') !== 'off';
-
-  function trigger(id, force) {
-    play(id, { force });
+  function trigger(id, opts = {}) {
+    play(id, { force: true, ...opts });
     if (!analyser) {
       const out = getOutput();
       analyser = out.context.createAnalyser();
       analyser.fftSize = 2048;
       out.connect(analyser);
     }
-    meter.wake();
+    scope.wake();
   }
-  function uiSound(id) { if (uiSounds) trigger(id); }
+  function uiSound(id) { if (uiSounds) play(id); }
 
   const uiBtn = $('#ui-sound-btn');
   function syncUiButton() {
@@ -161,15 +157,12 @@ import { SD } from './sounds.js';
   const darkQuery = matchMedia('(prefers-color-scheme: dark)');
   const themeBtn = $('#theme-btn');
   const currentTheme = () => root.dataset.theme || (darkQuery.matches ? 'dark' : 'light');
-
   function syncTheme() {
     const next = currentTheme() === 'dark' ? 'light' : 'dark';
     themeBtn.setAttribute('aria-label', `Switch to ${next} theme`);
     themeBtn.title = `Switch to ${next} theme`;
-    if (root.dataset.theme) {
-      $$('meta[name="theme-color"]').forEach(m => { m.content = root.dataset.theme === 'dark' ? '#0a0a0a' : '#ffffff'; });
-    }
-    meter.refresh();
+    if (root.dataset.theme) $$('meta[name="theme-color"]').forEach(m => { m.content = root.dataset.theme === 'dark' ? '#0b0b0b' : '#ffffff'; });
+    scope.refresh();
   }
   themeBtn.addEventListener('click', () => {
     root.dataset.theme = currentTheme() === 'dark' ? 'light' : 'dark';
@@ -182,20 +175,14 @@ import { SD } from './sounds.js';
 
   // ── Clipboard ────────────────────────────────────────────
   async function copyText(text) {
-    try {
-      await navigator.clipboard.writeText(text);
-      return true;
-    } catch {
+    try { await navigator.clipboard.writeText(text); return true; }
+    catch {
       const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.setAttribute('readonly', '');
+      ta.value = text; ta.setAttribute('readonly', '');
       ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;pointer-events:none';
-      document.body.append(ta);
-      ta.select();
-      let ok = false;
-      try { ok = document.execCommand('copy'); } catch { /* no fallback left */ }
-      ta.remove();
-      return ok;
+      document.body.append(ta); ta.select();
+      let ok = false; try { ok = document.execCommand('copy'); } catch { /* no fallback left */ }
+      ta.remove(); return ok;
     }
   }
   async function copyWithFeedback(btn, text, message = 'Copied to clipboard') {
@@ -215,95 +202,222 @@ import { SD } from './sounds.js';
     if (pane) copyWithFeedback(e.currentTarget, pane.textContent.trim());
   });
 
-  // ── Player ───────────────────────────────────────────────
-  const player = $('#player');
-  const playerEq = $('#player-eq');
-  const playerCopy = $('#player-copy');
-  let current = null;
+  // ── Hero app and its track ───────────────────────────────
+  // A small working to-do app. Every control plays a sound; the track records them in time.
+  (() => {
+    const list = $('#app-list'), input = $('#app-input'), toast = $('#app-toast');
+    const rec = $('#rec'), lane = $('#rec-lane'), recTotal = $('#rec-total');
+    const soundSwitch = $('#app-sound'), remind = $('#app-remind'), share = $('#app-share');
+    let tasks = [
+      { id: 1, text: 'Send the launch notes', done: false },
+      { id: 2, text: 'Book a dentist appointment', done: true },
+      { id: 3, text: 'Review the pricing page', done: false },
+    ];
+    let nextId = 4, filter = 'all', soundOn = true, lastDeleted = null, toastTimer = 0, heard = 0;
 
-  function openPlayer(s) {
-    $('#player-name').textContent = s.id;
-    $('#player-desc').textContent = `${label(s.cat)} · ${sentence(s.d)}`;
-    $('#player-code').textContent = `play("${s.id}")`;
-    playerCopy.setAttribute('aria-label', `Copy play("${s.id}")`);
-    if (player.classList.contains('is-open')) return;
-    player.classList.add('is-open');
-    player.inert = false;
-    document.body.classList.add('has-player');
-    meter.refresh();
-  }
-  function closePlayer() {
-    // Inert would drop focus to the top of the page; hand it back to the sound that was playing.
-    if (player.contains(document.activeElement)) {
-      const id = current && CSS.escape(current.id);
-      const back = id && (grid.querySelector(`.sound[data-id="${id}"] .sound-play`) || pad.querySelector(`[data-id="${id}"]`));
-      (back || search).focus();
+    // Track: tape that runs while you use the app and stops when you pause, so the take stays readable.
+    const SPEED = .2; // px per ms of tape
+    const RUN = 1400; // ms the tape keeps running after the last sound
+    const blips = [];
+    let trackRaf = 0, lastLabelAt = -1e9, tape = 0, lastFrame = 0, lastEvent = -1e9;
+    function moveBlips(now) {
+      tape += Math.min(50, now - lastFrame); lastFrame = now;
+      const W = lane.clientWidth;
+      for (let i = blips.length - 1; i >= 0; i--) {
+        const b = blips[i], x = W - 24 - b.w - (tape - b.t) * SPEED;
+        if (x + b.w < 0) { b.el.remove(); blips.splice(i, 1); continue; }
+        b.el.style.transform = `translateX(${x.toFixed(1)}px)`;
+      }
+      rec.classList.toggle('has-items', blips.length > 0);
+      const live = now - lastEvent < RUN;
+      rec.classList.toggle('is-live', live);
+      trackRaf = live && blips.length ? requestAnimationFrame(moveBlips) : 0;
     }
-    player.classList.remove('is-open');
-    player.inert = true;
-    document.body.classList.remove('has-player');
-    current = null;
-    $$('.sound.is-current').forEach(el => el.classList.remove('is-current'));
-  }
-  $('#player-replay').addEventListener('click', () => { if (current) preview(current); });
-  $('#player-close').addEventListener('click', closePlayer);
-  playerCopy.addEventListener('click', () => {
-    if (current) copyWithFeedback(playerCopy, `play("${current.id}")`, `Copied play("${current.id}")`);
-  });
+    function record(id, muted) {
+      const now = performance.now(), dur = Math.max(120, ringOf(id)), w = Math.max(18, dur * SPEED);
+      if (!trackRaf) lastFrame = now;
+      lastEvent = now;
+      const el = document.createElement('div');
+      el.className = 'blip' + (muted ? ' muted' : '');
+      el.style.width = `${w}px`;
+      const showLabel = (tape - lastLabelAt) * SPEED > 66;
+      if (showLabel) lastLabelAt = tape;
+      el.innerHTML = printSvg(id, Math.max(4, Math.round(w / 4))) + (showLabel ? '<span></span>' : '');
+      if (showLabel) el.querySelector('span').textContent = id;
+      lane.append(el);
+      blips.push({ el, t: tape, w, dur, muted });
+      if (!muted) sweep(el.querySelector('svg'), id);
+      heard++;
+      recTotal.textContent = plural(heard, 'sound');
+      if (reduceMotion.matches) {
+        // No sliding: keep the latest few in a row.
+        while (blips.length > 6) blips.shift().el.remove();
+        let x = 18; blips.forEach(b => { b.el.style.transform = `translateX(${x}px)`; x += b.w + 12; });
+        rec.classList.add('has-items');
+        return;
+      }
+      if (!trackRaf) trackRaf = requestAnimationFrame(moveBlips);
+    }
+    function sfx(id, e, extra) {
+      if (soundOn) trigger(id, { input: inputOf(e), ...extra });
+      record(id, !soundOn);
+    }
 
-  const volume = $('#volume');
-  const volumeOut = $('#volume-out');
-  function applyVolume(v) {
-    volume.value = v;
-    volumeOut.textContent = v;
-    setVolume(v / 100);
-  }
-  const savedVolume = store.get('sf-volume');
-  if (savedVolume !== null && Number(savedVolume) >= 0 && Number(savedVolume) <= 100) applyVolume(Number(savedVolume));
-  volume.addEventListener('input', () => {
-    applyVolume(Number(volume.value));
-    store.set('sf-volume', volume.value);
-  });
+    function render() {
+      const shown = tasks.filter(t => filter === 'all' || (filter === 'done') === t.done);
+      list.replaceChildren(...shown.map(t => {
+        const li = document.createElement('li');
+        li.className = 'task' + (t.done ? ' done' : '');
+        li.dataset.id = t.id;
+        li.innerHTML = '<button class="tick" type="button" role="checkbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button><span class="task-text"></span><button class="del" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></button>';
+        li.querySelector('.task-text').textContent = t.text;
+        const tick = li.querySelector('.tick');
+        tick.setAttribute('aria-checked', String(t.done));
+        tick.setAttribute('aria-label', t.text);
+        li.querySelector('.del').setAttribute('aria-label', `Delete ${t.text}`);
+        return li;
+      }));
+      if (!shown.length) {
+        const li = document.createElement('li');
+        li.className = 'app-empty';
+        li.textContent = filter === 'done' ? 'Nothing finished yet.' : 'All clear for today.';
+        list.append(li);
+      }
+      $('#app-count').textContent = `${tasks.filter(t => !t.done).length} open`;
+    }
+    function showToast(text, undo) {
+      $('#toast-text').textContent = text;
+      $('#toast-undo').hidden = !undo;
+      toast.classList.add('is-on');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('is-on'), 3600);
+    }
 
-  // ── Library ──────────────────────────────────────────────
-  const grid = $('#sound-grid');
-  const tpl = $('#sound-tpl');
-  const search = $('#search');
-  const catList = $('#cat-list');
-  const moreBtn = $('#more-btn');
-  const empty = $('#empty');
+    list.addEventListener('click', e => {
+      const li = e.target.closest('.task');
+      if (!li) return;
+      const t = tasks.find(x => x.id === Number(li.dataset.id));
+      if (e.target.closest('.tick')) {
+        t.done = !t.done;
+        sfx(t.done ? 'check' : 'uncheck', e);
+        render();
+        const again = list.querySelector(`[data-id="${t.id}"] .tick`);
+        if (again) again.focus();
+        if (t.done && tasks.every(x => x.done)) setTimeout(() => { sfx('complete', e, { emphasis: 'strong' }); showToast('Everything done for today', false); }, 260);
+      } else if (e.target.closest('.del')) {
+        lastDeleted = { task: t, at: tasks.indexOf(t) };
+        tasks = tasks.filter(x => x !== t);
+        sfx('delete', e);
+        render();
+        showToast('Task deleted', true);
+      }
+    });
+    $('#toast-undo').addEventListener('click', e => {
+      if (!lastDeleted) return;
+      tasks.splice(lastDeleted.at, 0, lastDeleted.task);
+      lastDeleted = null;
+      sfx('undo', e, { direction: 'back' });
+      toast.classList.remove('is-on');
+      render();
+    });
+    input.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        const text = input.value.trim();
+        if (!text) return;
+        tasks.push({ id: nextId++, text, done: false });
+        input.value = '';
+        if (filter === 'done') setFilter('all', null, true);
+        sfx('enter', e);
+        render();
+      } else if (e.key === 'Backspace') {
+        if (input.value && !e.repeat) sfx('backspace', { pointerType: 'keyboard' });
+      } else if (e.key.length === 1 && !e.repeat && !e.metaKey && !e.ctrlKey) {
+        sfx('typing', { pointerType: 'keyboard' });
+      }
+    });
+    const tabs = $$('#app-tabs button');
+    function setFilter(f, e, quiet) {
+      if (f === filter) return;
+      const from = tabs.findIndex(b => b.dataset.f === filter), to = tabs.findIndex(b => b.dataset.f === f);
+      filter = f;
+      tabs.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === f)));
+      if (!quiet) sfx(to > from ? 'tab-next' : 'tab-prev', e, { direction: to > from ? 'forward' : 'back' });
+      render();
+    }
+    $('#app-tabs').addEventListener('click', e => { const b = e.target.closest('button[data-f]'); if (b) setFilter(b.dataset.f, e); });
+    remind.addEventListener('click', e => {
+      const on = remind.getAttribute('aria-checked') !== 'true';
+      remind.setAttribute('aria-checked', String(on));
+      sfx(on ? 'toggle-on' : 'toggle-off', e);
+    });
+    share.addEventListener('click', e => {
+      sfx('send', e);
+      share.textContent = 'Link copied';
+      clearTimeout(share.t); share.t = setTimeout(() => { share.textContent = 'Share list'; }, 1600);
+    });
+    soundSwitch.addEventListener('click', e => {
+      soundOn = !soundOn;
+      soundSwitch.setAttribute('aria-checked', String(soundOn));
+      if (soundOn) sfx('toggle-on', e);
+      else record('toggle-off', true);
+    });
+    render();
+  })();
+
+  // ── Library: wall and inspector ──────────────────────────
+  const wall = $('#wall'), search = $('#search'), catList = $('#cat-list'), moreBtn = $('#more-btn'), empty = $('#empty');
+  const insPrint = $('#ins-print');
   const state = { cat: 'all', query: '', limit: PAGE };
+  let current = BY_ID.get('success'), insEmphasis = 'normal';
 
-  function preview(s, card) {
-    trigger(s.id, true);
+  function inspect(s, { sound = true, e } = {}) {
     current = s;
-    $$('.sound.is-current', grid).forEach(el => el.classList.remove('is-current'));
-    const li = card || grid.querySelector(`.sound[data-id="${CSS.escape(s.id)}"]`);
-    if (li) li.classList.add('is-current');
-    meter.mark([li, playerEq]);
-    openPlayer(s);
+    $('#ins-cat').textContent = label(s.cat);
+    $('#ins-name').textContent = s.id;
+    $('#ins-desc').textContent = sentence(s.d);
+    $('#ins-ring').textContent = `rings ${ringTime(s.id)}`;
+    $('#ins-index').textContent = `${INDEX.get(s.id) + 1} of ${SD.length}`;
+    const code = CORE.has(s.id) && insEmphasis !== 'normal' ? `play("${s.id}", { emphasis: "${insEmphasis}" })` : `play("${s.id}")`;
+    $('#ins-code').textContent = code;
+    $('#ins-copy').setAttribute('aria-label', `Copy ${code}`);
+    insPrint.innerHTML = printSvg(s.id, 64);
+    $('#ins-em-block').hidden = !CORE.has(s.id);
+    const fam = SD.filter(x => x.cat === s.cat), at = fam.indexOf(s), near = [];
+    for (let k = 1; near.length < 6 && k < fam.length; k++) {
+      if (fam[at + k]) near.push(fam[at + k]);
+      if (near.length < 6 && fam[at - k]) near.push(fam[at - k]);
+    }
+    $('#ins-near').replaceChildren(...near.map(n => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.dataset.id = n.id; b.textContent = n.id;
+      return b;
+    }));
+    $$('.tile', wall).forEach(t => t.setAttribute('aria-current', String(t.dataset.id === s.id)));
+    if (!sound) return;
+    trigger(s.id, { input: inputOf(e), emphasis: CORE.has(s.id) ? insEmphasis : undefined });
+    sweep(insPrint.querySelector('svg'), s.id);
+    sweep(wall.querySelector(`.tile[data-id="${CSS.escape(s.id)}"] svg`), s.id);
+    announce(`${s.id}, ${s.d}`);
   }
 
   function matches() {
     const terms = state.query.toLowerCase().split(/\s+/).filter(Boolean);
     return SD.filter((s, i) => (state.cat === 'all' || s.cat === state.cat) && terms.every(t => HAYSTACK[i].includes(t)));
   }
-  function card(s) {
-    const li = tpl.content.firstElementChild.cloneNode(true);
-    li.dataset.id = s.id;
-    if (current && current.id === s.id) li.classList.add('is-current');
-    li.querySelector('.sound-name').textContent = s.id;
-    li.querySelector('.sound-desc').textContent = s.d;
-    const copy = li.querySelector('.copy-btn');
-    copy.setAttribute('aria-label', `Copy play("${s.id}")`);
-    copy.title = `Copy play("${s.id}")`;
+  function tile(s) {
+    const li = document.createElement('li');
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'tile'; b.dataset.id = s.id;
+    b.setAttribute('aria-current', String(current && current.id === s.id));
+    b.setAttribute('aria-label', `${s.id}: ${s.d}`);
+    b.innerHTML = printSvg(s.id, 30) + '<span class="tile-name"></span>';
+    b.querySelector('.tile-name').textContent = s.id;
+    li.append(b);
     return li;
   }
   function render() {
-    const list = matches();
-    const shown = list.slice(0, state.limit);
-    const rest = list.length - shown.length;
-    grid.replaceChildren(...shown.map(card));
+    const list = matches(), shown = list.slice(0, state.limit), rest = list.length - shown.length;
+    wall.replaceChildren(...shown.map(tile));
     moreBtn.hidden = rest <= 0;
     moreBtn.textContent = `Show ${Math.min(rest, PAGE)} more`;
     $('#result-count').textContent = rest > 0 ? `${shown.length} of ${list.length}` : plural(list.length, 'sound');
@@ -312,30 +426,21 @@ import { SD } from './sounds.js';
     $('#empty-in').textContent = state.cat === 'all' ? '' : ` in ${label(state.cat)}`;
     $('#empty-all').hidden = state.cat === 'all';
   }
-
   function selectCategory(cat) {
-    state.cat = cat;
-    state.limit = PAGE;
+    state.cat = cat; state.limit = PAGE;
     $$('.cat', catList).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cat === cat)));
     render();
-    // After a long scroll, bring the top of the results back into view.
-    const top = $('#sounds .toolbar').getBoundingClientRect().top;
-    if (top < 0) $('#sounds .toolbar').scrollIntoView({ block: 'start' });
+    const tools = $('#sounds .lib-tools');
+    if (tools.getBoundingClientRect().top < 0) tools.scrollIntoView({ block: 'start' });
   }
-
   catList.append(...['all', ...CATS].map(cat => {
     const li = document.createElement('li');
     const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'cat';
-    btn.dataset.cat = cat;
+    btn.type = 'button'; btn.className = 'cat'; btn.dataset.cat = cat;
     btn.setAttribute('aria-pressed', String(cat === 'all'));
-    const name = document.createElement('span');
-    name.textContent = cat === 'all' ? 'All' : label(cat);
-    const count = document.createElement('span');
-    count.className = 'count';
-    count.textContent = cat === 'all' ? SD.length : COUNT[cat];
-    btn.append(name, count);
+    btn.innerHTML = '<span></span><span class="count"></span>';
+    btn.firstChild.textContent = cat === 'all' ? 'All' : label(cat);
+    btn.lastChild.textContent = cat === 'all' ? SD.length : COUNT[cat];
     li.append(btn);
     return li;
   }));
@@ -349,126 +454,105 @@ import { SD } from './sounds.js';
   $('#empty-all').addEventListener('click', () => selectCategory('all'));
 
   search.placeholder = `Search ${SD.length} sounds`;
-  search.addEventListener('input', () => {
-    state.query = search.value;
-    state.limit = PAGE;
-    render();
-  });
+  search.addEventListener('input', () => { state.query = search.value; state.limit = PAGE; render(); });
   search.addEventListener('keydown', e => {
     if (e.key !== 'Escape' || !search.value) return;
-    e.preventDefault();
-    search.value = '';
-    state.query = '';
-    render();
+    e.preventDefault(); search.value = ''; state.query = ''; render();
   });
-
   moreBtn.addEventListener('click', () => {
     const first = state.limit;
     state.limit += PAGE;
     render();
     uiSound('click-soft');
-    // Keep keyboard users in place: move focus to the first newly added sound.
-    const added = grid.children[first];
-    if (added) added.querySelector('.sound-play').focus({ preventScroll: true });
+    const added = wall.children[first];
+    if (added) added.querySelector('.tile').focus({ preventScroll: true });
   });
-
-  grid.addEventListener('click', e => {
-    const li = e.target.closest('.sound');
-    if (!li) return;
-    const s = BY_ID.get(li.dataset.id);
-    const copy = e.target.closest('.copy-btn');
-    if (copy) copyWithFeedback(copy, `play("${s.id}")`, `Copied play("${s.id}")`);
-    else if (e.target.closest('.sound-play')) preview(s, li);
+  wall.addEventListener('click', e => {
+    const b = e.target.closest('.tile');
+    if (b) inspect(BY_ID.get(b.dataset.id), { e });
   });
-  // Arrow keys move through the grid and play each sound, for quick auditioning.
-  grid.addEventListener('keydown', e => {
+  // Arrow keys move through the wall and play each sound, for quick auditioning.
+  wall.addEventListener('keydown', e => {
     if (!['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp'].includes(e.key)) return;
-    const btn = e.target.closest('.sound-play');
+    const btn = e.target.closest('.tile');
     if (!btn) return;
-    const buttons = $$('.sound-play', grid);
-    const cols = getComputedStyle(grid).gridTemplateColumns.split(' ').length;
-    const delta = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: cols, ArrowUp: -cols }[e.key];
-    const next = buttons[buttons.indexOf(btn) + delta];
+    const buttons = $$('.tile', wall);
+    const cols = getComputedStyle(wall).gridTemplateColumns.split(' ').length;
+    const next = buttons[buttons.indexOf(btn) + { ArrowRight: 1, ArrowLeft: -1, ArrowDown: cols, ArrowUp: -cols }[e.key]];
     if (!next) return;
     e.preventDefault();
     next.focus();
-    const li = next.closest('.sound');
-    preview(BY_ID.get(li.dataset.id), li);
+    inspect(BY_ID.get(next.dataset.id), { e: { detail: 0 } });
+  });
+  $('#ins-play').addEventListener('click', e => inspect(current, { e }));
+  $('#ins-copy').addEventListener('click', e => copyWithFeedback(e.currentTarget, $('#ins-code').textContent, `Copied ${$('#ins-code').textContent}`));
+  $('#ins-near').addEventListener('click', e => {
+    const b = e.target.closest('button[data-id]');
+    if (b) inspect(BY_ID.get(b.dataset.id), { e });
+  });
+  $('#ins-em').addEventListener('click', e => {
+    const b = e.target.closest('button[data-v]');
+    if (!b) return;
+    insEmphasis = b.dataset.v;
+    $$('#ins-em button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    inspect(current, { e });
   });
 
-  // ── Sound pad ────────────────────────────────────────────
-  const pad = $('#pad');
-  PAD.filter(id => BY_ID.has(id)).forEach((id, i) => {
-    const key = document.createElement('button');
-    key.type = 'button';
-    key.className = 'pad-key';
-    key.dataset.id = id;
-    key.setAttribute('aria-keyshortcuts', String(i + 1));
-    const num = document.createElement('span');
-    num.className = 'num';
-    num.setAttribute('aria-hidden', 'true');
-    num.textContent = i + 1;
-    const name = document.createElement('span');
-    name.className = 'name';
-    name.textContent = id;
-    key.append(num, name);
-    pad.append(key);
-  });
-  function hitPad(i) {
-    const key = pad.children[i];
-    if (!key) return;
-    key.classList.add('is-hit');
-    clearTimeout(key.hitTimer);
-    key.hitTimer = setTimeout(() => key.classList.remove('is-hit'), 140);
-    preview(BY_ID.get(key.dataset.id));
+  const volume = $('#volume'), volumeOut = $('#volume-out');
+  function applyVolume(v) { volume.value = v; volumeOut.textContent = v; setVolume(v / 100); }
+  const savedVolume = store.get('sf-volume');
+  if (savedVolume !== null && Number(savedVolume) >= 0 && Number(savedVolume) <= 100) applyVolume(Number(savedVolume));
+  volume.addEventListener('input', () => { applyVolume(Number(volume.value)); store.set('sf-volume', volume.value); });
+
+  // ── Expression console ───────────────────────────────────
+  const opts = { name: 'success', emphasis: 'normal', direction: '', input: 'mouse' };
+  const consoleCode = $('#console-code');
+  function callText(html) {
+    const q = v => html ? `<span class="tok-s">"${v}"</span>` : `"${v}"`;
+    const parts = [];
+    if (opts.emphasis !== 'normal') parts.push(`emphasis: ${q(opts.emphasis)}`);
+    if (opts.direction) parts.push(`direction: ${q(opts.direction)}`);
+    if (opts.input !== 'mouse') parts.push(`input: ${q(opts.input)}`);
+    const fn = html ? '<span class="tok-a">play</span>' : 'play';
+    return `${fn}(${q(opts.name)}${parts.length ? `, { ${parts.join(', ')} }` : ''})`;
   }
-  pad.addEventListener('click', e => {
-    const key = e.target.closest('.pad-key');
-    if (key) hitPad(Array.prototype.indexOf.call(pad.children, key));
+  const playConsole = () => trigger(opts.name, { emphasis: opts.emphasis, direction: opts.direction || undefined, input: opts.input });
+  $$('#expression .seg[data-opt]').forEach(group => {
+    group.addEventListener('click', e => {
+      const b = e.target.closest('button[data-v]');
+      if (!b) return;
+      opts[group.dataset.opt] = b.dataset.v;
+      $$('button', group).forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+      consoleCode.innerHTML = callText(true);
+      playConsole();
+    });
   });
+  $('#console-play').addEventListener('click', playConsole);
+  $('#console-copy').addEventListener('click', e => copyWithFeedback(e.currentTarget, callText(false), `Copied ${callText(false)}`));
+  consoleCode.innerHTML = callText(true);
 
-  // ── Keyboard shortcuts ───────────────────────────────────
-  document.addEventListener('keydown', e => {
-    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
-    if (e.key === 'Escape' && player.classList.contains('is-open') && !isTyping(e.target)) {
-      closePlayer();
-      return;
-    }
-    if (isTyping(e.target)) return;
-    if (e.key === '/') {
-      e.preventDefault();
-      search.focus();
-      search.select();
-    } else if (/^[1-9]$/.test(e.key) && !e.repeat) {
-      hitPad(Number(e.key) - 1);
-    }
+  // ── Proof ────────────────────────────────────────────────
+  $$('#metrics > li').forEach(li => {
+    const { old, new: now, max, unit } = li.dataset;
+    const row = (tag, v, cls) => `<div class="m-row ${cls}"><span>${tag}</span><span class="m-bar"><i style="width:${Math.min(100, v / max * 100)}%"></i></span><b>${v}${unit}</b></div>`;
+    li.insertAdjacentHTML('beforeend', `<div class="m-vals" role="img" aria-label="Version 1: ${old}${unit}. Version 2.0: ${now}${unit}.">${row('v1', old, 'was')}${row('2.0', now, 'now')}</div>`);
   });
-
-  // ── Live demos ───────────────────────────────────────────
-  // The data-sf-* demos run on the package's own bind(), so they behave exactly as they will in an app.
-  bind();
-
-  const like = $('#like-demo');
-  like.addEventListener('click', () => {
-    const liked = like.getAttribute('aria-pressed') !== 'true';
-    like.setAttribute('aria-pressed', String(liked));
-    like.querySelector('.like-count').textContent = liked ? '13' : '12';
-    trigger(liked ? 'like' : 'unlike');
+  // Version 1 is the frozen 1.1 library, loaded only when someone asks to hear it.
+  let abName = 'success', v1 = null;
+  $('#ab-sound').addEventListener('click', e => {
+    const b = e.target.closest('button[data-v]');
+    if (!b) return;
+    abName = b.dataset.v;
+    $$('#ab-sound button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
   });
+  $$('[data-ab]').forEach(btn => btn.addEventListener('click', async () => {
+    $$('[data-ab]').forEach(x => x.setAttribute('aria-pressed', String(x === btn)));
+    if (btn.dataset.ab === 'new') { trigger(abName); return; }
+    v1 ||= await import('/lab/v1.js');
+    v1.play(abName, { force: true });
+  }));
 
-  const cart = $('#cart-demo');
-  cart.addEventListener('click', e => {
-    // Keyboard activation has no pointer events, so play the pair here.
-    if (e.detail === 0) {
-      trigger('press');
-      setTimeout(() => trigger('release'), 90);
-    }
-    cart.classList.add('is-added');
-    clearTimeout(cart.addedTimer);
-    cart.addedTimer = setTimeout(() => cart.classList.remove('is-added'), 1400);
-  });
-
-  // ── Tabs ─────────────────────────────────────────────────
+  // ── Tabs (install and code samples) ──────────────────────
   $$('[role="tablist"]').forEach(list => {
     const tabs = $$('[role="tab"]', list);
     function select(tab) {
@@ -482,8 +566,7 @@ import { SD } from './sounds.js';
     list.addEventListener('click', e => {
       const tab = e.target.closest('[role="tab"]');
       if (!tab || tab.getAttribute('aria-selected') === 'true') return;
-      select(tab);
-      uiSound('click-soft');
+      select(tab); uiSound('click-soft');
     });
     list.addEventListener('keydown', e => {
       const i = tabs.indexOf(e.target.closest('[role="tab"]'));
@@ -491,15 +574,18 @@ import { SD } from './sounds.js';
       if (i < 0 || to === undefined) return;
       e.preventDefault();
       const tab = tabs[(to + tabs.length) % tabs.length];
-      select(tab);
-      tab.focus();
-      uiSound('click-soft');
+      select(tab); tab.focus(); uiSound('click-soft');
     });
   });
 
-  // ── Counts ───────────────────────────────────────────────
+  // ── Keyboard ─────────────────────────────────────────────
+  document.addEventListener('keydown', e => {
+    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || isTyping(e.target)) return;
+    if (e.key === '/') { e.preventDefault(); search.focus(); search.select(); }
+  });
+
   $$('[data-total]').forEach(el => { el.textContent = SD.length; });
   $$('[data-cats]').forEach(el => { el.textContent = CATS.length; });
-
   render();
+  inspect(current, { sound: false });
 })();
