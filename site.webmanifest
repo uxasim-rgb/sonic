@@ -1,7 +1,7 @@
 {
   "name": "Sonic",
   "short_name": "Sonic",
-  "description": "850+ UI sounds from pure code",
+  "description": "852 UI sounds made from code",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0a0a0a",

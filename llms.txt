@@ -1,0 +1,43 @@
+# Sonic
+
+> 852 UI sounds made from code with the Web Audio API. No audio files, no dependencies. npm package: sonic-flow. MIT, by Asim (https://uxasim.com/).
+
+Every sound is synthesized at the moment it plays. The 26 core sounds are struck from glass, wood, felt and bell. The rest are designed from their names: in `meow-soft-pop`, the first word sets pitch, direction, mood and material, the middle word the weight, and the last word how it is played.
+
+## Install
+
+- `npm install sonic-flow`
+- No bundler: `import { bind } from "https://unpkg.com/sonic-flow"` inside a `<script type="module">`. Loaded this way, the functions are also on `window.SonicFlow`.
+
+## API
+
+- `play(name, options?)`: plays a sound. Options: `volume` (0 to 1, this call only), `emphasis` ("subtle", "normal", "strong"), `direction` ("forward", "back"), `input` ("mouse", "touch", "pen", "keyboard"), `force` (plays even with reduced motion on).
+- `bind(options?)`: listens for `data-sf-*` attributes on the whole page. Call once. `bind({ volume })` also sets master volume.
+- `setVolume(value)`: master volume, 0 to 1, default 0.7.
+- `setPitch(semitones)`: shifts tones up or down. Noise-based sounds stay as they are.
+- `getSounds()`: every sound name, 852 in all.
+- `getOutput()`: the master GainNode, for an analyser or a recorder.
+
+## Data attributes
+
+- `data-sf-hover`: mouse enter, default `hover`
+- `data-sf-press`: pointer down, default `press`
+- `data-sf-release`: pointer up, default `release`
+- `data-sf-toggle`: click, plays `toggle-on` or `toggle-off` to match `checked`, `aria-checked` or `aria-pressed`
+- `data-sf-focus`, `data-sf-blur`: focus and blur
+- `data-sf="name"`: click, plays the named sound
+
+## Categories
+
+feedback, interaction, notification, system, form, media, gesture, navigation, commerce, social, ai, gaming, status, ambient (50 each); retro 20, arcade 18, nostalgia 16, loops 12, selection 8, progress 10, reward 10, health 10, education 10, devops 10, accessibility 8, iot 10, cinematic 10.
+
+## Notes
+
+- Sounds respect `prefers-reduced-motion` and stay silent unless `force` is passed.
+- Browser support: Chrome 66+, Firefox 60+, Safari 14.1+, Edge 79+.
+
+## Links
+
+- Site and full library: https://sonic.uxasim.com/
+- Source: https://github.com/uxasim-rgb/sonic
+- npm: https://www.npmjs.com/package/sonic-flow

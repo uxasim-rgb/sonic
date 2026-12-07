@@ -11,6 +11,9 @@
  *    compressor and one faint shared room.
  *  - Playing a sound again lets the last one go, and quick repeats of input
  *    sounds land lighter, the way fast fingers do.
+ *  - Beyond the 26 core sounds, each sound is designed from its name: the first
+ *    word sets pitch, direction, mood and material, the middle word the weight,
+ *    and the last word how it is played.
  */
 
 let ctx,bus,out,roomIn,noiseBuf,masterGain,globalVol=.7,globalPitch=0,hard=1,lean=1;

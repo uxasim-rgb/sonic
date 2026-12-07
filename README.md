@@ -303,6 +303,16 @@ The sounds live in `src/index.js`. The site's library reads names, categories an
 
 ---
 
+## What's new in 2.0
+
+- Every sound was rebuilt. The 26 core sounds are struck from glass, wood, felt and bell, and the rest are designed from their names, so each one sounds like what it is called.
+- 152 new sounds, 852 in all. No names were removed, so code written for 1.x keeps working.
+- New `play()` options: `emphasis`, `direction` and `input`.
+- New `getOutput()` returns the master output for an analyser or a recorder.
+- Levels are matched per category, so nothing jumps out louder than its neighbours.
+
+---
+
 ## License
 
 MIT, by [Asim](https://uxasim.com/)
