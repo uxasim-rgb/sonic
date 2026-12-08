@@ -129,8 +129,8 @@ import { PRINTS } from './prints.js';
   let uiSounds = store.get('sf-ui-sounds') !== 'off';
   function trigger(id, opts = {}) {
     play(id, { force: true, ...opts });
-    if (!analyser) {
-      const out = getOutput();
+    const out = !analyser && getOutput();
+    if (out) {
       analyser = out.context.createAnalyser();
       analyser.fftSize = 2048;
       out.connect(analyser);
@@ -272,6 +272,10 @@ import { PRINTS } from './prints.js';
     });
     document.addEventListener('keydown', e => {
       if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || isTyping(e.target) || $('#palette').open) return;
+      // Letter keys play only from the plates themselves, or from the page when interface sounds are on,
+      // so the header switch turns these single-key shortcuts off (WCAG 2.1.4).
+      const here = root.contains(document.activeElement);
+      if (!here && (document.activeElement !== document.body || $('#ui-sound-btn').getAttribute('aria-pressed') === 'false')) return;
       const mat = keys[e.key.toLowerCase()];
       if (!mat) return;
       const b = root.getBoundingClientRect();

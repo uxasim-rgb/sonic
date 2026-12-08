@@ -23,9 +23,12 @@ const setTimeout=(fn,ms)=>{const v=globalVol,d=masterGain,h=hard,l=lean;return w
 const FLAT=-3;      // lowpass Q in dB that leaves the corner flat, with no resonant bump
 const LN1000=6.908; // a ring time is the time to fall 60 dB
 
+// Returns false where there is no Web Audio (a server render, a very old browser): play() then does nothing.
 function initAudio(){
-  if(ctx)return;
-  ctx=new(window.AudioContext||window.webkitAudioContext)();
+  if(ctx)return true;
+  const AC=typeof window!=='undefined'&&(window.AudioContext||window.webkitAudioContext);
+  if(!AC)return false;
+  try{ctx=new AC()}catch(e){return false}
   out=ctx.createGain();
   const hp=ctx.createBiquadFilter(),hp2=ctx.createBiquadFilter(),ceil=ctx.createBiquadFilter(),shelf=ctx.createBiquadFilter(),comp=ctx.createDynamicsCompressor();
   hp.type=hp2.type='highpass';hp.frequency.value=hp2.frequency.value=45;hp.Q.value=hp2.Q.value=.7;
@@ -44,6 +47,7 @@ function initAudio(){
   // Two seconds of noise shared by every noise layer, read from a random point each time.
   noiseBuf=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate);
   const n=noiseBuf.getChannelData(0);for(let i=0;i<n.length;i++)n[i]=Math.random()*2-1;
+  return true;
 }
 function now(){return ctx?ctx.currentTime:0}
 function fs(f){return f*lean*Math.pow(2,globalPitch/12)}
@@ -936,45 +940,59 @@ const EMPHASIS={subtle:0,normal:1,strong:2},lastPlay={},playing={};
 const DIRECTION={forward:1.05,back:.95};
 // What touched the control: a fingertip lands softer than a mouse, a pen is crisper, a key a little quieter.
 const INPUT={mouse:[1,1],touch:[.8,.85],pen:[1,1.15],keyboard:[.9,1]};
+const finite=v=>typeof v==='number'&&Number.isFinite(v);
+// null follows the system: silent when reduced motion is on. true or false is the person's own choice, and wins.
+let enabled=null;
 export function play(name,options){
   const o=options||{};
-  if(!o.force&&typeof window!=='undefined'&&window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  if(enabled===false)return;
+  if(!o.force&&enabled!==true&&typeof window!=='undefined'&&window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   const fn=sounds[name];if(!fn){console.warn(`[sonic-flow] Unknown sound: "${name}"`);return}
-  initAudio();if(ctx.state==='suspended'&&ctx.resume)ctx.resume();
+  if(!initAudio())return;
+  // A browser may refuse to start audio before a user gesture; that play stays silent instead of throwing.
+  if(ctx.state==='suspended'&&ctx.resume){const r=ctx.resume();if(r&&r.catch)r.catch(()=>{})}
   const t=ctx.currentTime,since=t-(name in lastPlay?lastPlay[name]:-1),often=FREQUENT.has(name);lastPlay[name]=t;
   // Playing a sound again lets the last one go in a few milliseconds, so repeats never smear.
   const prev=playing[name];if(prev){prev.gain.cancelScheduledValues(t);prev.gain.setTargetAtTime(0,t,.012)}
   const [touch,crisp]=INPUT[o.input]||INPUT.mouse;
   const v=ctx.createGain();v.gain.value=levelOf[name]*touch*(often&&since<.22?.7+.3*Math.max(0,(since-.07)/.15):1);v.connect(bus);playing[name]=v;
   const pv=globalVol,pd=masterGain,ph=hard,pl=lean;
-  if(typeof o.volume==='number')globalVol=Math.max(0,Math.min(1,o.volume));
+  if(finite(o.volume))globalVol=Math.max(0,Math.min(1,o.volume));
   masterGain=v;hard=(often?1+(Math.random()*2-1)*.15:1)*crisp;lean=DIRECTION[o.direction]||1;
   try{fn(o.emphasis in EMPHASIS?EMPHASIS[o.emphasis]:1)}finally{globalVol=pv;masterGain=pd;hard=ph;lean=pl}
 }
-export function setVolume(v){globalVol=Math.max(0,Math.min(1,v))}
-export function setPitch(s){globalPitch=s}
+export function setVolume(v){if(finite(v))globalVol=Math.max(0,Math.min(1,v));else console.warn(`[sonic-flow] setVolume needs a number from 0 to 1, got ${v}`)}
+export function setPitch(s){if(finite(s))globalPitch=Math.max(-24,Math.min(24,s));else console.warn(`[sonic-flow] setPitch needs a number of semitones, got ${s}`)}
+export function setEnabled(on){enabled=on===true||on===false?on:null}
 export function getSounds(){return names.slice()}
-export function getOutput(){initAudio();return out}
+export function getOutput(){return initAudio()?out:null}
 
 // One listener per event on the whole page, so elements added later work and a second bind() adds nothing.
 // Pointer events fire once per tap; touch plus mouse listeners fired twice, because phones copy taps into mouse events.
-let bound=false;const toggles=new WeakMap();
+// bind() returns a function that removes its listeners, for components that unmount.
+let unbind=null;const toggles=new WeakMap();
 export function bind(opts){
-  if(opts&&typeof opts.volume==='number')setVolume(opts.volume);
-  if(bound||typeof document==='undefined')return;
-  bound=true;
+  if(opts&&finite(opts.volume))setVolume(opts.volume);
+  if(typeof document==='undefined')return ()=>{};
+  if(unbind)return unbind;
+  const added=[];
   // Each play knows what touched the control: mouse, touch, pen, or a key (a click with no pointer).
-  const input=e=>e.pointerType||((e.type==='click'&&e.detail===0)||/^focus/.test(e.type||'')?'keyboard':'mouse');
-  const on=(type,attr,pick)=>document.addEventListener(type,e=>{const el=e.target instanceof Element&&e.target.closest(`[${attr}]`),name=el&&pick(el,e);if(name)play(name,{input:input(e)})},true);
+  const input=e=>e.pointerType||((e.type==='click'&&e.detail===0)||/^(focus|key)/.test(e.type||'')?'keyboard':'mouse');
+  const on=(type,attr,pick)=>{const fn=e=>{const el=e.target instanceof Element&&e.target.closest(`[${attr}]`),name=el&&pick(el,e);if(name)play(name,{input:input(e)})};document.addEventListener(type,fn,true);added.push([type,fn])};
+  // Enter and Space press a control the way a pointer does.
+  const activates=e=>(e.key==='Enter'||e.key===' ')&&!e.repeat;
   on('pointerover','data-sf-hover',(el,e)=>e.pointerType==='mouse'&&!el.contains(e.relatedTarget)&&(el.getAttribute('data-sf-hover')||'hover'));
   on('pointerdown','data-sf-press',el=>el.getAttribute('data-sf-press')||'press');
   on('pointerup','data-sf-release',el=>el.getAttribute('data-sf-release')||'release');
+  on('keydown','data-sf-press',(el,e)=>activates(e)&&(el.getAttribute('data-sf-press')||'press'));
+  on('keyup','data-sf-release',(el,e)=>activates(e)&&(el.getAttribute('data-sf-release')||'release'));
   // The next state comes from the element itself, so switches that start on play the right sound.
   on('click','data-sf-toggle',el=>{const aria=el.getAttribute('aria-checked')||el.getAttribute('aria-pressed'),st=el.type==='checkbox'?el.checked:aria?aria!=='true':!toggles.get(el);toggles.set(el,st);return st?'toggle-on':'toggle-off'});
   on('focusin','data-sf-focus',(el,e)=>e.target===el&&'focus');
   on('focusout','data-sf-blur',(el,e)=>e.target===el&&'blur');
   on('click','data-sf',el=>el.getAttribute('data-sf'));
+  return unbind=()=>{added.forEach(([type,fn])=>document.removeEventListener(type,fn,true));added.length=0;unbind=null};
 }
 
-if(typeof window!=='undefined')window.SonicFlow={play,bind,setVolume,setPitch,getSounds,getOutput};
-export default {play,bind,setVolume,setPitch,getSounds,getOutput};
+if(typeof window!=='undefined')window.SonicFlow={play,bind,setVolume,setPitch,setEnabled,getSounds,getOutput};
+export default {play,bind,setVolume,setPitch,setEnabled,getSounds,getOutput};

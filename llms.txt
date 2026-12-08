@@ -6,23 +6,24 @@ Every sound is synthesized at the moment it plays. The 26 core sounds are struck
 
 ## Install
 
-- `npm install sonic-flow`
-- No bundler: `import { bind } from "https://unpkg.com/sonic-flow"` inside a `<script type="module">`. Loaded this way, the functions are also on `window.SonicFlow`.
+- `npm install sonic-flow`. Types ship with the package; every sound name autocompletes.
+- No bundler: `import { bind } from "https://unpkg.com/sonic-flow@2"` inside a `<script type="module">`. Loaded this way, the functions are also on `window.SonicFlow`.
 
 ## API
 
 - `play(name, options?)`: plays a sound. Options: `volume` (0 to 1, this call only), `emphasis` ("subtle", "normal", "strong"), `direction` ("forward", "back"), `input` ("mouse", "touch", "pen", "keyboard"), `force` (plays even with reduced motion on).
-- `bind(options?)`: listens for `data-sf-*` attributes on the whole page. Call once. `bind({ volume })` also sets master volume.
+- `bind(options?)`: listens for `data-sf-*` attributes on the whole page. Calling again does nothing. Returns a function that removes the listeners. `bind({ volume })` also sets master volume.
 - `setVolume(value)`: master volume, 0 to 1, default 0.7.
-- `setPitch(semitones)`: shifts tones up or down. Noise-based sounds stay as they are.
+- `setPitch(semitones)`: shifts tones up or down, -24 to 24. Noise-based sounds stay as they are.
+- `setEnabled(on)`: the person's own sound setting. `false` silences everything, `true` plays even with reduced motion on, `null` (default) follows the system.
 - `getSounds()`: every sound name, 852 in all.
-- `getOutput()`: the master GainNode, for an analyser or a recorder.
+- `getOutput()`: the master GainNode, for an analyser or a recorder. `null` where there is no Web Audio.
 
 ## Data attributes
 
 - `data-sf-hover`: mouse enter, default `hover`
-- `data-sf-press`: pointer down, default `press`
-- `data-sf-release`: pointer up, default `release`
+- `data-sf-press`: pointer down, or Enter or Space, default `press`
+- `data-sf-release`: pointer up, or the key let go, default `release`
 - `data-sf-toggle`: click, plays `toggle-on` or `toggle-off` to match `checked`, `aria-checked` or `aria-pressed`
 - `data-sf-focus`, `data-sf-blur`: focus and blur
 - `data-sf="name"`: click, plays the named sound
@@ -33,7 +34,9 @@ feedback, interaction, notification, system, form, media, gesture, navigation, c
 
 ## Notes
 
-- Sounds respect `prefers-reduced-motion` and stay silent unless `force` is passed.
+- Sounds respect `prefers-reduced-motion` and stay silent unless `setEnabled(true)` or `force` is used.
+- Play outcome sounds after the outcome: `success` once the save worked, not on the click.
+- Sound should never be the only signal; pair it with something visible.
 - Browser support: Chrome 66+, Firefox 60+, Safari 14.1+, Edge 79+.
 
 ## Links

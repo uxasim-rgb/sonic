@@ -49,7 +49,7 @@ function flushTimers() {
     fn();
   }
 }
-const { play, bind, getSounds, getOutput, setVolume, setPitch } = await import('../src/index.js');
+const { play, bind, getSounds, getOutput, setVolume, setPitch, setEnabled } = await import('../src/index.js');
 const { SD } = await import('../sounds.js');
 
 // Plays one sound, runs its delayed notes, and returns the nodes it made.
@@ -94,9 +94,12 @@ test('the site catalog and the package list the same sounds', () => {
 test('bind() listens once on the page and follows the real toggle state', () => {
   const handlers = {};
   globalThis.Element = class {};
-  globalThis.document = { addEventListener: (type, fn) => (handlers[type] ||= []).push(fn) };
-  bind();
-  bind();
+  globalThis.document = {
+    addEventListener: (type, fn) => (handlers[type] ||= []).push(fn),
+    removeEventListener: (type, fn) => { handlers[type] = handlers[type].filter(h => h !== fn); },
+  };
+  const unbind = bind();
+  assert.equal(bind(), unbind, 'a second bind() returns the same cleanup');
   assert.equal(handlers.pointerdown.length, 1, 'a second bind() added listeners');
   assert.ok(!handlers.mousedown && !handlers.touchstart, 'mouse plus touch listeners play twice on phones');
 
@@ -118,4 +121,53 @@ test('bind() listens once on the page and follows the real toggle state', () => 
   // Both started on, so this click turns them off.
   assert.deepEqual(clicked(element({ 'data-sf-toggle': '' }, { type: 'checkbox', checked: false })), off);
   assert.deepEqual(clicked(element({ 'data-sf-toggle': '', 'aria-checked': 'true' }, {})), off);
+
+  // Enter and Space press a control the way a pointer does; a held key does not repeat it.
+  const pressed = (key, repeat = false) => {
+    const nodes = getOutput().context.nodes;
+    nodes.length = 0;
+    handlers.keydown.forEach(h => h({ target: element({ 'data-sf-press': '' }, {}), key, repeat }));
+    flushTimers();
+    return nodes.length;
+  };
+  assert.ok(pressed('Enter') > 0 && pressed(' ') > 0, 'Enter and Space play press');
+  assert.equal(pressed('a'), 0, 'other keys stay silent');
+  assert.equal(pressed('Enter', true), 0, 'a held key repeats');
+
+  unbind();
+  assert.ok(Object.values(handlers).every(h => h.length === 0), 'unbind() left listeners behind');
+  assert.notEqual(bind(), unbind, 'bind() after unbind() starts fresh');
+});
+
+test("bad settings are ignored, and setEnabled() is the person's own choice", () => {
+  const warn = console.warn; console.warn = () => {};
+  const base = gains(run('success'));
+  setVolume(NaN); setVolume('loud'); setPitch(NaN); setPitch(Infinity);
+  play('success', { volume: NaN });
+  console.warn = warn;
+  assert.deepEqual(gains(run('success')), base, 'a bad value changed the sound');
+
+  window.matchMedia = () => ({ matches: true });
+  assert.equal(run('success').length, 0, 'reduced motion on: silent by default');
+  setEnabled(true);
+  assert.ok(run('success').length > 0, 'setEnabled(true) plays even with reduced motion on');
+  setEnabled(false);
+  assert.equal(run('success', { force: true }).length, 0, 'setEnabled(false) silences everything');
+  setEnabled(null);
+  delete window.matchMedia;
+  assert.ok(run('success').length > 0);
+});
+
+test('the package stays under its size budget', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { gzipSync } = await import('node:zlib');
+  const kb = gzipSync(readFileSync(new URL('../src/index.js', import.meta.url))).length / 1024;
+  assert.ok(kb < 25, `src/index.js is ${kb.toFixed(1)} kB gzipped, over the 25 kB budget`);
+});
+
+test('the TypeScript types list every sound', async () => {
+  const { readFileSync } = await import('node:fs');
+  const dts = readFileSync(new URL('../src/index.d.ts', import.meta.url), 'utf8');
+  const typed = [...dts.split('export interface')[0].matchAll(/\| "([^"]+)"/g)].map(m => m[1]);
+  assert.deepEqual(typed.sort(), getSounds().sort(), 'src/index.d.ts is out of date');
 });

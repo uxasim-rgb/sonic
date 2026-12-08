@@ -32,7 +32,7 @@ No bundler? Load it as an ES module:
 
 ```html
 <script type="module">
-  import { bind } from "https://unpkg.com/sonic-flow";
+  import { bind } from "https://unpkg.com/sonic-flow@2";
   bind();
 </script>
 ```
@@ -66,6 +66,21 @@ import { play } from "sonic-flow";
 play("success");                  // at master volume
 play("error", { volume: 0.3 });   // quieter, this call only
 ```
+
+Play an outcome sound after the outcome, not on the click that started it. A success that plays before the save fails is worse than no sound.
+
+```js
+async function save() {
+  try {
+    await saveDraft();
+    play("success");
+  } catch {
+    play("error");
+  }
+}
+```
+
+Types ship with the package, so every sound name autocompletes in TypeScript.
 
 ---
 
@@ -110,8 +125,8 @@ play("error", { volume: 0.3 });   // quieter, this call only
 | Attribute | Plays on | Default sound |
 |---|---|---|
 | `data-sf-hover` | Mouse enter | `hover` |
-| `data-sf-press` | Pointer down (mouse, touch or pen) | `press` |
-| `data-sf-release` | Pointer up | `release` |
+| `data-sf-press` | Pointer down (mouse, touch or pen), or Enter or Space | `press` |
+| `data-sf-release` | Pointer up, or the key let go | `release` |
 | `data-sf-toggle` | Click, matching the element's on or off state | `toggle-on` / `toggle-off` |
 | `data-sf-focus` | Focus | `focus` |
 | `data-sf-blur` | Blur | `blur` |
@@ -142,11 +157,12 @@ play("success", { force: true });        // plays even with reduced motion on
 
 ### `bind(options?)`
 
-Listens on the whole page for `data-sf-*` elements, including ones added later. Call it once; calling it again does nothing.
+Listens on the whole page for `data-sf-*` elements, including ones added later. Calling it again does nothing. It returns a function that removes the listeners, for components that unmount.
 
 ```js
-bind();
+const unbind = bind();
 bind({ volume: 0.6 });  // also sets master volume
+unbind();               // stop listening
 ```
 
 ### `setVolume(value)`
@@ -159,12 +175,22 @@ setVolume(0.5);
 
 ### `setPitch(semitones)`
 
-Shifts the tones in every sound up or down by semitones. 0 is normal. Noise-based sounds stay as they are.
+Shifts the tones in every sound up or down by semitones, from -24 to 24. 0 is normal. Noise-based sounds stay as they are. A value that isn't a number is ignored with a warning, as it is for `setVolume()`.
 
 ```js
 setPitch(2);   // two semitones up
 setPitch(-3);  // three semitones down
 setPitch(0);   // back to normal
+```
+
+### `setEnabled(on)`
+
+Your sound setting, for a switch in your app's settings.
+
+```js
+setEnabled(false);  // silent, everything
+setEnabled(true);   // plays, even with reduced motion on: they turned sounds on themselves
+setEnabled(null);   // the default: silent only when the system asks for reduced motion
 ```
 
 ### `getSounds()`
@@ -177,7 +203,7 @@ getSounds().length; // 852
 
 ### `getOutput()`
 
-Returns the master `GainNode`, so you can connect an analyser or a recorder. It creates the audio context, so call it after a click or the first sound.
+Returns the master `GainNode`, so you can connect an analyser or a recorder. It creates the audio context, so call it after a click or the first sound. Returns `null` where there is no Web Audio, such as a server render.
 
 ```js
 const out = getOutput();
@@ -196,12 +222,14 @@ import { useEffect } from "react";
 import { bind, play } from "sonic-flow";
 
 function App() {
-  useEffect(() => { bind(); }, []);
-  return (
-    <button data-sf-press onClick={() => play("success")}>
-      Save
-    </button>
-  );
+  useEffect(() => bind(), []);  // bind() returns its cleanup
+
+  async function save() {
+    await saveDraft();
+    play("success");  // after it worked, not on click
+  }
+
+  return <button data-sf-press onClick={save}>Save</button>;
 }
 ```
 
@@ -209,9 +237,11 @@ function App() {
 
 ```vue
 <script setup>
-import { onMounted } from "vue";
+import { onMounted, onUnmounted } from "vue";
 import { bind } from "sonic-flow";
-onMounted(() => bind());
+let unbind;
+onMounted(() => { unbind = bind(); });
+onUnmounted(() => unbind());
 </script>
 
 <template>
@@ -225,7 +255,7 @@ onMounted(() => bind());
 <script>
   import { onMount } from "svelte";
   import { bind } from "sonic-flow";
-  onMount(() => bind());
+  onMount(() => bind());  // the returned cleanup runs on destroy
 </script>
 
 <button data-sf-press data-sf-release>Save</button>
@@ -236,11 +266,11 @@ onMounted(() => bind());
 ```tsx
 "use client";
 import { useEffect } from "react";
-import { bind, play } from "sonic-flow";
+import { bind } from "sonic-flow";
 
 export default function Page() {
-  useEffect(() => { bind(); }, []);
-  return <button onClick={() => play("confirm")}>Confirm</button>;
+  useEffect(() => bind(), []);
+  return <button data-sf-press data-sf-release>Confirm</button>;
 }
 ```
 
@@ -261,13 +291,17 @@ Run `npm run dev` and open `/bench/` for a benchmark that renders every sound an
 
 ## Accessibility
 
-Sonic checks `prefers-reduced-motion` before every `play()` call. If the visitor has asked for reduced motion, sounds don't play. Pass `{ force: true }` only for a sound the visitor asked to hear, like a preview button.
+- Sonic checks `prefers-reduced-motion` before every `play()` call. If the visitor has asked for reduced motion, sounds don't play, unless they turned sounds on in your settings: call `setEnabled(true)`. Give them that switch, and `setEnabled(false)` to turn sounds off.
+- Pass `{ force: true }` only for a sound the visitor asked to hear, like a preview button.
+- Sound should never be the only signal. Every success, error and warning also needs something people can see.
+- `data-sf-press` and `data-sf-release` answer Enter and Space as well as a pointer.
+- Hover and typing sounds are heard dozens of times a minute. Use them sparingly, and leave hover off on most controls.
 
 ---
 
 ## Size
 
-`src/index.js` is 74 kB, about 24 kB gzipped and 21 kB with Brotli. That covers all 852 sounds: the struck core set, the designer that builds the rest from their names, and a level for every sound.
+`src/index.js` is 74 kB, under 25 kB gzipped and 21 kB with Brotli, and `npm test` fails if it grows past 25 kB gzipped. That covers all 852 sounds: the struck core set, the designer that builds the rest from their names, and a level for every sound.
 
 ---
 
@@ -302,6 +336,17 @@ npm run dev
 The sounds live in `src/index.js`. The site's library reads names, categories and descriptions from `sounds.js`, and plays every sound through the package. Open an issue if you want a new sound or find a bug.
 
 ---
+
+## What's new in 2.1
+
+- `setEnabled()` for your own sound setting, which wins over the reduced motion default.
+- `bind()` returns a cleanup function.
+- `data-sf-press` and `data-sf-release` answer Enter and Space.
+- TypeScript types, with every sound name.
+- A bad volume or pitch is ignored with a warning instead of breaking every sound after it.
+- A browser that blocks audio, or has none, leaves `play()` silent instead of throwing.
+
+See [CHANGELOG.md](./CHANGELOG.md) for every release.
 
 ## What's new in 2.0
 

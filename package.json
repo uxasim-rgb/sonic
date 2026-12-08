@@ -1,12 +1,13 @@
 {
   "name": "sonic-flow",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "852 smooth UI sounds synthesized live with the Web Audio API: struck materials, natural fades, matched levels. No audio files, no dependencies.",
   "main": "src/index.js",
   "module": "src/index.js",
   "type": "module",
   "exports": {
     ".": {
+      "types": "./src/index.d.ts",
       "import": "./src/index.js",
       "require": "./src/index.js",
       "default": "./src/index.js"
@@ -14,7 +15,9 @@
   },
   "files": [
     "src/index.js",
+    "src/index.d.ts",
     "README.md",
+    "CHANGELOG.md",
     "LICENSE"
   ],
   "scripts": {
@@ -32,9 +35,9 @@
     "click",
     "hover",
     "notification",
-    "haptic",
     "feedback",
-    "sonicflow"
+    "sonicflow",
+    "typescript"
   ],
   "author": "Asim <https://uxasim.com>",
   "license": "MIT",
@@ -46,5 +49,6 @@
   "bugs": {
     "url": "https://github.com/uxasim-rgb/sonic/issues"
   },
-  "sideEffects": false
+  "sideEffects": false,
+  "types": "src/index.d.ts"
 }

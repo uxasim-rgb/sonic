@@ -1007,7 +1007,7 @@ kbd { font-family: var(--font-mono); }
               <button class="copy-btn" type="button" data-copy-from="#cmd-cdn" aria-label="Copy script tag"><svg class="icon i-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon i-check" aria-hidden="true"><use href="#i-check"/></svg></button>
 <pre id="cmd-cdn"><span class="tok-c">&lt;!-- No build step: load it as an ES module --&gt;</span>
 &lt;script type=<span class="tok-s">"module"</span>&gt;
-  import { bind } from <span class="tok-s">"https://unpkg.com/sonic-flow"</span>;
+  import { bind } from <span class="tok-s">"https://unpkg.com/sonic-flow@2"</span>;
   <span class="tok-a">bind</span>();
 &lt;/script&gt;</pre>
             </div>
@@ -1049,19 +1049,22 @@ kbd { font-family: var(--font-mono); }
 import { bind, play } from <span class="tok-s">"sonic-flow"</span>;
 
 export default function <span class="tok-a">App</span>() {
-  <span class="tok-a">useEffect</span>(() =&gt; { <span class="tok-a">bind</span>(); }, []);
+  <span class="tok-a">useEffect</span>(() =&gt; <span class="tok-a">bind</span>(), []);   <span class="tok-c">// bind() returns its cleanup</span>
 
-  return (
-    &lt;button <span class="tok-a">data-sf-press</span> onClick={() =&gt; <span class="tok-a">play</span>(<span class="tok-s">"success"</span>)}&gt;
-      Save
-    &lt;/button&gt;
-  );
+  async function <span class="tok-a">save</span>() {
+    await saveDraft();
+    <span class="tok-a">play</span>(<span class="tok-s">"success"</span>);              <span class="tok-c">// after it worked, not on click</span>
+  }
+
+  return &lt;button <span class="tok-a">data-sf-press</span> onClick={save}&gt;Save&lt;/button&gt;;
 }</pre>
 <pre role="tabpanel" id="cp-vue" aria-labelledby="ct-vue" tabindex="0" hidden>&lt;script setup&gt;
-import { onMounted } from <span class="tok-s">"vue"</span>;
+import { onMounted, onUnmounted } from <span class="tok-s">"vue"</span>;
 import { bind } from <span class="tok-s">"sonic-flow"</span>;
 
-<span class="tok-a">onMounted</span>(() =&gt; <span class="tok-a">bind</span>());
+let unbind;
+<span class="tok-a">onMounted</span>(() =&gt; { unbind = <span class="tok-a">bind</span>(); });
+<span class="tok-a">onUnmounted</span>(() =&gt; unbind());
 &lt;/script&gt;
 
 &lt;template&gt;
@@ -1076,7 +1079,7 @@ import { bind } from <span class="tok-s">"sonic-flow"</span>;
   <div class="wrap">
     <div class="section-head">
       <div>
-        <h2 id="api-title">Six functions. That’s the surface.</h2>
+        <h2 id="api-title">Seven functions. That’s the surface.</h2>
       </div>
     </div>
     <div class="api-grid">
@@ -1084,11 +1087,12 @@ import { bind } from <span class="tok-s">"sonic-flow"</span>;
         <h3 class="label">Functions</h3>
         <ul class="fn-list" role="list">
           <li><code>play(name, options?)</code><p>Plays a sound by name. <code>{ volume }</code> (0 to 1) changes that one call. <code>{ emphasis }</code>, <code>{ direction }</code> and <code>{ input }</code> work as shown under Expression; the 26 core sounds respond to emphasis. <code>{ force: true }</code> plays even when the visitor prefers reduced motion; use it only for sounds they asked to hear, like a preview button.</p></li>
-          <li><code>bind(options?)</code><p>Wires every <code>data-sf-*</code> element on the page, including ones added later, and passes the input type along. Call it once; calling it again does nothing. <code>{ volume }</code> also sets the master volume.</p></li>
+          <li><code>bind(options?)</code><p>Wires every <code>data-sf-*</code> element on the page, including ones added later, and passes the input type along. Calling it again does nothing. It returns a function that removes the listeners, for components that unmount. <code>{ volume }</code> also sets the master volume.</p></li>
           <li><code>setVolume(value)</code><p>Sets the master volume, from 0 to 1. The default is 0.7.</p></li>
-          <li><code>setPitch(semitones)</code><p>Shifts the tones in every sound up or down. 0 is the original pitch.</p></li>
+          <li><code>setPitch(semitones)</code><p>Shifts the tones in every sound up or down, from -24 to 24. 0 is the original pitch.</p></li>
+          <li><code>setEnabled(on)</code><p>Your sound setting. <code>false</code> silences everything. <code>true</code> plays even with reduced motion on, for people who turned sounds on themselves. <code>null</code>, the default, stays silent only when the system asks for reduced motion.</p></li>
           <li><code>getSounds()</code><p>Returns an array with the name of every sound.</p></li>
-          <li><code>getOutput()</code><p>Returns the master gain node, so you can connect an analyser or a recorder. It creates the audio context, so call it after a click or the first sound.</p></li>
+          <li><code>getOutput()</code><p>Returns the master gain node, so you can connect an analyser or a recorder. It creates the audio context, so call it after a click or the first sound. Returns null where there is no Web Audio.</p></li>
         </ul>
       </div>
       <div>
@@ -1097,8 +1101,8 @@ import { bind } from <span class="tok-s">"sonic-flow"</span>;
           <thead><tr><th scope="col">Attribute</th><th scope="col">Plays on</th><th scope="col">Default sound</th></tr></thead>
           <tbody>
             <tr><td><code>data-sf-hover</code></td><td>Mouse enter</td><td><code>hover</code></td></tr>
-            <tr><td><code>data-sf-press</code></td><td>Pointer down</td><td><code>press</code></td></tr>
-            <tr><td><code>data-sf-release</code></td><td>Pointer up</td><td><code>release</code></td></tr>
+            <tr><td><code>data-sf-press</code></td><td>Pointer down, Enter or Space</td><td><code>press</code></td></tr>
+            <tr><td><code>data-sf-release</code></td><td>Pointer up, or the key let go</td><td><code>release</code></td></tr>
             <tr><td><code>data-sf-toggle</code></td><td>Click, matching its on or off state</td><td><code>toggle-on</code> / <code>toggle-off</code></td></tr>
             <tr><td><code>data-sf-focus</code></td><td>Focus</td><td><code>focus</code></td></tr>
             <tr><td><code>data-sf-blur</code></td><td>Blur</td><td><code>blur</code></td></tr>
@@ -1106,7 +1110,7 @@ import { bind } from <span class="tok-s">"sonic-flow"</span>;
           </tbody>
         </table>
         <p class="note">Hover, press and release take a sound name as their value, for example <code>data-sf-hover="hover-soft"</code>.</p>
-        <p class="note">Sounds stay silent for visitors who have <code>prefers-reduced-motion</code> turned on, unless you pass <code>{ force: true }</code>. Loaded from a CDN, the same functions are on <code>window.SonicFlow</code>.</p>
+        <p class="note">Sounds stay silent for visitors who have <code>prefers-reduced-motion</code> turned on, unless they turn sounds on in your settings (<code>setEnabled(true)</code>) or you pass <code>{ force: true }</code>. Play an outcome sound after the outcome: <code>success</code> once the save worked, not on the click. Types ship with the package. Loaded from a CDN, the same functions are on <code>window.SonicFlow</code>.</p>
       </div>
     </div>
   </div>
