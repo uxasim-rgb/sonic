@@ -714,6 +714,41 @@ kbd { font-family: var(--font-mono); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ── Sonic's own composition ─────────────────────────────
+   Same calm language (paper, Inter, pills, soft surfaces), Sonic's own layout:
+   a split hero with the instrument beside the words, headings that stack and lead
+   left, and the four materials carried through the page as flat colour. */
+.section-head { display: block; max-width: 640px; }
+.section-head p { margin-top: 14px; max-width: 56ch; }
+.hero-center { align-items: flex-start; text-align: left; }
+.hero h1 span { display: block; }
+.hero-actions { justify-content: flex-start; }
+.install-line { margin-left: -10px; }
+.inst-hint { text-align: left; }
+
+@media (min-width: 1081px) {
+  .hero { padding: 96px 0 0; }
+  .hero > .wrap { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); gap: 64px; align-items: center; }
+  .hero h1 { margin-top: 0; font-size: clamp(56px, 5.6vw, 76px); }
+  .hero .lede { max-width: 38ch; }
+  .inst { max-width: none; margin: 0; }
+  .inst-screen { grid-template-columns: 180px minmax(0, 1fr); gap: 28px; padding: 24px 26px 26px; }
+  .inst-wave { height: 128px; }
+  .plate { aspect-ratio: 1 / 1.05; padding: 18px; }
+  .hero + .section { margin-top: 120px; }
+}
+
+/* A sound sits on the material it is struck from; tones with no material sit on plain paper. */
+.ins-print { position: relative; height: 112px; padding: 30px 14px 10px; border-radius: 16px; background: var(--bg-muted); transition: background-color .3s var(--ease); }
+.ins-print::before { content: attr(data-mat); position: absolute; top: 10px; left: 14px; font-size: 12px; font-weight: 500; color: var(--fg-muted); text-transform: capitalize; }
+.ins-print[data-mat="glass"], .console-stage[data-mat="glass"] { background: var(--glass); }
+.ins-print[data-mat="wood"], .console-stage[data-mat="wood"] { background: var(--wood); }
+.ins-print[data-mat="felt"], .console-stage[data-mat="felt"] { background: var(--felt); }
+.ins-print[data-mat="bell"], .console-stage[data-mat="bell"] { background: var(--bell); }
+.ins-print .print { color: color-mix(in srgb, var(--fg) 34%, transparent); }
+.console-stage { transition: background-color .3s var(--ease); }
+@media (prefers-reduced-motion: reduce) { .ins-print, .console-stage { transition: none; } }
 </style>
 </head>
 <body>
@@ -840,7 +875,7 @@ kbd { font-family: var(--font-mono); }
       <div>
         <h2 id="sounds-title"><span data-total>852</span> sounds, every one tuned.</h2>
       </div>
-      <p>Each tile is drawn from the sound itself, so you can see a sharp tick or a long bell before you play it. Pick one to hear it and see its details.</p>
+      <p>Every tile is the real shape of its sound, rendered offline: a short spike is a tick, a long tail is a bell. Pick one and it sits on the material it is struck from.</p>
     </div>
     <div class="panel">
     <div class="lib-tools">
@@ -912,7 +947,7 @@ kbd { font-family: var(--font-mono); }
   <div class="wrap">
     <div class="section-head">
       <div>
-        <h2 id="expression-title">One name, played many ways.</h2>
+        <h2 id="expression-title">Shaped at the moment it plays.</h2>
       </div>
       <p>No two strikes are identical, quick repeats land lighter, and three options shape a sound to the moment. Set them below and hear the difference.</p>
     </div>

@@ -17,6 +17,13 @@ import { PRINTS } from './prints.js';
   const INDEX = new Map(SD.map((s, i) => [s.id, i]));
   const CATS = [...new Set(SD.map(s => s.cat))];
   const COUNT = SD.reduce((m, s) => { m[s.cat] = (m[s.cat] || 0) + 1; return m; }, {});
+  // The material a sound is struck from, read from its description: the last one named is the object
+  // ("a felt mallet on glass" is glass). Metal rings like a bell. '' for tones with no material.
+  const MAT_OF = id => {
+    const m = ((BY_ID.get(id) || {}).d || '').toLowerCase().match(/glass|wood|felt|bell|metal/g);
+    const last = m ? m[m.length - 1] : '';
+    return last === 'metal' ? 'bell' : last;
+  };
   const HAYSTACK = SD.map(s => `${s.id} ${s.cat} ${s.d}`.toLowerCase());
   const LABELS = { ai: 'AI', iot: 'IoT', devops: 'DevOps' };
   // The 26 core sounds respond to emphasis.
@@ -479,6 +486,7 @@ import { PRINTS } from './prints.js';
     $('#ins-star').setAttribute('aria-label', starred ? 'Remove from your kit' : 'Add to your kit');
     $('#ins-star').title = starred ? 'Remove from your kit' : 'Add to your kit';
     insPrint.innerHTML = printSvg(s.id, 64);
+    insPrint.dataset.mat = MAT_OF(s.id);
     $('#ins-em-block').hidden = !CORE.has(s.id);
     const fam = SD.filter(x => x.cat === s.cat), at = fam.indexOf(s), near = [];
     for (let k = 1; near.length < 6 && k < fam.length; k++) {
@@ -652,7 +660,8 @@ import { PRINTS } from './prints.js';
 
   // ── Expression console ───────────────────────────────────
   const opts = { name: 'success', emphasis: 'normal', direction: '', input: 'mouse' };
-  const consoleCode = $('#console-code');
+  const consoleCode = $('#console-code'), stage = $('#expression .console-stage');
+  stage.dataset.mat = MAT_OF(opts.name);
   function callText(html) {
     const q = v => html ? `<span class="tok-s">"${v}"</span>` : `"${v}"`;
     const parts = [];
@@ -670,6 +679,7 @@ import { PRINTS } from './prints.js';
       opts[group.dataset.opt] = b.dataset.v;
       $$('button', group).forEach(x => x.setAttribute('aria-pressed', String(x === b)));
       consoleCode.innerHTML = callText(true);
+      stage.dataset.mat = MAT_OF(opts.name);
       playConsole();
     });
   });
