@@ -12,7 +12,7 @@
  *   level     loudness close to its category's target (K-weighted, loudest 100 ms)
  *
  * Every sound starts at 100 and loses points per problem. Usage:
- *   /bench/?a=/lab/v1.js&b=/src/index.js
+ *   /bench/?a=/lab/v1.js&b=/src/library.js
  */
 
 export const SR = 48000;

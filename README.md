@@ -1,16 +1,14 @@
 # Sonic
 
-852 UI sounds made from code with the Web Audio API. No audio files, no dependencies.
+Quiet sounds for your interface. Sixteen of them, in glass, wood, felt or bell, made live with the Web Audio API. No audio files, no dependencies.
 
-[![Live demo](https://img.shields.io/badge/demo-sonic.uxasim.com-22c55e?style=flat-square)](https://sonic.uxasim.com/)
-[![npm](https://img.shields.io/npm/v/sonic-flow?style=flat-square&color=22c55e)](https://www.npmjs.com/package/sonic-flow)
-[![License](https://img.shields.io/badge/license-MIT-22c55e?style=flat-square)](./LICENSE)
+[![Live demo](https://img.shields.io/badge/demo-sonic.uxasim.com-d63400?style=flat-square)](https://sonic.uxasim.com/)
+[![npm](https://img.shields.io/npm/v/sonic-flow?style=flat-square&color=d63400)](https://www.npmjs.com/package/sonic-flow)
+[![License](https://img.shields.io/badge/license-MIT-d63400?style=flat-square)](./LICENSE)
 
-Every sound is built from oscillators and filtered noise at the moment it plays, so there is nothing to download. Call `play("success")` and it plays.
+**[Hear them](https://sonic.uxasim.com/)** · **[Make your own](https://sonic.uxasim.com/playground/)** · **[Full library of 852](https://sonic.uxasim.com/library/)**
 
-**[Hear every sound](https://sonic.uxasim.com/#sounds)**
-
----
+Coming from version 2? See [Moving from 2 to 3](#moving-from-2-to-3). It is one line.
 
 ## Install
 
@@ -18,37 +16,23 @@ Every sound is built from oscillators and filtered noise at the moment it plays,
 npm install sonic-flow
 ```
 
-Or with yarn or pnpm:
-
-```bash
-yarn add sonic-flow
-```
-
-```bash
-pnpm add sonic-flow
-```
-
 No bundler? Load it as an ES module:
 
 ```html
 <script type="module">
-  import { bind } from "https://unpkg.com/sonic-flow@2";
+  import { bind } from "https://unpkg.com/sonic-flow@3";
   bind();
 </script>
 ```
 
-Loaded this way, the same functions are also on `window.SonicFlow`.
-
----
-
 ## Quick start
 
-**Option A: data attributes.** Add `data-sf-*` to your elements and call `bind()` once.
+In HTML, name the sound on the element and call `bind()` once.
 
 ```html
-<button data-sf-press data-sf-release>Save</button>
-<a href="/docs" data-sf-hover="hover-soft">Docs</a>
+<button data-sf="click">Save</button>
 <input type="checkbox" data-sf-toggle>
+<input type="text" data-sf-typing>
 ```
 
 ```js
@@ -56,307 +40,174 @@ import { bind } from "sonic-flow";
 bind();
 ```
 
-The button sounds on press and on release, the link plays a soft hover, and the checkbox plays on or off to match its state.
-
-**Option B: call `play()` yourself**, when you decide exactly when a sound fires.
+In code, play a result once you know it.
 
 ```js
-import { play } from "sonic-flow";
+import { play, setTheme } from "sonic-flow";
 
-play("success");                  // at master volume
-play("error", { volume: 0.3 });   // quieter, this call only
+setTheme("wood");
+
+const saved = await save();
+play(saved ? "success" : "error");
 ```
 
-Play an outcome sound after the outcome, not on the click that started it. A success that plays before the save fails is worse than no sound.
+## The sounds
 
-```js
-async function save() {
-  try {
-    await saveDraft();
-    play("success");
-  } catch {
-    play("error");
-  }
-}
-```
+| Sound | Use it for |
+|---|---|
+| `click` | Pressing a button |
+| `typing` | Each letter typed |
+| `select` | Picking from a list |
+| `toggle-on`, `toggle-off` | A switch |
+| `open`, `close` | A menu or a dialog |
+| `page-in` | Moving to another view |
+| `copy` | Copied to the clipboard |
+| `undo` | Taking a step back |
+| `delete` | Removing something |
+| `loading` | Work has started |
+| `success` | It worked |
+| `warning` | Needs a look first |
+| `error` | It did not work |
+| `notification` | Something arrived |
 
-Types ship with the package, so every sound name autocompletes in TypeScript.
+The more often a sound is heard, the softer it is. Typing is the quietest.
 
----
-
-## What's in the box
-
-852 sounds in 27 categories.
-
-| Category | Sounds | Examples |
-|---|---|---|
-| **Feedback** | 50 | success, success-soft, success-bright, error, error-soft, error-shake |
-| **Interaction** | 50 | hover, hover-soft, hover-sharp, click, click-soft, click-mech |
-| **Notification** | 50 | notification, notify-soft, bell, chime, ping, ping-soft |
-| **System** | 50 | unlock, lock, open, close, save, delete |
-| **Form** | 50 | typing, backspace, enter, tab, select-all, copy |
-| **Media** | 50 | play, pause, stop, skip, skip-back, vol-up |
-| **Gesture** | 50 | pinch, zoom, pull, drop, drag, drop-zone |
-| **Navigation** | 50 | page-in, page-out, tab-switch, tab-next, tab-prev, sidebar-open |
-| **Commerce** | 50 | cart-add, cart-remove, checkout, payment, coupon, receipt |
-| **Social** | 50 | like, unlike, follow, unfollow, share, comment |
-| **AI** | 50 | ai-thinking, ai-streaming, ai-generating, ai-complete, ai-error, ai-typing |
-| **Gaming** | 50 | score, level-up, coin, powerup, damage, heal |
-| **Status** | 50 | online, offline, away, busy, connecting, connected |
-| **Ambient** | 50 | ambient-hum, ambient-drone, ambient-pulse, ambient-breath, ambient-static, ambient-wind |
-| **Retro** | 20 | retro-blip, retro-bloop, retro-laser, retro-jump, retro-coin, retro-powerup |
-| **Arcade** | 18 | arcade-insert-coin, arcade-ready, arcade-go, arcade-high-score, arcade-game-over, arcade-continue |
-| **Nostalgia** | 16 | dial-up, floppy-read, crt-on, crt-off, typewriter-key, typewriter-bell |
-| **Loops** | 12 | loop-loading, loop-processing, loop-recording, loop-connecting, loop-scanning, loop-streaming |
-| **Selection** | 8 | select, deselect, check, uncheck, expand, collapse |
-| **Progress** | 10 | start, progress-step, queued, checkpoint, retry, blocked |
-| **Reward** | 10 | reward, streak, rank-up, daily-bonus, multiplier, treasure |
-| **Health** | 10 | heartbeat, breathe-in, breathe-out, meditation-bell, timer-tick, timer-complete |
-| **Education** | 10 | correct-answer, wrong-answer, hint, quiz-start, quiz-end, lesson-complete |
-| **DevOps** | 10 | build-start, build-pass, build-fail, deploy-start, deploy-success, deploy-fail |
-| **Accessibility** | 8 | focus-ring, tab-navigate, screen-reader-enter, screen-reader-exit, landmark, skip-link |
-| **IoT** | 10 | device-pair, device-unpair, sensor-trigger, sensor-clear, firmware-update, battery-low |
-| **Cinematic** | 10 | dramatic-reveal, suspense, plot-twist, flashback, time-lapse, zoom-dramatic |
-
----
-
-## Data attributes
-
-| Attribute | Plays on | Default sound |
-|---|---|---|
-| `data-sf-hover` | Mouse enter | `hover` |
-| `data-sf-press` | Pointer down (mouse, touch or pen), or Enter or Space | `press` |
-| `data-sf-release` | Pointer up, or the key let go | `release` |
-| `data-sf-toggle` | Click, matching the element's on or off state | `toggle-on` / `toggle-off` |
-| `data-sf-focus` | Focus | `focus` |
-| `data-sf-blur` | Blur | `blur` |
-| `data-sf` | Click | the sound you name |
-
-Hover, press and release take a sound name as their value: `data-sf-hover="hover-soft"`.
-
-A toggle reads `checked` on a checkbox, and `aria-checked` or `aria-pressed` on other elements, so a switch that starts on plays the right sound.
-
----
-
-## API
+## Functions
 
 ### `play(name, options?)`
 
-Plays a sound by name.
-
 ```js
 play("success");
-play("notification", { volume: 0.5 });   // louder or quieter, this call only
-play("success", { emphasis: "strong" }); // a payment, not an autosave
-play("copy", { emphasis: "subtle" });    // a secondary action
-play("page-in", { direction: "back" });  // leans the pitch down a little; "forward" leans it up
-play("success", { force: true });        // plays even with reduced motion on
+play("success", { theme: "bell" });    // this call only
+play("copy", { volume: 0.4 });         // 0 to 1, this call only
+play("page-in", { direction: "back" }); // leans the pitch down; "forward" leans it up
+play("click", { force: true });        // even when sounds are off, for a preview button
 ```
 
-`emphasis` is `"subtle"`, `"normal"` (the default) or `"strong"`. Subtle drops the extra layers and strong adds a low one. The 26 core sounds respond to it: click, press, release, hover, typing, select, toggle-on, toggle-off, check, uncheck, open, close, modal-open, modal-close, page-in, page-out, undo, success, error, warning, delete, copy, notification, complete, alert and loading.
+### `setTheme(name, shape?)`
 
-### `bind(options?)`
-
-Listens on the whole page for `data-sf-*` elements, including ones added later. Calling it again does nothing. It returns a function that removes the listeners, for components that unmount.
+`"glass"` (the default), `"wood"`, `"felt"` or `"bell"`. Add a shape to make the whole set your own.
 
 ```js
-const unbind = bind();
-bind({ volume: 0.6 });  // also sets master volume
-unbind();               // stop listening
+setTheme("felt", { pitch: 3, length: 1.4, tone: -0.5, space: 2 });
 ```
+
+| Shape | Range | Default |
+|---|---|---|
+| `pitch` | -12 to 12 semitones | 0 |
+| `length` | 0.5 to 2 times | 1 |
+| `tone` | -1 (soft) to 1 (bright) | 0 |
+| `space` | 0 to 3 times the echo | 1 |
 
 ### `setVolume(value)`
 
-Master volume, from 0 to 1. The default is 0.7.
-
-```js
-setVolume(0.5);
-```
-
-### `setPitch(semitones)`
-
-Shifts the tones in every sound up or down by semitones, from -24 to 24. 0 is normal. Noise-based sounds stay as they are. A value that isn't a number is ignored with a warning, as it is for `setVolume()`.
-
-```js
-setPitch(2);   // two semitones up
-setPitch(-3);  // three semitones down
-setPitch(0);   // back to normal
-```
+0 to 1. Starts at 0.7.
 
 ### `setEnabled(on)`
 
-Your sound setting, for a switch in your app's settings.
+For a sound switch in your settings. `false` is silent. `true` plays even with reduced motion on, because the person asked for it. `null`, the default, follows the system.
+
+### `bind()`
+
+Listens on the whole page, including for elements added later. Returns a function that stops it. Disabled controls stay silent.
+
+| Attribute | Plays |
+|---|---|
+| `data-sf="name"` | The sound you name, on click |
+| `data-sf-toggle` | `toggle-on` or `toggle-off`, when a checkbox changes |
+| `data-sf-typing` | `typing`, for each letter |
+
+### `getSounds()`, `getThemes()`
+
+Lists of names.
+
+## Your own sounds
+
+Build one in the [playground](https://sonic.uxasim.com/playground/) and copy the code, or write it by hand.
 
 ```js
-setEnabled(false);  // silent, everything
-setEnabled(true);   // plays, even with reduced motion on: they turned sounds on themselves
-setEnabled(null);   // the default: silent only when the system asks for reduced motion
+import { addSound, play } from "sonic-flow";
+
+addSound("order-sent", [
+  { part: "tick", pitch: 2600, length: 6, level: 0.5 },
+  { part: "note", pitch: 587, length: 200, level: 0.35 },
+  { part: "note", pitch: 880, start: 80, length: 320, level: 0.35 },
+], { gain: 0.25 });
+
+play("order-sent");
 ```
 
-### `getSounds()`
+Every part takes `pitch` in hertz, `start` and `length` in milliseconds, and `level` from 0 to 1.
 
-Returns an array of every sound name.
+| Part | What it is | Also takes |
+|---|---|---|
+| `note` | Rings in the material you picked | `strike`, `fade` |
+| `tone` | A plain, smooth wave | `to`, `fade` |
+| `buzz` | A rough, electric tone | `to`, `fade` |
+| `knock` | A low bump | |
+| `tick` | A tiny tap | |
+| `air` | A breath of moving air | `to` |
 
-```js
-getSounds().length; // 852
-```
+`gain` sets how loud the whole sound is, and `space` its echo. Use the name of one of the sixteen to replace it. `getParts("success")` gives you a copy of any sound to start from.
 
-### `getOutput()`
-
-Returns the master `GainNode`, so you can connect an analyser or a recorder. It creates the audio context, so call it after a click or the first sound. Returns `null` where there is no Web Audio, such as a server render.
-
-```js
-const out = getOutput();
-const analyser = out.context.createAnalyser();
-out.connect(analyser);
-```
-
----
-
-## Framework examples
-
-**React**
+## React
 
 ```tsx
 import { useEffect } from "react";
 import { bind, play } from "sonic-flow";
 
 function App() {
-  useEffect(() => bind(), []);  // bind() returns its cleanup
+  useEffect(() => bind(), []); // bind() returns its cleanup
 
   async function save() {
-    await saveDraft();
-    play("success");  // after it worked, not on click
+    const ok = await saveDraft();
+    play(ok ? "success" : "error");
   }
 
-  return <button data-sf-press onClick={save}>Save</button>;
+  return <button data-sf="click" onClick={save}>Save</button>;
 }
 ```
 
-**Vue**
+## The full library
 
-```vue
-<script setup>
-import { onMounted, onUnmounted } from "vue";
-import { bind } from "sonic-flow";
-let unbind;
-onMounted(() => { unbind = bind(); });
-onUnmounted(() => unbind());
-</script>
+All 852 sounds from version 2 are still here, unchanged, under their own import.
 
-<template>
-  <button data-sf-press data-sf-release>Save</button>
-</template>
+```js
+import { play } from "sonic-flow/library";
+play("cart-add");
 ```
 
-**Svelte**
+It has its own functions and attributes (`data-sf-hover`, `data-sf-press`, `setPitch`, `emphasis` and more), described on the [library page](https://sonic.uxasim.com/library/#api). It is under 25 kB gzipped. Pick one import or the other; you rarely need both.
 
-```svelte
-<script>
-  import { onMount } from "svelte";
-  import { bind } from "sonic-flow";
-  onMount(() => bind());  // the returned cleanup runs on destroy
-</script>
+## Good to know
 
-<button data-sf-press data-sf-release>Save</button>
+- Sounds stay silent for people who ask for reduced motion, unless you call `setEnabled(true)` for them.
+- Never let a sound be the only signal. Show the result too.
+- Browsers hold sound back until the first click or key. Sounds asked for before that are dropped, not played late.
+- The audio hardware rests after 20 seconds without a sound.
+- Works in Chrome 93, Firefox 92, Safari 15.4, Edge 93 and later.
+
+## Moving from 2 to 3
+
+`sonic-flow` is now the small set of sixteen. To keep everything as it was, change the import:
+
+```diff
+- import { play, bind } from "sonic-flow";
++ import { play, bind } from "sonic-flow/library";
 ```
 
-**Next.js** (client component)
+From a CDN, use `https://unpkg.com/sonic-flow@3/src/library.js`, or stay on `sonic-flow@2`.
 
-```tsx
-"use client";
-import { useEffect } from "react";
-import { bind } from "sonic-flow";
+To move to the small set instead: use `data-sf="click"` in place of `data-sf-press` and `data-sf-release`, remove `data-sf-hover`, and use `setTheme(name, { pitch })` in place of `setPitch()`.
 
-export default function Page() {
-  useEffect(() => bind(), []);
-  return <button data-sf-press data-sf-release>Confirm</button>;
-}
-```
-
----
-
-## How it sounds
-
-- Notes fade the way struck objects do, never in straight lines, and nothing starts or stops abruptly, so no sound clicks.
-- The core sounds are built from materials that say what kind of event it is: wood and keys for input, air for motion, a felt mallet for outcomes, glass and bell for presence.
-- Every name says what you will hear. In `meow-soft-pop` or `lock-hard-clack`, the first word sets the pitch, the direction, the mood and the material, the middle word the weight, and the last word how it is played: a pop, a knock, a swell, a twang. Good news answers itself a fifth up, bad news a minor third down, and urgent things play twice.
-- Sounds that are one particular thing have recipes of their own: a typewriter key, a camera shutter, a modem handshake, rain, a heartbeat. All of them are written from scratch.
-- Buzzy waveforms are softened, and a gentle shelf keeps the top end easy for a full working day.
-- Every sound plays at a level matched to its kind, through one gentle compressor and one faint shared room.
-- Playing a sound again lets the last one go, and quick repeats of input sounds land lighter, with each strike a little different.
-- `bind()` hears what pressed the control: a fingertip lands softer than a mouse, a pen sounds crisper, and keys play a little quieter. Pass `{ input: "touch" }` to `play()` to do the same yourself.
-
-Run `npm run dev` and open `/bench/` for a benchmark that renders every sound and scores it for clicks, harshness, flat holds, length, clipping, rumble and level.
-
-## Accessibility
-
-- Sonic checks `prefers-reduced-motion` before every `play()` call. If the visitor has asked for reduced motion, sounds don't play, unless they turned sounds on in your settings: call `setEnabled(true)`. Give them that switch, and `setEnabled(false)` to turn sounds off.
-- Pass `{ force: true }` only for a sound the visitor asked to hear, like a preview button.
-- Sound should never be the only signal. Every success, error and warning also needs something people can see.
-- `data-sf-press` and `data-sf-release` answer Enter and Space as well as a pointer.
-- Hover and typing sounds are heard dozens of times a minute. Use them sparingly, and leave hover off on most controls.
-
----
-
-## Size
-
-`src/index.js` is 74 kB, under 25 kB gzipped and 21 kB with Brotli, and `npm test` fails if it grows past 25 kB gzipped. That covers all 852 sounds: the struck core set, the designer that builds the rest from their names, and a level for every sound.
-
----
-
-## Browser support
-
-| Chrome | Firefox | Safari | Edge |
-|---|---|---|---|
-| 66+ | 60+ | 14.1+ | 79+ |
-
-Uses the standard Web Audio API.
-
----
-
-## Tests
+## Working on Sonic
 
 ```bash
-npm test
+npm run dev   # the site
+npm test      # plays every sound against a stand-in AudioContext
 ```
 
-Plays every sound against a strict fake `AudioContext`. It fails if a sound throws, never stops, or ignores the volume or pitch, if `bind()` doubles up, or if the site's catalog and the package list different sounds.
-
----
-
-## Contributing
-
-```bash
-git clone https://github.com/uxasim-rgb/sonic.git
-cd sonic
-npm run dev
-```
-
-The sounds live in `src/index.js`. The site's library reads names, categories and descriptions from `sounds.js`, and plays every sound through the package. Open an issue if you want a new sound or find a bug.
-
----
-
-## What's new in 2.1
-
-- `setEnabled()` for your own sound setting, which wins over the reduced motion default.
-- `bind()` returns a cleanup function.
-- `data-sf-press` and `data-sf-release` answer Enter and Space.
-- TypeScript types, with every sound name.
-- A bad volume or pitch is ignored with a warning instead of breaking every sound after it.
-- A browser that blocks audio, or has none, leaves `play()` silent instead of throwing.
-
-See [CHANGELOG.md](./CHANGELOG.md) for every release.
-
-## What's new in 2.0
-
-- Every sound was rebuilt. The 26 core sounds are struck from glass, wood, felt and bell, and the rest are designed from their names, so each one sounds like what it is called.
-- 152 new sounds, 852 in all. No names were removed, so code written for 1.x keeps working.
-- New `play()` options: `emphasis`, `direction` and `input`.
-- New `getOutput()` returns the master output for an analyser or a recorder.
-- Levels are matched per category, so nothing jumps out louder than its neighbours.
-
----
+`src/index.js` holds the sixteen and `src/library.js` the full library. See [CHANGELOG.md](./CHANGELOG.md) for every release.
 
 ## License
 

@@ -38,7 +38,7 @@ input { font: 13px var(--sans); color: var(--fg); background: var(--bg); border:
 import { bench, summary } from '/bench/bench.js';
 import { SD } from '/sounds.js';
 const qs = new URLSearchParams(location.search);
-const A = qs.get('a') || '/lab/v1.js', B = qs.get('b') || '/src/index.js';
+const A = qs.get('a') || '/lab/v1.js', B = qs.get('b') || '/src/library.js';
 const status = document.getElementById('status');
 let res = {};
 async function run() {

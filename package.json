@@ -1,28 +1,29 @@
 {
   "name": "sonic-flow",
-  "version": "2.1.0",
-  "description": "852 smooth UI sounds synthesized live with the Web Audio API: struck materials, natural fades, matched levels. No audio files, no dependencies.",
+  "version": "3.0.0",
+  "description": "16 quiet interface sounds in glass, wood, felt and bell, made live with the Web Audio API. About 4 kB, no audio files, no dependencies. Add your own, or import the full library of 852.",
   "main": "src/index.js",
   "module": "src/index.js",
   "type": "module",
   "exports": {
     ".": {
       "types": "./src/index.d.ts",
-      "import": "./src/index.js",
-      "require": "./src/index.js",
       "default": "./src/index.js"
+    },
+    "./library": {
+      "types": "./src/library.d.ts",
+      "default": "./src/library.js"
     }
   },
   "files": [
-    "src/index.js",
-    "src/index.d.ts",
+    "src",
     "README.md",
     "CHANGELOG.md",
     "LICENSE"
   ],
   "scripts": {
     "dev": "npx serve .",
-    "test": "node --test"
+    "test": "node --test --test-force-exit"
   },
   "keywords": [
     "sound",
@@ -50,5 +51,12 @@
     "url": "https://github.com/uxasim-rgb/sonic/issues"
   },
   "sideEffects": false,
-  "types": "src/index.d.ts"
+  "types": "src/index.d.ts",
+  "typesVersions": {
+    "*": {
+      "library": [
+        "src/library.d.ts"
+      ]
+    }
+  }
 }

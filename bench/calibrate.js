@@ -33,7 +33,7 @@ function contour(buf, dur) {
   return out;
 }
 
-export async function calibrate(sounds, url = '/src/index.js', onProgress) {
+export async function calibrate(sounds, url = '/src/library.js', onProgress) {
   const out = {};
   let i = 0;
   // The package is fetched once; each render imports a fresh copy from memory.

@@ -3,1213 +3,148 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sonic | Interface sounds, struck not sampled</title>
-<meta name="description" content="852 interface sounds modelled on glass, wood, felt and bell, synthesized live with the Web Audio API. No audio files, no dependencies. npm install sonic-flow and call play().">
-<meta name="theme-color" content="#f7f6f3" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0b0b0b" media="(prefers-color-scheme: dark)">
+<title>Sonic | Quiet sounds for your interface</title>
+<meta name="description" content="16 interface sounds in glass, wood, felt and bell, made live in the browser. No audio files, no dependencies.">
 <link rel="canonical" href="https://sonic.uxasim.com/">
-
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://sonic.uxasim.com/">
 <meta property="og:site_name" content="Sonic">
-<meta property="og:title" content="Sonic | Interface sounds, struck not sampled">
-<meta property="og:description" content="852 interface sounds synthesized live with the Web Audio API. No audio files, no dependencies.">
+<meta property="og:url" content="https://sonic.uxasim.com/">
+<meta property="og:title" content="Sonic | Quiet sounds for your interface">
+<meta property="og:description" content="16 interface sounds in glass, wood, felt and bell, made live in the browser. No audio files, no dependencies.">
 <meta property="og:image" content="https://sonic.uxasim.com/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Sonic, the sound layer your product deserves.">
+<meta property="og:image:alt" content="Sonic. Quiet sounds for everything you press.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Sonic | Interface sounds, struck not sampled">
-<meta name="twitter:description" content="852 interface sounds synthesized live with the Web Audio API. No audio files, no dependencies.">
-<meta name="twitter:image" content="https://sonic.uxasim.com/og.png">
-
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/Favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-
-<script>
-  // Apply a saved theme before first paint; otherwise the system setting wins.
-  try { var t = localStorage.getItem('sf-theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}
-</script>
-
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..600&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
+<script>// Links made before 3.0 pointed here. The library they meant now has its own page.
+if(/^\?s=/.test(location.search)||/^#(sounds|expression|install|api)$/.test(location.hash))location.replace('/library/'+location.search+location.hash)</script>
+<script>try{if(localStorage.getItem('sf-mode')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
+<link rel="stylesheet" href="/site/style.css">
 <style>
-/* ── Tokens ─────────────────────────────────────────────── */
-:root {
-  color-scheme: light;
-  --bg: #f7f6f3;
-  --surface: #ffffff;
-  --bg-subtle: #f3f2ee;
-  --bg-muted: #ecebe6;
-  --line: #e8e6e0;
-  --line-strong: #d6d3cb;
-  --fg: #141413;
-  --fg-muted: #5c5a55;
-  --fg-subtle: #6e6c66;
-  --bar: #cfccc4;
-  --brand: #ff5b3a;
-  --brand-ink: #c43818;
-  --on-brand: #0b0b0b;
-
-  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-  --radius-sm: 6px;
-  --radius: 10px;
-  --radius-lg: 16px;
-  --header-h: 60px;
-  --player-h: 64px;
-  --gutter: 32px;
-  --ease: cubic-bezier(.2, .7, .2, 1);
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    color-scheme: dark;
-    --bg: #0c0c0b; --surface: #151514; --bg-subtle: #1a1a18; --bg-muted: #222220; --line: #262624; --line-strong: #383835;
-    --fg: #f0f0ec; --fg-muted: #a8a8a2; --fg-subtle: #8c8c86; --bar: #3d3d39; --brand-ink: #ff7a5c;
-  }
-}
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --bg: #0c0c0b; --surface: #151514; --bg-subtle: #1a1a18; --bg-muted: #222220; --line: #262624; --line-strong: #383835;
-  --fg: #f0f0ec; --fg-muted: #a8a8a2; --fg-subtle: #8c8c86; --bar: #3d3d39; --brand-ink: #ff7a5c;
-}
-
-/* ── Base ───────────────────────────────────────────────── */
-*, *::before, *::after { box-sizing: border-box; }
-* { margin: 0; }
-html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--header-h) + 24px); }
-@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
-body {
-  font-family: var(--font-sans); font-size: 16px; line-height: 1.6;
-  color: var(--fg); background: var(--bg);
-  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
-  font-feature-settings: 'cv11', 'ss01';
-}
-body.has-player { padding-bottom: var(--player-h); }
-svg, canvas { display: block; }
-button, input { font: inherit; color: inherit; }
-button { background: none; border: 0; padding: 0; cursor: pointer; }
-a { color: inherit; text-decoration: none; }
-code, kbd, pre { font-family: var(--font-mono); font-size: 1em; font-feature-settings: normal; font-variant-ligatures: none; }
-ul, ol { list-style: none; padding: 0; }
-[hidden] { display: none !important; }
-::selection { background: color-mix(in srgb, var(--brand) 26%, transparent); }
-:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; border-radius: var(--radius-sm); }
-
-.wrap { max-width: 1200px; margin-inline: auto; padding-inline: var(--gutter); }
-.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-.skip-link { position: absolute; left: 12px; top: -60px; z-index: 100; padding: 10px 16px; border-radius: var(--radius); background: var(--fg); color: var(--bg); font-size: 14px; font-weight: 500; }
-.skip-link:focus { top: 12px; }
-.icon { width: 16px; height: 16px; flex: none; }
-.label { font-family: var(--font-mono); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--fg-subtle); }
-
-/* ── Buttons & shared controls ──────────────────────────── */
-.btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  height: 44px; padding: 0 18px;
-  border: 1px solid var(--line-strong); border-radius: var(--radius);
-  background: var(--bg); color: var(--fg);
-  font-size: 15px; font-weight: 500; white-space: nowrap;
-  transition: background-color .15s, border-color .15s;
-}
-.btn:hover { background: var(--bg-muted); }
-.btn-primary { background: var(--fg); border-color: var(--fg); color: var(--bg); }
-.btn-primary:hover { background: color-mix(in srgb, var(--fg) 85%, var(--bg)); }
-
-.icon-btn, .copy-btn {
-  display: inline-grid; place-items: center; flex: none;
-  width: 36px; height: 36px; border-radius: var(--radius-sm);
-  color: var(--fg-muted); transition: background-color .15s, color .15s;
-}
-.icon-btn:hover, .copy-btn:hover { color: var(--fg); background: var(--bg-muted); }
-.icon-btn svg { width: 18px; height: 18px; }
-.copy-btn { width: 32px; height: 32px; color: var(--fg-subtle); }
-.copy-btn .i-check, .chip .i-check { display: none; }
-.copy-btn.is-done, .chip.is-done { color: var(--brand-ink); }
-.copy-btn.is-done .i-copy, .chip.is-done .i-copy { display: none; }
-.copy-btn.is-done .i-check, .chip.is-done .i-check { display: block; }
-
-.cmd {
-  display: flex; align-items: center; gap: 10px;
-  height: 44px; padding: 0 6px 0 14px;
-  border: 1px solid var(--line); border-radius: var(--radius);
-  background: var(--bg-subtle); font-family: var(--font-mono); font-size: 14px;
-}
-.cmd .prompt { color: var(--fg-subtle); user-select: none; }
-.cmd code { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-.seg { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-subtle); }
-.seg button { padding: 5px 12px; border-radius: 7px; font-size: 13.5px; color: var(--fg-muted); transition: color .15s, background-color .15s; }
-.seg button:hover { color: var(--fg); }
-.seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
-.seg [role="tab"][aria-selected="true"] { background: var(--bg); color: var(--fg); box-shadow: 0 0 0 1px var(--line-strong); }
-.seg [role="tab"] { padding: 4px 12px; border-radius: 7px; font-size: 13px; color: var(--fg-muted); }
-
-/* Fingerprints: each sound's real envelope, rendered offline from the package. */
-.print { color: var(--bar); }
-.print rect { fill: currentColor; transition: fill .25s var(--ease); }
-.print rect.lit { fill: var(--brand); transition: none; }
-
-.eq { display: inline-flex; align-items: center; justify-content: center; gap: 2px; width: 16px; height: 16px; flex: none; }
-.eq i { display: block; width: 2px; height: 6px; border-radius: 1px; background: var(--fg-subtle); transform-origin: center; }
-.eq i:nth-child(2) { height: 11px; }
-.is-playing .eq i { background: var(--brand); animation: eq .5s ease-in-out infinite alternate; }
-.is-playing .eq i:nth-child(2) { animation-delay: -.17s; }
-.is-playing .eq i:nth-child(3) { animation-delay: -.34s; }
-@keyframes eq { from { transform: scaleY(.35); } to { transform: scaleY(1.25); } }
-
-/* ── Header ─────────────────────────────────────────────── */
-.site-header { position: sticky; top: 0; z-index: 50; height: var(--header-h); background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
-.header-inner { height: 100%; display: flex; align-items: center; gap: 28px; }
-.brand { display: inline-flex; align-items: center; gap: 9px; font-size: 16px; font-weight: 600; letter-spacing: -.01em; }
-.brand-mark { width: 18px; height: 22px; color: var(--brand); }
-.ver { font-family: var(--font-mono); font-size: 11px; font-weight: 500; padding: 1px 6px; border: 1px solid var(--line-strong); border-radius: 999px; color: var(--fg-muted); }
-.nav { display: flex; gap: 2px; }
-.nav a { padding: 6px 10px; border-radius: var(--radius-sm); font-size: 14px; color: var(--fg-muted); transition: color .15s, background-color .15s; }
-.nav a:hover { color: var(--fg); background: var(--bg-muted); }
-.header-actions { margin-left: auto; display: flex; gap: 2px; }
-.theme-btn .i-sun { display: none; }
-:root[data-theme="dark"] .theme-btn .i-sun { display: block; }
-:root[data-theme="dark"] .theme-btn .i-moon { display: none; }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .theme-btn .i-sun { display: block; }
-  :root:not([data-theme="light"]) .theme-btn .i-moon { display: none; }
-}
-.ui-sound-btn .i-off { display: none; }
-.ui-sound-btn[aria-pressed="false"] .i-on { display: none; }
-.ui-sound-btn[aria-pressed="false"] .i-off { display: block; }
-
-/* ── Hero ───────────────────────────────────────────────── */
-.hero { padding: 88px 0 0; }
-.hero h1 { font-size: clamp(44px, 5.8vw, 80px); font-weight: 600; line-height: .98; letter-spacing: -.055em; }
-.hero h1 span { color: var(--fg-subtle); white-space: nowrap; }
-.lede { margin-top: 26px; max-width: 42ch; font-size: 18.5px; line-height: 1.6; color: var(--fg-muted); text-wrap: pretty; }
-.hero-actions { margin-top: 36px; display: flex; flex-wrap: wrap; gap: 12px; }
-.hero-actions .cmd { width: 290px; max-width: 100%; }
-
-/* A small working app. Every control in it makes a sound, and the track below records them. */
-.app { border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--bg); overflow: hidden; }
-.app-bar { display: flex; align-items: center; gap: 12px; padding: 12px 14px 12px 18px; border-bottom: 1px solid var(--line); }
-.app-title { font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
-.app-count { font-family: var(--font-mono); font-size: 12px; color: var(--fg-subtle); font-variant-numeric: tabular-nums; }
-.app-bar .seg { margin-left: auto; }
-.app-bar .seg button { padding: 3px 10px; font-size: 12.5px; }
-.app-list { min-height: 196px; padding: 6px 8px; }
-.task { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: var(--radius); transition: background-color .15s; }
-.task:hover { background: var(--bg-subtle); }
-.task .tick { width: 20px; height: 20px; flex: none; display: grid; place-items: center; border: 1.5px solid var(--line-strong); border-radius: 50%; transition: background-color .15s, border-color .15s; }
-.task .tick svg { width: 11px; height: 11px; color: var(--bg); opacity: 0; }
-.task.done .tick { background: var(--fg); border-color: var(--fg); }
-.task.done .tick svg { opacity: 1; }
-.task-text { flex: 1; min-width: 0; font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color .15s; }
-.task.done .task-text { color: var(--fg-subtle); text-decoration: line-through; text-decoration-color: var(--line-strong); }
-.task .del { width: 28px; height: 28px; display: grid; place-items: center; border-radius: var(--radius-sm); color: var(--fg-subtle); opacity: 0; transition: opacity .15s, background-color .15s; }
-.task:hover .del, .task:focus-within .del { opacity: 1; }
-.task .del:hover { background: var(--bg-muted); color: var(--fg); }
-.task .del svg { width: 15px; height: 15px; }
-@media (hover: none) { .task .del { opacity: 1; } }
-.app-empty { padding: 56px 12px; text-align: center; font-size: 14px; color: var(--fg-subtle); }
-.app-add { display: flex; align-items: center; gap: 10px; margin: 0 8px 8px; padding: 0 6px 0 14px; height: 42px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-subtle); }
-.app-add:focus-within { border-color: var(--fg); }
-.app-add input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: none; font-size: 14.5px; }
-.app-add input::placeholder { color: var(--fg-subtle); }
-.app-add kbd { font-size: 11px; padding: 0 6px; line-height: 20px; border: 1px solid var(--line); border-radius: 5px; color: var(--fg-subtle); }
-.app-foot { display: flex; align-items: center; gap: 12px; padding: 12px 14px 12px 18px; border-top: 1px solid var(--line); }
-.switch { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; font-size: 13.5px; color: var(--fg-muted); }
-.switch .track-ui { width: 34px; height: 20px; border-radius: 999px; background: var(--line-strong); position: relative; transition: background-color .2s var(--ease); flex: none; }
-.switch .track-ui::after { content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--bg); transition: transform .2s var(--ease); }
-.switch[aria-checked="true"] .track-ui { background: var(--fg); }
-.switch[aria-checked="true"] .track-ui::after { transform: translateX(14px); }
-.app-foot .btn { margin-left: auto; height: 34px; padding: 0 14px; font-size: 13.5px; }
-.toast { position: absolute; left: 50%; bottom: 62px; transform: translate(-50%, 8px); visibility: hidden; display: flex; align-items: center; gap: 14px; padding: 8px 8px 8px 14px; border-radius: var(--radius); background: var(--fg); color: var(--bg); font-size: 13.5px; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s var(--ease); white-space: nowrap; }
-.toast.is-on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; visibility: visible; }
-.toast button { padding: 3px 10px; border-radius: 6px; font-weight: 500; color: var(--brand); }
-.toast button:hover { background: color-mix(in srgb, var(--bg) 14%, transparent); }
-.app-body { position: relative; }
-
-/* The track: what you just heard, drawn from each sound's real decay. */
-.rec { position: relative; height: 104px; border-top: 1px solid var(--line); background: var(--bg-subtle); overflow: hidden; }
-.rec-head { position: absolute; top: 10px; left: 18px; right: 14px; display: flex; justify-content: space-between; align-items: center; z-index: 1; pointer-events: none; }
-.rec-dot { display: inline-flex; align-items: center; gap: 8px; }
-.rec-dot i { width: 7px; height: 7px; border-radius: 50%; background: var(--line-strong); transition: background-color .2s; }
-.rec.is-live .rec-dot i { background: var(--brand); }
-.rec-hint { position: absolute; inset: 30px 18px 0; display: flex; align-items: center; font-size: 13px; color: var(--fg-subtle); }
-.rec.has-items .rec-hint { display: none; }
-.rec-lane { position: absolute; left: 0; right: 0; top: 36px; height: 60px; }
-.blip { position: absolute; top: 0; left: 0; height: 60px; will-change: transform; }
-.blip svg { height: 40px; width: 100%; color: var(--fg-subtle); }
-.blip span { display: block; margin-top: 3px; font-family: var(--font-mono); font-size: 10.5px; color: var(--fg-subtle); white-space: nowrap; }
-.blip.muted svg { color: var(--line-strong); }
-.blip.muted span { text-decoration: line-through; }
-
-/* ── Sections ───────────────────────────────────────────── */
-.section { padding: 128px 0; }
-.section + .section, .hero + .section { border-top: 1px solid var(--line); }
-.hero + .section { margin-top: 96px; }
-.section-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: end; margin-bottom: 56px; }
-.section-head h2 { margin-top: 14px; font-size: clamp(34px, 4.4vw, 56px); font-weight: 600; line-height: 1.02; letter-spacing: -.045em; text-wrap: balance; }
-.section-head p { font-size: 17px; color: var(--fg-muted); text-wrap: pretty; max-width: 48ch; }
-.section-head p code, .step p code, .note code, .opt p code {
-  font-size: .86em; padding: 1px 6px; border-radius: 5px; background: var(--bg-muted); color: var(--fg); white-space: nowrap;
-}
-.link { color: var(--fg); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
-.link:hover { text-decoration-color: currentColor; }
-
-
-/* ── Expression console ─────────────────────────────────── */
-.console { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden; }
-.console-controls { padding: 12px 28px 28px; border-right: 1px solid var(--line); }
-.opt { padding: 20px 0; border-bottom: 1px solid var(--line); }
-.opt:last-child { border-bottom: 0; padding-bottom: 0; }
-.opt-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 12px; }
-.opt-head h3 { font-size: 15px; font-weight: 600; }
-.opt p { margin-top: 10px; font-size: 14px; color: var(--fg-muted); }
-.console-stage { display: flex; flex-direction: column; background: var(--bg-subtle); }
-.stage-play { flex: 1; display: grid; place-items: center; gap: 20px; padding: 40px 28px 16px; text-align: center; }
-.big-play {
-  width: 96px; height: 96px; border-radius: 50%; display: grid; place-items: center;
-  background: var(--fg); color: var(--bg); transition: transform .12s var(--ease), background-color .15s;
-}
-.big-play:hover { background: color-mix(in srgb, var(--fg) 85%, var(--bg)); }
-.big-play:active { transform: scale(.96); }
-.big-play svg { width: 30px; height: 30px; margin-left: 4px; }
-.stage-play p { font-size: 13px; color: var(--fg-subtle); }
-.console-scope { width: 100%; height: 96px; padding-inline: 28px; }
-.console-code { display: flex; align-items: center; gap: 8px; padding: 10px 10px 10px 20px; border-top: 1px solid var(--line); background: var(--bg); }
-.console-code code { flex: 1; min-width: 0; font-size: 13px; line-height: 1.6; color: var(--fg-muted); }
-.console-code .tok-s { color: var(--brand-ink); }
-.console-code .tok-a { color: var(--fg); }
-
-/* ── Library: a wall of real decays and an inspector ───── */
-.lib-tools { display: flex; flex-direction: column; gap: 14px; margin-bottom: 20px; }
-.toolbar { display: flex; align-items: center; gap: 16px; }
-.search { flex: 1; max-width: 520px; display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); transition: border-color .15s; }
-.search:focus-within { border-color: var(--fg); }
-.search svg { color: var(--fg-subtle); }
-.search input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: none; font-size: 15px; }
-.search input::placeholder { color: var(--fg-subtle); }
-.search kbd { padding: 0 6px; border: 1px solid var(--line); border-radius: 5px; font-size: 11.5px; line-height: 20px; color: var(--fg-subtle); }
-.search input:not(:placeholder-shown) + kbd { display: none; }
-.result-count { margin-left: auto; font-size: 13px; color: var(--fg-subtle); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.cat-list { display: flex; flex-wrap: wrap; gap: 6px; }
-.cat { display: inline-flex; align-items: center; gap: 7px; padding: 4px 11px; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; color: var(--fg-muted); transition: background-color .15s, color .15s, border-color .15s; }
-.cat:hover { color: var(--fg); border-color: var(--line-strong); }
-.cat[aria-pressed="true"] { background: var(--fg); border-color: var(--fg); color: var(--bg); }
-.cat .count { font-family: var(--font-mono); font-size: 11px; opacity: .6; font-variant-numeric: tabular-nums; }
-
-.library { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; align-items: start; }
-.wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
-.tile {
-  width: 100%; display: flex; flex-direction: column; gap: 10px; padding: 12px 12px 10px; text-align: left;
-  border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg);
-  transition: border-color .15s, background-color .15s;
-}
-.tile:hover { border-color: var(--line-strong); background: var(--bg-subtle); }
-.tile[aria-current="true"] { border-color: var(--fg); background: var(--bg-subtle); }
-.tile .print { width: 100%; height: 28px; }
-.tile[aria-current="true"] .print { color: var(--fg-subtle); }
-.tile-name { font-family: var(--font-mono); font-size: 12.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-.inspector { position: sticky; top: calc(var(--header-h) + 20px); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--bg-subtle); padding: 22px; }
-.ins-name { margin-top: 6px; font-family: var(--font-mono); font-size: 22px; font-weight: 500; letter-spacing: -.02em; line-height: 1.25; word-break: break-word; }
-.ins-desc { margin-top: 6px; font-size: 14.5px; color: var(--fg-muted); min-height: 3.2em; }
-.ins-print { height: 96px; margin: 18px 0 10px; }
-.ins-print svg { width: 100%; height: 100%; }
-.ins-print .print { color: var(--line-strong); }
-.ins-meta { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 12px; color: var(--fg-subtle); font-variant-numeric: tabular-nums; }
-.ins-actions { display: flex; gap: 8px; margin-top: 18px; }
-.ins-actions .btn-primary { flex: 1; }
-.ins-block { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); }
-.ins-block .label { margin-bottom: 10px; }
-.near { display: flex; flex-wrap: wrap; gap: 6px; }
-.near button { padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; font-family: var(--font-mono); font-size: 12px; color: var(--fg-muted); background: var(--bg); transition: color .15s, border-color .15s; }
-.near button:hover { color: var(--fg); border-color: var(--line-strong); }
-.vol { display: flex; align-items: center; gap: 10px; color: var(--fg-subtle); }
-.vol input { flex: 1; }
-.vol output { min-width: 3ch; font-family: var(--font-mono); font-size: 12px; text-align: right; font-variant-numeric: tabular-nums; }
-.ins-keys { margin-top: 16px; font-size: 12.5px; color: var(--fg-subtle); }
-.ins-keys kbd { font-size: 11px; padding: 0 5px; border: 1px solid var(--line-strong); border-radius: 4px; }
-
-.empty { padding: 48px 24px; text-align: center; border: 1px dashed var(--line-strong); border-radius: var(--radius-lg); color: var(--fg-muted); font-size: 15px; }
-.empty p + p { margin-top: 8px; display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 20px; }
-.empty a, .request a { color: var(--fg); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
-.more { display: flex; justify-content: center; margin-top: 20px; }
-.request { margin-top: 20px; font-size: 14px; color: var(--fg-subtle); text-align: center; }
-
-.chip { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: var(--radius); font-family: var(--font-mono); font-size: 12.5px; color: var(--fg-muted); background: var(--bg); transition: color .15s, border-color .15s; }
-.chip:hover { color: var(--fg); border-color: var(--fg-subtle); }
-
-/* ── Install ────────────────────────────────────────────── */
-.install-grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 64px; align-items: start; }
-.steps { display: grid; gap: 32px; counter-reset: step; }
-.step { display: grid; grid-template-columns: 28px minmax(0, 1fr); column-gap: 14px; counter-increment: step; }
-.step::before { content: counter(step); width: 28px; height: 28px; display: grid; place-items: center; border: 1px solid var(--line-strong); border-radius: 50%; font-family: var(--font-mono); font-size: 12.5px; color: var(--fg-muted); }
-.step h3 { font-size: 16px; font-weight: 600; line-height: 28px; }
-.step p { font-size: 14.5px; color: var(--fg-muted); }
-.step-body { grid-column: 2; }
-.step-body .seg { margin: 12px 0; }
-.code { border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--bg-subtle); overflow: hidden; }
-.code-head { display: flex; align-items: center; gap: 2px; padding: 6px 6px 6px 8px; border-bottom: 1px solid var(--line); }
-.code-head [role="tab"] { padding: 5px 12px; border-radius: 7px; font-size: 13px; color: var(--fg-muted); transition: color .15s, background-color .15s; }
-.code-head [role="tab"]:hover { color: var(--fg); }
-.code-head [role="tab"][aria-selected="true"] { background: var(--bg-muted); color: var(--fg); }
-.code-head .copy-btn { margin-left: auto; }
-.code pre { padding: 20px 22px; overflow-x: auto; font-size: 13.5px; line-height: 1.75; color: var(--fg-muted); tab-size: 2; }
-.code pre:focus-visible { outline-offset: -2px; }
-.snippet { position: relative; }
-.snippet pre { padding: 16px 48px 16px 18px; }
-.snippet .copy-btn { position: absolute; top: 8px; right: 8px; }
-.tok-c { color: var(--fg-subtle); }
-.tok-s { color: var(--brand-ink); }
-.tok-a { color: var(--fg); }
-
-/* ── API ────────────────────────────────────────────────── */
-.api-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; align-items: start; }
-.api-grid h3 { margin-bottom: 8px; }
-.fn-list > li { padding: 16px 0; border-bottom: 1px solid var(--line); }
-.fn-list > li:first-child { border-top: 1px solid var(--line); }
-.fn-list code { font-size: 14px; font-weight: 500; }
-.fn-list p { margin-top: 4px; font-size: 14.5px; color: var(--fg-muted); }
-.fn-list p code, .attrs code { font-size: 13px; font-weight: 400; }
-.attrs { width: 100%; border-collapse: collapse; font-size: 14.5px; }
-.attrs th { padding: 0 12px 10px 0; border-bottom: 1px solid var(--line); text-align: left; font-size: 13px; font-weight: 500; color: var(--fg-subtle); }
-.attrs td { padding: 13px 12px 13px 0; border-bottom: 1px solid var(--line); vertical-align: top; color: var(--fg-muted); }
-.attrs td:first-child code { color: var(--fg); }
-.note { margin-top: 20px; font-size: 14px; color: var(--fg-muted); }
-.note + .note { margin-top: 8px; }
-
-/* ── Footer ─────────────────────────────────────────────── */
-.closing { padding: 128px 0; border-top: 1px solid var(--line); }
-.closing h2 { font-size: clamp(40px, 6vw, 76px); font-weight: 600; line-height: 1; letter-spacing: -.055em; max-width: 14ch; }
-.closing .hero-actions { margin-top: 36px; }
-.site-footer { padding: 32px 0 44px; border-top: 1px solid var(--line); font-size: 14px; color: var(--fg-muted); }
-.footer-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; }
-.footer-brand { display: flex; align-items: center; gap: 10px; }
-.footer-brand .brand-mark { width: 14px; height: 17px; }
-.site-footer a { color: var(--fg); }
-.site-footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
-.footer-links { display: flex; flex-wrap: wrap; gap: 8px 20px; }
-.footer-links a { color: var(--fg-muted); }
-.footer-links a:hover { color: var(--fg); }
-
-input[type="range"] { -webkit-appearance: none; appearance: none; width: 88px; height: 20px; background: transparent; cursor: pointer; }
-input[type="range"]::-webkit-slider-runnable-track { height: 2px; border-radius: 1px; background: var(--line-strong); }
-input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; margin-top: -5px; border: 0; border-radius: 50%; background: var(--fg); }
-input[type="range"]::-moz-range-track { height: 2px; border-radius: 1px; background: var(--line-strong); }
-input[type="range"]::-moz-range-thumb { width: 12px; height: 12px; border: 0; border-radius: 50%; background: var(--fg); }
-
-/* ── Calm layer ─────────────────────────────────────────
-   Fewer lines, fewer labels, one surface per idea, and whitespace doing the work. */
-:root { --radius: 12px; --radius-lg: 22px; }
-body { letter-spacing: -.006em; }
-.label { font-family: var(--font-sans); font-size: 13px; letter-spacing: 0; text-transform: none; color: var(--fg-subtle); }
-
-.site-header { background: color-mix(in srgb, var(--bg) 88%, transparent); border-bottom-color: transparent; transition: border-color .2s; }
-.site-header.is-scrolled { border-bottom-color: var(--line); }
-.nav { margin-left: auto; }
-.header-actions { margin-left: 8px; }
-.brand-mark { width: 16px; height: 20px; }
-
-.btn { height: 42px; padding: 0 20px; border-radius: 999px; border-color: var(--line-strong); background: var(--surface); font-size: 14.5px; }
-.btn-primary { background: var(--fg); border-color: var(--fg); color: var(--bg); }
-.seg { border-radius: 999px; background: var(--bg-subtle); border-color: transparent; }
-.seg button, .seg [role="tab"] { border-radius: 999px; }
-.cmd { border-radius: 999px; background: var(--surface); }
-
-/* Hero */
-.hero { padding: 120px 0 0; }
-.hero-center { display: flex; flex-direction: column; align-items: center; text-align: center; }
-.pill { display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px 4px 4px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font-size: 13px; color: var(--fg-muted); transition: border-color .15s; }
-.pill:hover { border-color: var(--line-strong); }
-.pill b { font-family: var(--font-mono); font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: 999px; background: var(--fg); color: var(--bg); }
-.pill svg { width: 14px; height: 14px; color: var(--fg-subtle); }
-.hero h1 { margin-top: 28px; font-size: clamp(44px, 6.4vw, 76px); font-weight: 600; line-height: 1.02; letter-spacing: -.05em; text-wrap: balance; }
-.hero h1 span { color: var(--fg-subtle); white-space: nowrap; }
-.lede { margin-top: 22px; max-width: 46ch; font-size: 18px; color: var(--fg-muted); }
-.hero-actions { margin-top: 32px; justify-content: center; gap: 10px; }
-.install-line { margin-top: 18px; display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 8px; font-size: 13.5px; color: var(--fg-subtle); transition: color .15s, background-color .15s; }
-.install-line:hover { color: var(--fg); background: var(--bg-muted); }
-.install-line .icon { width: 14px; height: 14px; }
-.install-line .i-check { display: none; }
-.install-line.is-done { color: var(--brand-ink); }
-.install-line.is-done .i-copy { display: none; }
-.install-line.is-done .i-check { display: block; }
-
-/* The app reads as one quiet object. */
-.app { border-color: var(--line); border-radius: var(--radius-lg); background: var(--surface); }
-.app-bar { border-bottom: 0; padding: 16px 16px 6px 22px; }
-.app-list { padding: 4px 10px; min-height: 172px; }
-.app-add { border-color: transparent; background: var(--bg-subtle); border-radius: 999px; margin: 0 12px 12px; }
-.app-add:focus-within { border-color: var(--line-strong); }
-.app-foot { border-top: 0; padding: 4px 16px 16px 22px; }
-.app-foot .btn { height: 32px; }
-.rec { border-top: 1px solid var(--line); background: var(--bg-subtle); }
-.task .tick { border-color: var(--line-strong); }
-
-/* Sections: whitespace instead of rules. */
-.section { padding: 144px 0 0; }
-.section + .section, .hero + .section { border-top: 0; }
-.hero + .section { margin-top: 0; }
-.section-head { margin-bottom: 48px; align-items: end; }
-.section-head h2 { margin-top: 0; font-size: clamp(30px, 3.6vw, 44px); letter-spacing: -.04em; line-height: 1.08; }
-.section-head p { font-size: 16px; }
-
-/* Library: one surface, borderless tiles, the inspector as a quiet side column. */
-.panel { border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); padding: 20px; }
-.lib-tools { margin-bottom: 14px; }
-.search { border-radius: 999px; background: var(--bg-subtle); border-color: transparent; max-width: none; }
-.search:focus-within { border-color: var(--line-strong); }
-.cat-list { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
-.cat-list::-webkit-scrollbar { display: none; }
-.cat { flex: none; white-space: nowrap; border-color: transparent; background: transparent; }
-.cat:hover { background: var(--bg-subtle); border-color: transparent; }
-.library { gap: 0; grid-template-columns: minmax(0, 1fr) 320px; }
-.wall { gap: 2px; padding-right: 20px; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
-.tile { border-color: transparent; background: transparent; padding: 12px 10px 10px; }
-.tile:hover { border-color: transparent; background: var(--bg-subtle); }
-.tile[aria-current="true"] { border-color: transparent; background: var(--bg-muted); }
-.inspector { border: 0; border-left: 1px solid var(--line); border-radius: 0; background: transparent; padding: 6px 0 6px 24px; top: calc(var(--header-h) + 32px); }
-.ins-block { border-top: 0; padding-top: 0; margin-top: 22px; }
-.near button { border-color: transparent; background: var(--bg-subtle); }
-.chip { border-radius: 999px; border-color: var(--line); background: var(--surface); }
-.empty { border-radius: var(--radius); }
-
-/* Expression */
-.console { border-radius: var(--radius-lg); background: var(--surface); }
-.console-controls { border-right-color: var(--line); }
-.opt { border-bottom: 0; padding: 18px 0 8px; }
-.opt-head code.label { font-family: var(--font-mono); font-size: 12px; }
-.console-stage { background: var(--bg-subtle); }
-.console-code { background: var(--surface); }
-.big-play { width: 84px; height: 84px; }
-
-
-/* Install, API and closing */
-.code { border-radius: var(--radius-lg); background: var(--surface); }
-.code-head [role="tab"][aria-selected="true"] { background: var(--bg-subtle); }
-.step::before { border-color: var(--line); background: var(--surface); }
-.closing { margin-top: 144px; padding: 120px 0 128px; border-top: 0; text-align: center; }
-.closing h2 { margin-inline: auto; font-size: clamp(36px, 5vw, 60px); letter-spacing: -.05em; max-width: 16ch; }
-.closing .hero-actions { justify-content: center; }
-.site-footer { border-top-color: var(--line); }
-
-@media (max-width: 1080px) {
-  .wall { padding-right: 0; }
-  .inspector { border-left: 0; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); padding: 12px 14px; }
-}
-@media (max-width: 640px) {
-  .hero { padding-top: 72px; }
-  .hero-actions .btn { width: auto; }
-  .section { padding-top: 104px; }
-  .panel { padding: 12px; margin-inline: -6px; }
-  .closing { margin-top: 104px; padding: 80px 0; }
-}
-
-/* ── Craft layer ────────────────────────────────────────
-   The small things: optical sizes, tactile presses, honest focus, one voice for feedback. */
-body { font-optical-sizing: auto; }
-:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; border-radius: 8px; }
-.btn:focus-visible, .seg button:focus-visible, .cat:focus-visible, .chip:focus-visible, .pill:focus-visible, .kbar:focus-visible { border-radius: 999px; }
-.tile:focus-visible { outline-offset: 1px; border-radius: var(--radius); }
-
-/* Presses land like keys: a short dip, no bounce. */
-.btn, .tile, .chip, .seg button, .cat, .near button, .key, .big-play, .kbar, .pill, .task .tick, .switch .track-ui, .install-line {
-  transition-property: background-color, border-color, color, opacity, transform;
-  transition-duration: .15s, .15s, .15s, .15s, .09s;
-  transition-timing-function: var(--ease);
-}
-.btn:active, .tile:active, .chip:active, .seg button:active, .cat:active, .near button:active, .kbar:active, .pill:active, .install-line:active { transform: scale(.97); }
-.big-play:active { transform: scale(.94); }
-.task .tick:active { transform: scale(.88); }
-
-.btn-sm { height: 32px; padding: 0 14px; font-size: 13px; }
-.btn.sq { width: 42px; padding: 0; flex: none; }
-.btn.sq[aria-pressed="true"] { color: var(--brand-ink); border-color: var(--brand); }
-.btn.sq[aria-pressed="true"] svg { fill: var(--brand); stroke: var(--brand); }
-.seg-sm button { padding: 3px 10px; font-size: 12.5px; }
-kbd { font-family: var(--font-mono); }
-
-/* Header palette trigger */
-.kbar {
-  display: inline-flex; align-items: center; gap: 10px; height: 34px; padding: 0 6px 0 12px; margin-left: 16px;
-  border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--fg-subtle); font-size: 13.5px;
-}
-.kbar:hover { border-color: var(--line-strong); color: var(--fg); }
-.kbar kbd { font-size: 11px; padding: 1px 7px; border-radius: 999px; background: var(--bg-subtle); color: var(--fg-muted); }
-
-/* Inspector copy row */
-.ins-copy { display: grid; gap: 8px; margin-top: 10px; }
-.ins-copy .seg { justify-self: start; }
-.ins-copy .chip { height: 40px; justify-content: space-between; min-width: 0; }
-.ins-copy .chip code { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-/* Starred sounds carry a small mark on their tile. */
-.tile { position: relative; }
-.tile.is-starred::after { content: ''; position: absolute; top: 10px; right: 10px; width: 6px; height: 6px; border-radius: 50%; background: var(--brand); }
-
-/* Palette */
-.palette {
-  width: min(640px, calc(100vw - 32px)); max-height: min(560px, calc(100vh - 120px)); margin: 12vh auto auto; padding: 0;
-  border: 1px solid var(--line-strong); border-radius: 20px; background: var(--surface); color: var(--fg); overflow: hidden;
-}
-.palette[open] { display: flex; flex-direction: column; }
-.palette::backdrop { background: color-mix(in srgb, var(--bg) 72%, transparent); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
-@media (prefers-reduced-motion: no-preference) {
-  .palette[open] { animation: pal-in .18s var(--ease); }
-  @keyframes pal-in { from { opacity: 0; transform: translateY(-6px) scale(.99); } }
-}
-.pal-search { display: flex; align-items: center; gap: 12px; padding: 0 14px 0 18px; height: 60px; border-bottom: 1px solid var(--line); flex: none; }
-.pal-search > .icon { color: var(--fg-subtle); width: 18px; height: 18px; }
-.pal-search input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: none; font-size: 16.5px; }
-.pal-search input::placeholder { color: var(--fg-subtle); }
-.pal-audition { font-size: 12.5px; flex: none; }
-.pal-list { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 6px; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
-.pal-group { padding: 10px 12px 6px; font-size: 12.5px; color: var(--fg-subtle); }
-.pal-item { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 9px 12px; border-radius: 12px; cursor: pointer; }
-.pal-item .print { width: 64px; height: 22px; }
-.pal-item[aria-selected="true"] { background: var(--bg-subtle); }
-.pal-item[aria-selected="true"] .print { color: var(--fg-subtle); }
-.pal-name { font-family: var(--font-mono); font-size: 13.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.pal-name mark { background: none; color: var(--brand-ink); }
-.pal-desc { font-size: 12.5px; color: var(--fg-subtle); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.pal-meta { font-family: var(--font-mono); font-size: 11.5px; color: var(--fg-subtle); text-align: right; white-space: nowrap; }
-.pal-empty { padding: 40px 16px; text-align: center; color: var(--fg-subtle); font-size: 14px; }
-.pal-foot { display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 10px 18px; border-top: 1px solid var(--line); font-size: 12px; color: var(--fg-subtle); background: var(--bg-subtle); flex: none; }
-.pal-foot kbd, .ins-keys kbd { display: inline-block; min-width: 20px; margin-right: 3px; padding: 0 5px; border: 1px solid var(--line-strong); border-radius: 5px; background: var(--surface); font-size: 11px; line-height: 18px; text-align: center; }
-
-/* One toast for every copy and save, so feedback always appears in the same place. */
-.toast-global {
-  position: fixed; left: 50%; bottom: 24px; z-index: 90; transform: translate(-50%, 12px);
-  display: inline-flex; align-items: center; gap: 10px; padding: 10px 16px; border-radius: 999px;
-  background: var(--fg); color: var(--bg); font-size: 13.5px; white-space: nowrap; max-width: calc(100vw - 32px); overflow: hidden; text-overflow: ellipsis;
-  opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .18s, transform .22s var(--ease), visibility 0s linear .22s;
-}
-.toast-global.is-on { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition: opacity .18s, transform .22s var(--ease); }
-.toast-global code { font-size: 12.5px; color: var(--brand); }
-
-@media (max-width: 860px) {
-  .kbar { margin-left: auto; padding: 0; width: 34px; justify-content: center; }
-  .kbar span, .kbar kbd { display: none; }
-  .header-actions { margin-left: 4px !important; }
-}
-@media (hover: none) { .pal-foot { display: none; } }
-
-/* ── Instrument layer ───────────────────────────────────
-   One signature object: four material plates, felt more than seen. */
-:root { --glass: #e6edef; --wood: #ece1d1; --felt: #e5e1da; --bell: #ece2c6; }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { --glass: #182023; --wood: #231d16; --felt: #1d1b19; --bell: #252016; }
-}
-:root[data-theme="dark"] { --glass: #182023; --wood: #231d16; --felt: #1d1b19; --bell: #252016; }
-.plate-name { font-size: clamp(22px, 2.2vw, 28px); font-weight: 600; letter-spacing: -.035em; line-height: 1; }
-.inst-mat { font-size: 20px; font-weight: 600; letter-spacing: -.02em; line-height: 1; }
-
-/* The instrument */
-.inst { max-width: 1040px; margin: 72px auto 0; }
-.inst-screen {
-  display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 40px; align-items: end;
-  padding: 28px 32px 30px; border: 1px solid var(--line); border-bottom: 0; border-radius: 24px 24px 0 0; background: var(--surface);
-}
-.inst-mat { font-size: 30px; line-height: 1; }
-.inst-name { margin-top: 14px; }
-.inst-name code { font-size: 14px; font-weight: 500; }
-.inst-desc { margin-top: 4px; font-size: 14.5px; color: var(--fg-muted); min-height: 2.9em; }
-.inst-meta { margin-top: 14px; font-family: var(--font-mono); font-size: 12px; color: var(--fg-subtle); font-variant-numeric: tabular-nums; }
-.inst-wave { height: 148px; }
-.inst-wave svg { width: 100%; height: 100%; }
-.inst-wave .print { color: var(--line-strong); }
-.plates { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 0 0 24px 24px; overflow: hidden; }
-.plate {
-  position: relative; overflow: hidden; isolation: isolate;
-  display: grid; grid-template-columns: 1fr auto; grid-template-rows: 1fr auto; align-items: start;
-  aspect-ratio: 1 / .92; padding: 22px 22px 20px; text-align: left; color: var(--fg);
-  border-right: 1px solid color-mix(in srgb, var(--fg) 7%, transparent);
-  transition: filter .2s var(--ease), transform .09s var(--ease);
-  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
-}
-.plate:last-child { border-right: 0; }
-.plate[data-mat="glass"] { background: var(--glass); }
-.plate[data-mat="wood"] { background: var(--wood); }
-.plate[data-mat="felt"] { background: var(--felt); }
-.plate[data-mat="bell"] { background: var(--bell); }
-.plate:hover { filter: brightness(.985); }
-.plate:active { transform: none; }
-.plate kbd { justify-self: end; font-size: 11px; padding: 1px 7px; border-radius: 6px; border: 1px solid color-mix(in srgb, var(--fg) 16%, transparent); color: var(--fg-muted); }
-.plate-note { grid-column: 1 / -1; align-self: end; font-size: 13.5px; color: var(--fg-muted); }
-.plate.is-struck { filter: brightness(.96); transition: none; }
-.ripple {
-  position: absolute; z-index: -1; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%;
-  border: 1.5px solid color-mix(in srgb, var(--fg) 30%, transparent); pointer-events: none;
-  animation: ripple var(--ring, .9s) cubic-bezier(.1, .6, .3, 1) forwards;
-}
-@keyframes ripple { to { transform: scale(var(--reach, 22)); opacity: 0; border-width: .3px; } }
-.inst-hint { margin-top: 16px; text-align: center; font-size: 13.5px; color: var(--fg-subtle); }
-.inst-hint .touch-hint { display: none; }
-@media (hover: none) { .inst-hint .keys-hint, .plate kbd { display: none; } .inst-hint .touch-hint { display: inline; } }
-
-/* The app is now evidence, not the headline. */
-.app-wrap.ctx { max-width: 640px; margin: 0 auto; }
-
-/* Quieter library tiles: the shapes read as a calm field, colour only when playing. */
-.tile .print { color: color-mix(in srgb, var(--bar) 80%, var(--surface)); }
-
-/* Header: lighter */
-.kbar span { display: none; }
-.kbar { padding: 0 6px 0 10px; }
-
-@media (max-width: 860px) {
-  .inst-screen { grid-template-columns: 1fr; gap: 18px; padding: 22px; }
-  .inst-wave { height: 110px; }
-  .plates { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .plate:nth-child(2) { border-right: 0; }
-  .plate:nth-child(-n+2) { border-bottom: 1px solid color-mix(in srgb, var(--fg) 7%, transparent); }
-}
-@media (max-width: 640px) {
-  .inst { margin-top: 56px; }
-  .plate { aspect-ratio: 1 / .8; padding: 16px; }
-}
-
-/* ── Responsive ─────────────────────────────────────────── */
-@media (max-width: 1080px) {
-  .app-wrap { max-width: 640px; }
-  .install-grid, .api-grid { grid-template-columns: 1fr; gap: 48px; }
-  .console { grid-template-columns: 1fr; }
-  .console-controls { border-right: 0; border-bottom: 1px solid var(--line); }
-  /* The inspector docks to the bottom of the screen while the library is in view. */
-  .library { grid-template-columns: minmax(0, 1fr); }
-  .inspector { position: sticky; top: auto; bottom: 12px; padding: 14px 16px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 12px; }
-  .inspector > .label, .ins-desc, .ins-print, .ins-block, .ins-keys { display: none; }
-  .ins-name { margin: 0; font-size: 15px; grid-column: 1; }
-  .ins-meta { grid-column: 1; }
-  .ins-meta #ins-index { display: none; }
-  .ins-actions { grid-column: 2; grid-row: 1 / 3; margin: 0; }
-  .ins-copy, #ins-link, #ins-star { display: none; }
-}
-@media (max-width: 860px) {
-  .nav { display: none; }
-  .header-actions { margin-left: auto; }
-  .section-head { grid-template-columns: 1fr; gap: 16px; }
-  .cat-list { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(var(--gutter) * -1); padding: 2px var(--gutter); scrollbar-width: none; }
-  .cat-list::-webkit-scrollbar { display: none; }
-  .cat { flex: none; }
-}
-@media (max-width: 640px) {
-  :root { --gutter: 18px; }
-  .hero { padding-top: 56px; }
-  .lede { font-size: 17px; }
-  .hero-actions .cmd, .hero-actions .btn { width: 100%; }
-  .app-bar { flex-wrap: wrap; }
-  .app-bar .seg { margin-left: 0; }
-  .section, .closing { padding: 80px 0; }
-  .hero + .section { margin-top: 64px; }
-  .console-controls { padding: 4px 18px 22px; }
-  .wall { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .result-count { display: none; }
-  .attrs th:nth-child(2), .attrs td:nth-child(2) { display: none; }
-}
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; }
-}
-
-/* ── Sonic's own composition ─────────────────────────────
-   Same calm language (paper, Inter, pills, soft surfaces), Sonic's own layout:
-   a split hero with the instrument beside the words, headings that stack and lead
-   left, and the four materials carried through the page as flat colour. */
-.section-head { display: block; max-width: 640px; }
-.section-head p { margin-top: 14px; max-width: 56ch; }
-.hero-center { align-items: flex-start; text-align: left; }
-.hero h1 span { display: block; }
-.hero-actions { justify-content: flex-start; }
-.install-line { margin-left: -10px; }
-.inst-hint { text-align: left; }
-
-@media (min-width: 1081px) {
-  .hero { padding: 96px 0 0; }
-  .hero > .wrap { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); gap: 64px; align-items: center; }
-  .hero h1 { margin-top: 0; font-size: clamp(56px, 5.6vw, 76px); }
-  .hero .lede { max-width: 38ch; }
-  .inst { max-width: none; margin: 0; }
-  .inst-screen { grid-template-columns: 180px minmax(0, 1fr); gap: 28px; padding: 24px 26px 26px; }
-  .inst-wave { height: 128px; }
-  .plate { aspect-ratio: 1 / 1.05; padding: 18px; }
-  .hero + .section { margin-top: 120px; }
-}
-
-/* A sound sits on the material it is struck from; tones with no material sit on plain paper. */
-.ins-print { position: relative; height: 112px; padding: 30px 14px 10px; border-radius: 16px; background: var(--bg-muted); transition: background-color .3s var(--ease); }
-.ins-print::before { content: attr(data-mat); position: absolute; top: 10px; left: 14px; font-size: 12px; font-weight: 500; color: var(--fg-muted); text-transform: capitalize; }
-.ins-print[data-mat="glass"], .console-stage[data-mat="glass"] { background: var(--glass); }
-.ins-print[data-mat="wood"], .console-stage[data-mat="wood"] { background: var(--wood); }
-.ins-print[data-mat="felt"], .console-stage[data-mat="felt"] { background: var(--felt); }
-.ins-print[data-mat="bell"], .console-stage[data-mat="bell"] { background: var(--bell); }
-.ins-print .print { color: color-mix(in srgb, var(--fg) 34%, transparent); }
-.console-stage { transition: background-color .3s var(--ease); }
-@media (prefers-reduced-motion: reduce) { .ins-print, .console-stage { transition: none; } }
+.hero{padding-top:104px;text-align:center}
+.hero h1{max-width:760px;margin:0 auto;font-size:66px;line-height:68px;letter-spacing:-2.5px}
+.hero h1 em{font:italic 400 72.6px/60px 'Instrument Serif',Georgia,serif;letter-spacing:-.7px;color:var(--accent)}
+.hero>p{max-width:562px;margin:27px auto 28px;font-size:16.5px;line-height:26.4px;color:var(--muted)}
+.belt{max-width:860px;margin:24px auto 46px;padding:5px 0;overflow:hidden;-webkit-mask:linear-gradient(90deg,#0000,#000 60px calc(100% - 60px),#0000);mask:linear-gradient(90deg,#0000,#000 60px calc(100% - 60px),#0000)}
+.belt>div{display:flex;width:max-content;animation:belt 80s linear infinite}.belt:hover>div,.belt:focus-within>div{animation-play-state:paused}
+.belt ul{display:flex;gap:5px;padding:0 5px 0 0;list-style:none}
+.belt button{display:flex;gap:7px;height:25px;align-items:center;padding:0 10px;border-radius:12px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line),0 1px 2px rgba(18,18,18,.04);font-size:11px;letter-spacing:-.01em;color:var(--faint);white-space:nowrap}
+.belt b{font-weight:500;color:var(--body)}
+@keyframes belt{to{transform:translateX(-50%)}}
+.home{height:536px;text-align:left}
+.home .list{display:flex;flex-direction:column;justify-content:space-between}
+.stage{position:relative;height:100%;border-radius:12px;background:var(--well);box-shadow:inset 0 0 0 1px var(--line);display:block;width:100%}
+.stage canvas{position:absolute;inset:90px 28px;width:calc(100% - 56px);height:calc(100% - 180px)}
+.stage span{position:absolute;right:16px;top:8px;font:400 10px/15px var(--mono);color:var(--accent)}
+.stage span:first-of-type{right:auto;left:16px;color:var(--muted)}
+.go{color:var(--fg)}
+.part{padding-top:116px}
+.no{display:flex;align-items:baseline;gap:9px;font:400 10.5px/16px var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--faint)}
+.no i{font:italic 400 20px/22px 'Instrument Serif',Georgia,serif;letter-spacing:0;color:var(--accent)}
+.part h2{max-width:640px;margin-top:14px;font-size:34px;line-height:38px;letter-spacing:-1px}
+.part h2+p{max-width:530px;margin-top:12px;line-height:24px;color:var(--muted)}
+.try{display:grid;grid-template-columns:repeat(3,1fr);margin-top:40px}
+.try>div{display:grid;place-items:center;height:68px;padding:0 16px}.try>div+div{box-shadow:inset 1px 0 var(--line)}
+.try nav{display:flex;gap:2px;margin:0 -8px}.try nav button{height:36px;padding:0 9px;font-size:13px;color:var(--muted)}.try nav [aria-pressed=true],.try nav button:hover{color:var(--fg)}
+.try label{display:flex;align-items:center;gap:8px;height:36px;font-size:13px;cursor:pointer}.try input[type=checkbox]{width:17px;height:17px;margin:0;accent-color:var(--accent)}
+.try input[type=text]{width:100%;max-width:220px;height:34px;padding:0 12px;border:0;border-radius:9px;background:var(--well);font-size:13px}
+.try input::placeholder{color:var(--faint);opacity:1}
+.under{display:grid;grid-template-columns:repeat(3,1fr);margin-top:16px;text-align:center}.under p{max-width:268px;margin:10px auto 0;font-size:12.5px;line-height:18.75px;color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:40px}
+.cards button{display:flex;flex-direction:column;overflow:hidden;min-height:232px;padding-bottom:18px;text-align:left;font-size:12.5px;line-height:18.75px;color:var(--muted);transition:transform .15s}.cards button:active{transform:scale(.985)}
+.cards .pic{display:grid;place-items:center;width:100%;height:96px;margin-bottom:16px;background:var(--well);box-shadow:inset 0 -1px var(--edge);color:var(--fg)}
+.cards b{padding:0 16px 5px;font-size:14.5px;line-height:22px;font-weight:500;letter-spacing:-.018em;color:var(--fg)}.cards button>span:last-child{padding:0 16px}
+.pic .mono{font-size:19px}.dots{display:flex;gap:9px}.dots i{width:24px;height:24px;border-radius:50%;background:var(--m)}
+.pic svg{stroke:var(--accent)}
+.steps{display:grid;grid-template-columns:300px 1fr;gap:32px;margin-top:40px;font-size:13px;line-height:20px;color:var(--muted)}
+.steps h3{font-size:13px;color:var(--body);letter-spacing:-.013em}.steps h3:not(:first-child){margin-top:25px}.steps p{margin-top:10px}
+.cmd{display:flex;align-items:center;gap:10px;height:42px;margin-top:8px;padding:0 8px 0 14px;font-size:12.5px;color:var(--faint);border-radius:12px}
+.cmd button:first-of-type{flex:1;height:100%;text-align:left;color:var(--fg);font-size:12.5px}
+@media(max-width:860px){.home{height:auto}.home .list{display:grid;grid-template-columns:1fr 1fr;gap:2px}.stage{height:220px}.stage canvas{inset:46px 20px;width:calc(100% - 40px);height:calc(100% - 92px)}.cards{grid-template-columns:1fr 1fr}.steps{grid-template-columns:1fr}.keys{display:none}}
+@media(max-width:560px){.hero{padding-top:64px}.hero h1{font-size:42px;line-height:45px;letter-spacing:-1.5px}.hero h1 em{font-size:47px;line-height:40px}.part{padding-top:84px}.part h2{font-size:28px;line-height:32px}.try{grid-template-columns:1fr}.try>div+div{box-shadow:inset 0 1px var(--line)}.under{grid-template-columns:1fr;gap:20px}.cards{gap:8px}.cards button{min-height:0}}
+@media(prefers-reduced-motion:reduce){.belt{overflow-x:auto}.belt ul+ul{display:none}}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="mark" viewBox="0 0 217 273"><path fill="currentColor" d="M125.536 106.373C142.166 97.4047 158.856 93.3056 177.593 98.893C191.519 103.038 203.199 112.603 210.006 125.441C228.679 160.912 200.617 204.765 174.667 228.572C171.561 231.421 163.298 238.989 159.78 240.543C157.368 242.947 153.892 245.494 149.774 248.04C149.185 248.404 148.584 248.768 147.971 249.131C146.13 250.221 144.182 251.307 142.16 252.377C141.486 252.734 140.805 253.09 140.115 253.443C134.602 256.267 128.639 258.955 122.852 261.291C121.405 261.876 119.97 262.438 118.555 262.975C112.542 265.257 106.904 267.081 102.393 268.19C101.862 268.32 101.347 268.441 100.849 268.551C100.6 268.606 100.354 268.66 100.114 268.709C81.9862 272.339 61.8813 274.999 44.0686 268.837C43.4088 268.609 42.7522 268.369 42.0989 268.116C39.4859 267.104 36.9263 265.893 34.4348 264.457C33.1236 263.7 31.8732 262.844 30.6867 261.9C30.2121 261.522 29.7482 261.13 29.2942 260.725C16.356 249.184 11.8834 226.869 20.4895 211.903C26.141 202.076 45.1089 202.979 54.6594 202.616C58.7877 202.459 63.1319 201.537 67.4914 200.634C71.8962 199.386 76.044 198.067 80.3625 196.541C107.804 186.852 144.184 153.741 134.29 121.237C132.586 115.661 129.586 110.567 125.536 106.373ZM125.13 3.51315C154.897 -3.34357 198.029 -3.41608 206.71 33.896C209.176 44.4228 207.309 55.4982 201.532 64.6372C190.011 82.7838 176.714 81.1881 157.999 82.3618C139.564 83.5185 117.483 94.5394 103.929 106.889L102.999 107.79C88.9545 121.549 77.5863 139.574 80.5696 157.215C80.6351 157.603 80.7078 157.99 80.7873 158.377C80.8669 158.765 80.9533 159.152 81.0471 159.539C81.1409 159.925 81.2426 160.312 81.3508 160.698C82.9206 166.297 86.0254 171.827 91.0442 177.136C55.6382 196.654 10.3036 188.973 0.87815 143.874C0.12928 140.29 -0.117301 136.455 0.0500252 132.471C0.0804443 131.747 0.124614 131.018 0.181861 130.285C1.64189 111.582 11.6547 90.1099 21.4114 76.2729L22.4387 74.6567C44.3258 40.802 85.9371 12.5408 125.13 3.51315Z"/></symbol>
-  <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
-  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
-  <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" d="M12 1.95C17.525 1.95 22 6.426 22 11.95c0 2.096-.658 4.138-1.88 5.84-1.223 1.702-2.948 2.978-4.933 3.648-.5.1-.687-.212-.687-.475 0-.337.013-1.412.013-2.75 0-.937-.313-1.537-.675-1.85 2.225-.25 4.562-1.1 4.562-4.937 0-1.1-.387-1.988-1.025-2.688.1-.25.45-1.275-.1-2.65 0 0-.838-.275-2.75 1.025a9.28 9.28 0 00-5 0C7.613 6.084 6.775 6.338 6.775 6.338c-.55 1.375-.2 2.4-.1 2.65-.637.7-1.025 1.6-1.025 2.688 0 3.825 2.325 4.688 4.55 4.938-.288.25-.55.687-.637 1.337-.563.263-1.988.688-2.888-.838-.187-.3-.75-1.037-1.537-1.025-.838.013-.338.475.013.663.425.237.912 1.125 1.025 1.412.2.563.85 1.638 3.362 1.175 0 .838.013 1.625.013 1.863 0 .262-.188.575-.688.475A10.003 10.003 0 012 11.95C2 6.426 6.475 1.95 12 1.95z"/></symbol>
-  <symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z"/></symbol>
-  <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></symbol>
-  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
-  <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5Z"/></symbol>
-</svg>
-
-<a class="skip-link" href="#main">Skip to content</a>
-
-<header class="site-header">
-  <div class="wrap header-inner">
-    <a class="brand" href="/" aria-label="Sonic, home">
-      <svg class="brand-mark" aria-hidden="true"><use href="#mark"/></svg>
-      Sonic
-    </a>
-    <nav class="nav" aria-label="Primary">
-      <a href="#sounds">Sounds</a>
-      <a href="#expression">Expression</a>
-      <a href="#install">Install</a>
-      <a href="#api">API</a>
-    </nav>
-    <button class="kbar" id="kbar" type="button" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><span>Find a sound</span><kbd class="mod-k">Ctrl K</kbd></button>
-    <div class="header-actions">
-      <button class="icon-btn ui-sound-btn" id="ui-sound-btn" type="button" aria-pressed="true" aria-label="Interface sounds" title="Interface sounds: on">
-        <svg class="i-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
-        <svg class="i-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="m22 9-6 6M16 9l6 6"/></svg>
-      </button>
-      <button class="icon-btn theme-btn" id="theme-btn" type="button" aria-label="Switch theme">
-        <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-        <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
-      </button>
-      <a class="icon-btn" href="https://github.com/uxasim-rgb/sonic" target="_blank" rel="noopener" aria-label="Sonic on GitHub">
-        <svg aria-hidden="true"><use href="#i-github"/></svg>
-      </a>
-    </div>
+<header><nav class="wrap" aria-label="Main">
+  <a class="brand" href="/"><img src="/Favicon.svg" alt="" width="16" height="20">sonic</a>
+  <div class="links">
+    <a href="/playground/">Playground</a>
+    <a class="opt" href="/library/">Library</a>
+    <button id="mode" aria-label="Switch between light and dark"><svg width="16" height="16" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path fill="currentColor" d="M12 3v18a9 9 0 0 0 0-18z"/></svg></button>
+    <a href="https://github.com/uxasim-rgb/sonic" aria-label="Sonic on GitHub"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .5a11.500 11.500 0 0 0-3.640 22.410c.580.100.790-.250.790-.550v-2.100c-3.200.700-3.880-1.360-3.880-1.360-.520-1.330-1.280-1.690-1.280-1.690-1.040-.710.080-.700.080-.700 1.160.090 1.770 1.190 1.770 1.190 1.030 1.770 2.700 1.260 3.360.960.100-.750.400-1.260.730-1.550-2.550-.290-5.240-1.280-5.240-5.680 0-1.260.450-2.280 1.180-3.090-.120-.290-.510-1.460.110-3.040 0 0 .970-.310 3.160 1.180a11 11 0 0 1 5.760 0c2.190-1.490 3.150-1.180 3.150-1.180.630 1.580.240 2.750.120 3.040.740.810 1.180 1.830 1.180 3.090 0 4.410-2.690 5.380-5.250 5.670.410.360.780 1.060.780 2.130v3.160c0 .310.210.660.790.550A11.500 11.500 0 0 0 12 .5z"/></svg></a>
+    <button class="chip" id="agent" aria-label="Copy a prompt that points your AI agent at the Sonic guide">llms.txt<span class="cp"></span></button>
   </div>
-</header>
-
-<main id="main">
-
-<section class="hero" aria-labelledby="hero-title">
-  <div class="wrap">
-    <div class="hero-center">
-      <h1 id="hero-title">Struck, <span>not sampled.</span></h1>
-      <p class="lede">852 interface sounds modelled on glass, wood, felt and bell. Synthesized live, under 25 kB, with no audio files.</p>
-      <div class="hero-actions">
-        <a class="btn btn-primary" href="#install">Get started</a>
-        <a class="btn" href="#sounds">Browse sounds</a>
-      </div>
-      <button class="install-line" type="button" data-copy-from="#hero-cmd" aria-label="Copy install command"><code id="hero-cmd">npm install sonic-flow</code><svg class="icon i-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon i-check" aria-hidden="true"><use href="#i-check"/></svg></button>
-    </div>
-    <div class="inst" id="inst">
-      <div class="inst-screen">
-        <div class="inst-read">
-          <p class="inst-mat" id="inst-mat">Felt</p>
-          <p class="inst-name"><code id="inst-name">success</code></p>
-          <p class="inst-desc" id="inst-desc"></p>
-          <p class="inst-meta" id="inst-meta"></p>
-        </div>
-        <div class="inst-wave" id="inst-wave" aria-hidden="true"></div>
-      </div>
-      <div class="plates" id="plates" role="group" aria-label="Strike a material">
-        <button class="plate" type="button" data-mat="glass" aria-keyshortcuts="A"><span class="plate-name">Glass</span><kbd>A</kbd><span class="plate-note">Bright, clear, rings long</span></button>
-        <button class="plate" type="button" data-mat="wood" aria-keyshortcuts="S"><span class="plate-name">Wood</span><kbd>S</kbd><span class="plate-note">Warm, hollow, quick</span></button>
-        <button class="plate" type="button" data-mat="felt" aria-keyshortcuts="D"><span class="plate-name">Felt</span><kbd>D</kbd><span class="plate-note">Soft, round, close</span></button>
-        <button class="plate" type="button" data-mat="bell" aria-keyshortcuts="F"><span class="plate-name">Bell</span><kbd>F</kbd><span class="plate-note">Rich, high, ringing out</span></button>
-      </div>
-      <p class="inst-hint"><span class="keys-hint">Strike near the edge of a plate for a soft hit and the centre for a strong one, or press A, S, D and F.</span><span class="touch-hint">Tap near the edge of a plate for a soft hit and the centre for a strong one.</span></p>
-    </div>
+</nav></header>
+<main class="wrap">
+<section class="hero">
+  <h1>Quiet sounds for everything you <em>press</em>.</h1>
+  <p>Sixteen interface sounds in glass, wood, felt or bell, made live in the browser with no audio files. Play them all below, or open the playground and make your own.</p>
+  <a class="btn" href="#start">Get started</a>
+  <a class="btn" style="margin-left:4px" href="/playground/">Open the playground</a>
+  <div class="belt" role="group" aria-label="Moments with a sound"><div><ul id="belt"></ul></div></div>
+  <div class="app home" id="app">
+    <div><div class="bar"><b>Sounds</b><small>16</small></div><div class="pad list" id="list"></div></div>
+    <div><div class="bar"><b>Waveform</b><small class="keys">1 to 8, Q to I</small></div><div class="pad"><button class="stage" id="stage" aria-label="Play it again"><canvas></canvas><span id="use"></span><span id="ms"></span></button></div></div>
+    <div><div class="bar"><b>Inspector</b></div><div class="pad">
+      <div class="field pick"><span>Sound</span><span class="mono"><span id="name"></span><svg width="10" height="14" viewBox="0 0 10 14" style="stroke-width:1.3"><path d="m2.500 5 2.500-2.500L7.500 5M2.500 9 5 11.500 7.500 9"/></svg></span><select id="sound" aria-label="Sound"></select></div>
+      <div class="field"><span>Material</span><div class="mats" role="radiogroup" aria-label="Material"><button type="button" role="radio" class="glass" data-m="glass" aria-label="glass" title="glass"><i></i></button><button type="button" role="radio" class="wood" data-m="wood" aria-label="wood" title="wood"><i></i></button><button type="button" role="radio" class="felt" data-m="felt" aria-label="felt" title="felt"><i></i></button><button type="button" role="radio" class="bell" data-m="bell" aria-label="bell" title="bell"><i></i></button></div></div>
+      <label class="field slide" id="vol"><span>Volume</span><output></output><input type="range" min="0" max="100" value="70" aria-label="Volume"></label>
+      <div class="field"><span id="hoverlabel">Play on hover</span><button class="switch" id="hover" role="switch" aria-checked="false" aria-labelledby="hoverlabel"></button></div>
+      <a class="field go" id="edit" href="/playground/"><span>Change it in the playground</span><svg width="12" height="12" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </div></div>
   </div>
 </section>
-
-<section class="section" id="context" aria-labelledby="context-title">
-  <div class="wrap">
-    <div class="section-head">
-      <h2 id="context-title">Hear it in a real interface.</h2>
-      <p>A small app with every control wired to a sound. Use it for a minute, then switch its sound off and notice what goes missing.</p>
-    </div>
-    <div class="app-wrap ctx">
-        <div class="app" id="app">
-          <div class="app-bar">
-            <span class="app-title">Today</span>
-            <span class="app-count" id="app-count"></span>
-            <div class="seg" id="app-tabs" role="group" aria-label="Show">
-              <button type="button" data-f="all" aria-pressed="true">All</button>
-              <button type="button" data-f="open" aria-pressed="false">Open</button>
-              <button type="button" data-f="done" aria-pressed="false">Done</button>
-            </div>
-          </div>
-          <div class="app-body">
-            <ul class="app-list" id="app-list" role="list" aria-label="Tasks"></ul>
-            <label class="app-add">
-              <span class="sr-only">New task</span>
-              <input id="app-input" type="text" placeholder="Add a task" autocomplete="off" maxlength="48">
-              <kbd aria-hidden="true">Enter</kbd>
-            </label>
-            <div class="toast" id="app-toast" role="status"><span id="toast-text"></span><button type="button" id="toast-undo">Undo</button></div>
-          </div>
-          <div class="app-foot">
-            <button class="switch" id="app-sound" type="button" role="switch" aria-checked="true"><span class="track-ui" aria-hidden="true"></span>Sound</button>
-            <button class="switch" id="app-remind" type="button" role="switch" aria-checked="false"><span class="track-ui" aria-hidden="true"></span>Remind me</button>
-            <button class="btn" id="app-share" type="button">Share list</button>
-          </div>
-          <div class="rec" id="rec" aria-hidden="true">
-            <div class="rec-head"><span class="label rec-dot"><i></i>What you just heard</span><span class="label" id="rec-total"></span></div>
-            <p class="rec-hint">Every sound the app makes lands here, drawn from its real decay.</p>
-            <div class="rec-lane" id="rec-lane"></div>
-          </div>
-        </div>
-    </div>
+<section class="part">
+  <div class="no"><i>01</i>In your HTML</div>
+  <h2>Name the sound where it happens.</h2>
+  <p>Put the attribute on the element, run <code class="tag">bind()</code> once, and you are done. These three are wired that way, so try them.</p>
+  <div class="panel try">
+    <div><nav aria-label="Example"><button data-sf="select" aria-pressed="true">Day</button><button data-sf="select" aria-pressed="false">Week</button><button data-sf="select" aria-pressed="false">Month</button></nav></div>
+    <div><label><input type="checkbox" data-sf-toggle>Remind me</label></div>
+    <div><input type="text" data-sf-typing placeholder="Type a note" aria-label="Type a note"></div>
+  </div>
+  <div class="under">
+    <div><code class="tag">data-sf="select"</code><p>Plays the sound you name when it is pressed.</p></div>
+    <div><code class="tag">data-sf-toggle</code><p>One sound for on, another for off.</p></div>
+    <div><code class="tag">data-sf-typing</code><p>A soft tap for each letter, never the same twice.</p></div>
   </div>
 </section>
-
-<section class="section" id="sounds" aria-labelledby="sounds-title">
-  <div class="wrap">
-    <div class="section-head">
-      <div>
-        <h2 id="sounds-title"><span data-total>852</span> sounds, every one tuned.</h2>
-      </div>
-      <p>Every tile is the real shape of its sound, rendered offline: a short spike is a tick, a long tail is a bell. Pick one and it sits on the material it is struck from.</p>
-    </div>
-    <div class="panel">
-    <div class="lib-tools">
-      <div class="toolbar">
-        <label class="search">
-          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <span class="sr-only">Search sounds</span>
-          <input id="search" type="search" placeholder="Search sounds" autocomplete="off" spellcheck="false">
-          <kbd aria-hidden="true">/</kbd>
-        </label>
-        <p class="result-count" id="result-count" aria-live="polite"></p>
-        <button class="btn btn-sm" id="kit-copy" type="button" hidden>Copy kit</button>
-      </div>
-      <ul class="cat-list" id="cat-list" role="list" aria-label="Sound families"></ul>
-    </div>
-    <div class="library">
-      <div>
-        <ul class="wall" id="wall" role="list"></ul>
-        <noscript><p class="empty">Turn on JavaScript to browse and play the sounds.</p></noscript>
-        <div class="empty" id="empty" hidden>
-          <p>No sounds match “<span id="empty-q"></span>”<span id="empty-in"></span>.</p>
-          <p><button class="link" id="empty-all" type="button">Search all families</button> <a href="https://github.com/uxasim-rgb/sonic/issues/new" target="_blank" rel="noopener">Request it on GitHub</a></p>
-        </div>
-        <div class="more"><button class="btn" id="more-btn" type="button" hidden>Show more</button></div>
-        <p class="request">Missing a sound? <a href="https://github.com/uxasim-rgb/sonic/issues/new" target="_blank" rel="noopener">Request one on GitHub</a>.</p>
-      </div>
-      <aside class="inspector" id="inspector" aria-label="Selected sound">
-        <p class="label" id="ins-cat"></p>
-        <p class="ins-name" id="ins-name"></p>
-        <p class="ins-desc" id="ins-desc"></p>
-        <div class="ins-print" id="ins-print" aria-hidden="true"></div>
-        <div class="ins-meta"><span id="ins-ring"></span><span id="ins-index"></span></div>
-        <div class="ins-actions">
-          <button class="btn btn-primary" id="ins-play" type="button"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>Play</button>
-          <button class="btn sq" id="ins-star" type="button" aria-pressed="false" aria-label="Add to your kit" title="Add to your kit"><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg></button>
-          <button class="btn sq" id="ins-link" type="button" aria-label="Copy a link to this sound" title="Copy a link to this sound"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg></button>
-        </div>
-        <div class="ins-copy">
-          <div class="seg seg-sm" id="ins-as" role="group" aria-label="Copy as">
-            <button type="button" data-v="js" aria-pressed="true">JS</button>
-            <button type="button" data-v="html" aria-pressed="false">HTML</button>
-            <button type="button" data-v="react" aria-pressed="false">React</button>
-          </div>
-          <button class="chip" id="ins-copy" type="button"><code id="ins-code"></code><svg class="icon i-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon i-check" aria-hidden="true"><use href="#i-check"/></svg></button>
-        </div>
-        <div class="ins-block" id="ins-em-block" hidden>
-          <p class="label">Emphasis</p>
-          <div class="seg" id="ins-em" role="group" aria-label="Emphasis">
-            <button type="button" data-v="subtle" aria-pressed="false">Subtle</button>
-            <button type="button" data-v="normal" aria-pressed="true">Normal</button>
-            <button type="button" data-v="strong" aria-pressed="false">Strong</button>
-          </div>
-        </div>
-        <div class="ins-block">
-          <p class="label">Same family</p>
-          <div class="near" id="ins-near"></div>
-        </div>
-        <div class="ins-block">
-          <label class="vol"><span class="label" style="margin:0">Volume</span><input id="volume" type="range" min="0" max="100" value="70"><output id="volume-out" for="volume">70</output></label>
-        </div>
-        <p class="ins-keys"><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> move and play, <kbd>/</kbd> search</p>
-      </aside>
-    </div>
-    </div>
+<section class="part">
+  <div class="no"><i>02</i>Why Sonic</div>
+  <h2>Made to be heard all day.</h2>
+  <p>Press a card to hear what it means.</p>
+  <div class="cards" id="cards">
+    <button class="panel" data-say="click"><span class="pic"><span class="mono">4 kB</span></span><b>Light</b><span>One small file with everything in it, and nothing else to install.</span></button>
+    <button class="panel" data-say="open"><span class="pic"><svg width="132" height="38" viewBox="0 0 132 38"><path d="M2 19c6 0 6-16 12-16s6 32 12 32 6-28 12-28 6 24 12 24 6-19 12-19 6 14 12 14 6-10 12-10 6 6 12 6 6-3 12-3h20"/></svg></span><b>Never recorded</b><span>The browser works out each sound as you press, so there is no file to wait for.</span></button>
+    <button class="panel" data-say="typing"><span class="pic"><svg width="72" height="46" viewBox="0 0 72 46" style="stroke-width:12"><path d="M8 39v0M36 39V25M64 39V7"/></svg></span><b>Polite</b><span>The more often you hear a sound, the softer it is. Typing is the quietest of all.</span></button>
+    <button class="panel" data-say="all"><span class="pic"><span class="dots"><i class="glass"></i><i class="wood"></i><i class="felt"></i><i class="bell"></i></span></span><b>Four materials</b><span>Change one word and the whole set moves from bright glass to soft felt.</span></button>
   </div>
 </section>
-
-<section class="section" id="expression" aria-labelledby="expression-title">
-  <div class="wrap">
-    <div class="section-head">
-      <div>
-        <h2 id="expression-title">Shaped at the moment it plays.</h2>
-      </div>
-      <p>No two strikes are identical, quick repeats land lighter, and three options shape a sound to the moment. Set them below and hear the difference.</p>
+<section class="part" id="start">
+  <div class="no"><i>03</i>Get started</div>
+  <h2>Two steps to your first sound.</h2>
+  <div class="steps">
+    <div>
+      <h3>1. Install it</h3>
+      <div class="panel cmd mono"><span>$</span><button id="cmd" aria-label="Change package manager">npm install sonic-flow</button><button class="icon cp" id="cmdcopy" aria-label="Copy the command"></button></div>
+      <p>Press the command to change package manager.</p>
+      <h3>2. Play something</h3>
+      <p>Use attributes in HTML, or call <code class="tag">play()</code> when your code knows how things went.</p>
     </div>
-    <div class="console">
-      <div class="console-controls">
-        <div class="opt">
-          <div class="opt-head"><h3>Sound</h3></div>
-          <div class="seg" data-opt="name" role="group" aria-label="Sound">
-            <button type="button" data-v="success" aria-pressed="true">success</button>
-            <button type="button" data-v="click" aria-pressed="false">click</button>
-            <button type="button" data-v="toggle-on" aria-pressed="false">toggle-on</button>
-            <button type="button" data-v="notification" aria-pressed="false">notification</button>
-            <button type="button" data-v="error" aria-pressed="false">error</button>
-            <button type="button" data-v="delete" aria-pressed="false">delete</button>
-          </div>
-        </div>
-        <div class="opt">
-          <div class="opt-head"><h3>Emphasis</h3><code class="label">emphasis</code></div>
-          <div class="seg" data-opt="emphasis" role="group" aria-label="Emphasis">
-            <button type="button" data-v="subtle" aria-pressed="false">Subtle</button>
-            <button type="button" data-v="normal" aria-pressed="true">Normal</button>
-            <button type="button" data-v="strong" aria-pressed="false">Strong</button>
-          </div>
-          <p>Subtle drops the extra layers for a secondary action. Strong adds weight for the one that matters.</p>
-        </div>
-        <div class="opt">
-          <div class="opt-head"><h3>Direction</h3><code class="label">direction</code></div>
-          <div class="seg" data-opt="direction" role="group" aria-label="Direction">
-            <button type="button" data-v="back" aria-pressed="false">Back</button>
-            <button type="button" data-v="" aria-pressed="true">None</button>
-            <button type="button" data-v="forward" aria-pressed="false">Forward</button>
-          </div>
-          <p>Leans the pitch a little, so tabs, carousels and undo feel like they move somewhere.</p>
-        </div>
-        <div class="opt">
-          <div class="opt-head"><h3>Input</h3><code class="label">input</code></div>
-          <div class="seg" data-opt="input" role="group" aria-label="Input">
-            <button type="button" data-v="mouse" aria-pressed="true">Mouse</button>
-            <button type="button" data-v="touch" aria-pressed="false">Touch</button>
-            <button type="button" data-v="pen" aria-pressed="false">Pen</button>
-            <button type="button" data-v="keyboard" aria-pressed="false">Keyboard</button>
-          </div>
-          <p>A fingertip lands softer and a pen strikes crisper. <code>bind()</code> reads it from the event for you.</p>
-        </div>
-      </div>
-      <div class="console-stage">
-        <div class="stage-play">
-          <button class="big-play" id="console-play" type="button" aria-label="Play with these settings"><svg aria-hidden="true"><use href="#i-play"/></svg></button>
-          <p>Change any setting and it plays.</p>
-        </div>
-        <canvas class="console-scope" id="console-scope" aria-hidden="true"></canvas>
-        <div class="console-code">
-          <code id="console-code"></code>
-          <button class="copy-btn" type="button" id="console-copy" aria-label="Copy this call"><svg class="icon i-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon i-check" aria-hidden="true"><use href="#i-check"/></svg></button>
-        </div>
-      </div>
-    </div>
+    <div class="panel code"><div class="bar"><div class="tabs" role="tablist" aria-label="File"><button role="tab" aria-controls="code">index.html</button><button role="tab" aria-controls="code">app.js</button></div><button class="icon cp" id="codecopy" aria-label="Copy this file"></button></div><pre id="code" role="tabpanel" tabindex="0"></pre></div>
   </div>
 </section>
-
-<section class="section" id="install" aria-labelledby="install-title">
-  <div class="wrap">
-    <div class="section-head">
-      <div>
-        <h2 id="install-title">Ship sound in under a minute.</h2>
-      </div>
-    </div>
-    <div class="install-grid">
-      <ol class="steps">
-        <li class="step">
-          <h3>Install the package</h3>
-          <div class="step-body">
-            <div class="seg" role="tablist" aria-label="Install method">
-              <button role="tab" type="button" id="it-npm" aria-controls="ip-npm" aria-selected="true">npm</button>
-              <button role="tab" type="button" id="it-yarn" aria-controls="ip-yarn" aria-selected="false" tabindex="-1">yarn</button>
-              <button role="tab" type="button" id="it-pnpm" aria-controls="ip-pnpm" aria-selected="false" tabindex="-1">pnpm</button>
-              <button role="tab" type="button" id="it-cdn" aria-controls="ip-cdn" aria-selected="false" tabindex="-1">CDN</button>
-            </div>
-            <div class="cmd" role="tabpanel" id="ip-npm" aria-labelledby="it-npm">
-              <span class="prompt" aria-hidden="true">$</span><code id="cmd-npm">npm install sonic-flow</code>
-              <button class="copy-btn" type="button" data-copy-from="#cmd-npm" aria-label="Copy npm command"><svg class="icon i-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon i-check" aria-hidden="true"><use href="#i-check"/></svg></button>
-            </div>
-            <div class="cmd" role="tabpanel" id="ip-yarn" aria-labelledby="it-yarn" hidden>
-              <span class="prompt" aria-hidden="true">$</span><code id="cmd-yarn">yarn add sonic-flow</code>
-              <button class="copy-btn" type="button" data-copy-from="#cmd-yarn" aria-label="Copy yarn command"><svg class="icon i-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon i-check" aria-hidden="true"><use href="#i-check"/></svg></button>
-            </div>
-            <div class="cmd" role="tabpanel" id="ip-pnpm" aria-labelledby="it-pnpm" hidden>
-              <span class="prompt" aria-hidden="true">$</span><code id="cmd-pnpm">pnpm add sonic-flow</code>
-              <button class="copy-btn" type="button" data-copy-from="#cmd-pnpm" aria-label="Copy pnpm command"><svg class="icon i-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon i-check" aria-hidden="true"><use href="#i-check"/></svg></button>
-            </div>
-            <div class="code snippet" role="tabpanel" id="ip-cdn" aria-labelledby="it-cdn" hidden>
-              <button class="copy-btn" type="button" data-copy-from="#cmd-cdn" aria-label="Copy script tag"><svg class="icon i-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon i-check" aria-hidden="true"><use href="#i-check"/></svg></button>
-<pre id="cmd-cdn"><span class="tok-c">&lt;!-- No build step: load it as an ES module --&gt;</span>
-&lt;script type=<span class="tok-s">"module"</span>&gt;
-  import { bind } from <span class="tok-s">"https://unpkg.com/sonic-flow@2"</span>;
-  <span class="tok-a">bind</span>();
-&lt;/script&gt;</pre>
-            </div>
-          </div>
-        </li>
-        <li class="step">
-          <h3>Tag your elements</h3>
-          <p class="step-body">Add <code>data-sf-*</code> to anything interactive and call <code>bind()</code> once after the page loads.</p>
-        </li>
-        <li class="step">
-          <h3>Or play on demand</h3>
-          <p class="step-body">Call <code>play("name")</code> from any handler. Names are exactly what you see in the library above.</p>
-        </li>
-      </ol>
-
-      <div class="code">
-        <div class="code-head">
-          <div role="tablist" aria-label="Code example">
-            <button role="tab" type="button" id="ct-html" aria-controls="cp-html" aria-selected="true">HTML</button>
-            <button role="tab" type="button" id="ct-js" aria-controls="cp-js" aria-selected="false" tabindex="-1">JavaScript</button>
-            <button role="tab" type="button" id="ct-react" aria-controls="cp-react" aria-selected="false" tabindex="-1">React</button>
-            <button role="tab" type="button" id="ct-vue" aria-controls="cp-vue" aria-selected="false" tabindex="-1">Vue</button>
-          </div>
-          <button class="copy-btn" type="button" id="code-copy" aria-label="Copy code"><svg class="icon i-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon i-check" aria-hidden="true"><use href="#i-check"/></svg></button>
-        </div>
-<pre role="tabpanel" id="cp-html" aria-labelledby="ct-html" tabindex="0"><span class="tok-c">&lt;!-- Tag any element with a behavior --&gt;</span>
-&lt;button <span class="tok-a">data-sf-press data-sf-release</span>&gt;Save&lt;/button&gt;
-&lt;a href=<span class="tok-s">"/docs"</span> <span class="tok-a">data-sf-hover</span>=<span class="tok-s">"hover-soft"</span>&gt;Docs&lt;/a&gt;
-&lt;input type=<span class="tok-s">"checkbox"</span> <span class="tok-a">data-sf-toggle</span>&gt;
-&lt;button <span class="tok-a">data-sf</span>=<span class="tok-s">"success"</span>&gt;Publish&lt;/button&gt;</pre>
-<pre role="tabpanel" id="cp-js" aria-labelledby="ct-js" tabindex="0" hidden>import { bind, play, setVolume } from <span class="tok-s">"sonic-flow"</span>;
-
-<span class="tok-a">bind</span>();                          <span class="tok-c">// wire every data-sf-* element</span>
-<span class="tok-a">setVolume</span>(0.7);                  <span class="tok-c">// master volume, 0 to 1</span>
-
-<span class="tok-a">play</span>(<span class="tok-s">"success"</span>);                 <span class="tok-c">// at master volume</span>
-<span class="tok-a">play</span>(<span class="tok-s">"error"</span>, { volume: 0.3 });  <span class="tok-c">// quieter, this call only</span></pre>
-<pre role="tabpanel" id="cp-react" aria-labelledby="ct-react" tabindex="0" hidden>import { useEffect } from <span class="tok-s">"react"</span>;
-import { bind, play } from <span class="tok-s">"sonic-flow"</span>;
-
-export default function <span class="tok-a">App</span>() {
-  <span class="tok-a">useEffect</span>(() =&gt; <span class="tok-a">bind</span>(), []);   <span class="tok-c">// bind() returns its cleanup</span>
-
-  async function <span class="tok-a">save</span>() {
-    await saveDraft();
-    <span class="tok-a">play</span>(<span class="tok-s">"success"</span>);              <span class="tok-c">// after it worked, not on click</span>
-  }
-
-  return &lt;button <span class="tok-a">data-sf-press</span> onClick={save}&gt;Save&lt;/button&gt;;
-}</pre>
-<pre role="tabpanel" id="cp-vue" aria-labelledby="ct-vue" tabindex="0" hidden>&lt;script setup&gt;
-import { onMounted, onUnmounted } from <span class="tok-s">"vue"</span>;
-import { bind } from <span class="tok-s">"sonic-flow"</span>;
-
-let unbind;
-<span class="tok-a">onMounted</span>(() =&gt; { unbind = <span class="tok-a">bind</span>(); });
-<span class="tok-a">onUnmounted</span>(() =&gt; unbind());
-&lt;/script&gt;
-
-&lt;template&gt;
-  &lt;button <span class="tok-a">data-sf-press data-sf-release</span>&gt;Save&lt;/button&gt;
-&lt;/template&gt;</pre>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="section" id="api" aria-labelledby="api-title">
-  <div class="wrap">
-    <div class="section-head">
-      <div>
-        <h2 id="api-title">Seven functions. That’s the surface.</h2>
-      </div>
-    </div>
-    <div class="api-grid">
-      <div>
-        <h3 class="label">Functions</h3>
-        <ul class="fn-list" role="list">
-          <li><code>play(name, options?)</code><p>Plays a sound by name. <code>{ volume }</code> (0 to 1) changes that one call. <code>{ emphasis }</code>, <code>{ direction }</code> and <code>{ input }</code> work as shown under Expression; the 26 core sounds respond to emphasis. <code>{ force: true }</code> plays even when the visitor prefers reduced motion; use it only for sounds they asked to hear, like a preview button.</p></li>
-          <li><code>bind(options?)</code><p>Wires every <code>data-sf-*</code> element on the page, including ones added later, and passes the input type along. Calling it again does nothing. It returns a function that removes the listeners, for components that unmount. <code>{ volume }</code> also sets the master volume.</p></li>
-          <li><code>setVolume(value)</code><p>Sets the master volume, from 0 to 1. The default is 0.7.</p></li>
-          <li><code>setPitch(semitones)</code><p>Shifts the tones in every sound up or down, from -24 to 24. 0 is the original pitch.</p></li>
-          <li><code>setEnabled(on)</code><p>Your sound setting. <code>false</code> silences everything. <code>true</code> plays even with reduced motion on, for people who turned sounds on themselves. <code>null</code>, the default, stays silent only when the system asks for reduced motion.</p></li>
-          <li><code>getSounds()</code><p>Returns an array with the name of every sound.</p></li>
-          <li><code>getOutput()</code><p>Returns the master gain node, so you can connect an analyser or a recorder. It creates the audio context, so call it after a click or the first sound. Returns null where there is no Web Audio.</p></li>
-        </ul>
-      </div>
-      <div>
-        <h3 class="label">Attributes</h3>
-        <table class="attrs">
-          <thead><tr><th scope="col">Attribute</th><th scope="col">Plays on</th><th scope="col">Default sound</th></tr></thead>
-          <tbody>
-            <tr><td><code>data-sf-hover</code></td><td>Mouse enter</td><td><code>hover</code></td></tr>
-            <tr><td><code>data-sf-press</code></td><td>Pointer down, Enter or Space</td><td><code>press</code></td></tr>
-            <tr><td><code>data-sf-release</code></td><td>Pointer up, or the key let go</td><td><code>release</code></td></tr>
-            <tr><td><code>data-sf-toggle</code></td><td>Click, matching its on or off state</td><td><code>toggle-on</code> / <code>toggle-off</code></td></tr>
-            <tr><td><code>data-sf-focus</code></td><td>Focus</td><td><code>focus</code></td></tr>
-            <tr><td><code>data-sf-blur</code></td><td>Blur</td><td><code>blur</code></td></tr>
-            <tr><td><code>data-sf="name"</code></td><td>Click</td><td>The named sound</td></tr>
-          </tbody>
-        </table>
-        <p class="note">Hover, press and release take a sound name as their value, for example <code>data-sf-hover="hover-soft"</code>.</p>
-        <p class="note">Sounds stay silent for visitors who have <code>prefers-reduced-motion</code> turned on, unless they turn sounds on in your settings (<code>setEnabled(true)</code>) or you pass <code>{ force: true }</code>. Play an outcome sound after the outcome: <code>success</code> once the save worked, not on the click. Types ship with the package. Loaded from a CDN, the same functions are on <code>window.SonicFlow</code>.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="closing" aria-labelledby="closing-title">
-  <div class="wrap">
-    <h2 id="closing-title">Give your interface a voice worth keeping on.</h2>
-    <div class="hero-actions">
-      <div class="cmd">
-        <span class="prompt" aria-hidden="true">$</span>
-        <code id="close-cmd">npm install sonic-flow</code>
-        <button class="copy-btn" type="button" data-copy-from="#close-cmd" aria-label="Copy install command">
-          <svg class="icon i-copy" aria-hidden="true"><use href="#i-copy"/></svg>
-          <svg class="icon i-check" aria-hidden="true"><use href="#i-check"/></svg>
-        </button>
-      </div>
-      <a class="btn" href="https://github.com/uxasim-rgb/sonic" target="_blank" rel="noopener">
-        <svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>
-        Star on GitHub
-      </a>
-    </div>
-  </div>
-</section>
-
 </main>
-
-<footer class="site-footer">
-  <div class="wrap footer-inner">
-    <p class="footer-brand">
-      <svg class="brand-mark" aria-hidden="true"><use href="#mark"/></svg>
-      <span>Open source under MIT. Designed and built by <a href="https://uxasim.com" target="_blank" rel="noopener">Asim</a>.</span>
-    </p>
-    <nav class="footer-links" aria-label="More from Asim">
-      <a href="https://learn.uxasim.com" target="_blank" rel="noopener">Learn</a>
-      <a href="https://vault.uxasim.com" target="_blank" rel="noopener">Vault</a>
-      <a href="https://uxasim.com" target="_blank" rel="noopener">Portfolio</a>
-      <a href="https://github.com/uxasim-rgb/sonic" target="_blank" rel="noopener">GitHub</a>
-      <a href="https://www.npmjs.com/package/sonic-flow" target="_blank" rel="noopener">npm</a>
-    </nav>
-  </div>
-</footer>
-
-<dialog class="palette" id="palette" aria-label="Find a sound">
-  <div class="pal-search">
-    <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
-    <input id="pal-q" type="text" placeholder="Find a sound by name, family or feel" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="pal-list" aria-autocomplete="list">
-    <button class="switch pal-audition" id="pal-audition" type="button" role="switch" aria-checked="true"><span class="track-ui" aria-hidden="true"></span>Play as I move</button>
-  </div>
-  <ul class="pal-list" id="pal-list" role="listbox" aria-label="Sounds"></ul>
-  <div class="pal-foot">
-    <span><kbd>↑</kbd><kbd>↓</kbd> audition</span>
-    <span><kbd>Enter</kbd> open in library</span>
-    <span><kbd class="mod">Ctrl</kbd><kbd>Enter</kbd> copy</span>
-    <span><kbd>Esc</kbd> close</span>
-  </div>
-</dialog>
-
-<div class="toast-global" id="toast" role="status" aria-live="polite"></div>
-<p class="sr-only" id="announcer" aria-live="polite"></p>
-
-<link rel="modulepreload" href="/src/index.js">
-<link rel="modulepreload" href="/sounds.js">
-<link rel="modulepreload" href="/prints.js">
-<script type="module" src="/app.js"></script>
+<footer><div class="wrap"><span>MIT licensed. Made by <a href="https://uxasim.com">Asim</a>.</span><div><a href="/playground/">Playground</a><a href="/library/">Library</a><a href="https://www.npmjs.com/package/sonic-flow">npm</a><a href="https://github.com/uxasim-rgb/sonic">GitHub</a><a href="/llms.txt">llms.txt</a></div></div></footer>
+<div class="sr" role="status" id="say"></div>
+<script type="module" src="/site/home.js"></script>
 </body>
 </html>

@@ -49,7 +49,7 @@ function flushTimers() {
     fn();
   }
 }
-const { play, bind, getSounds, getOutput, setVolume, setPitch, setEnabled } = await import('../src/index.js');
+const { play, bind, getSounds, getOutput, setVolume, setPitch, setEnabled } = await import('../src/library.js');
 const { SD } = await import('../sounds.js');
 
 // Plays one sound, runs its delayed notes, and returns the nodes it made.
@@ -161,13 +161,13 @@ test("bad settings are ignored, and setEnabled() is the person's own choice", ()
 test('the package stays under its size budget', async () => {
   const { readFileSync } = await import('node:fs');
   const { gzipSync } = await import('node:zlib');
-  const kb = gzipSync(readFileSync(new URL('../src/index.js', import.meta.url))).length / 1024;
-  assert.ok(kb < 25, `src/index.js is ${kb.toFixed(1)} kB gzipped, over the 25 kB budget`);
+  const kb = gzipSync(readFileSync(new URL('../src/library.js', import.meta.url))).length / 1024;
+  assert.ok(kb < 25, `src/library.js is ${kb.toFixed(1)} kB gzipped, over the 25 kB budget`);
 });
 
 test('the TypeScript types list every sound', async () => {
   const { readFileSync } = await import('node:fs');
-  const dts = readFileSync(new URL('../src/index.d.ts', import.meta.url), 'utf8');
+  const dts = readFileSync(new URL('../src/library.d.ts', import.meta.url), 'utf8');
   const typed = [...dts.split('export interface')[0].matchAll(/\| "([^"]+)"/g)].map(m => m[1]);
   assert.deepEqual(typed.sort(), getSounds().sort(), 'src/index.d.ts is out of date');
 });

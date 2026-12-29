@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Playground | Sonic</title>
+<meta name="description" content="Make your own interface sounds from six simple parts, then copy the code or save a WAV.">
+<link rel="canonical" href="https://sonic.uxasim.com/playground/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Sonic">
+<meta property="og:url" content="https://sonic.uxasim.com/playground/">
+<meta property="og:title" content="Playground | Sonic">
+<meta property="og:description" content="Make your own interface sounds from six simple parts, then copy the code or save a WAV.">
+<meta property="og:image" content="https://sonic.uxasim.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Sonic. Quiet sounds for everything you press.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/Favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..600&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
+<script>try{if(localStorage.getItem('sf-mode')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
+<link rel="stylesheet" href="/site/style.css">
+<style>
+.intro{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;padding-top:56px;margin-bottom:28px}
+.intro h1{font-size:34px;line-height:38px;letter-spacing:-1px}.intro p{margin-top:8px;color:var(--muted)}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.bench{min-height:560px}
+.bench .list{display:flex;flex-direction:column;gap:2px}
+.bench .list button{height:30px}
+.list .field{margin-top:6px}.list .btn{justify-content:center;width:100%;height:34px;margin-top:6px;padding:0;color:var(--body)}
+.add{display:flex;gap:6px;flex-wrap:wrap;padding:10px 10px 0}
+.add button{height:30px;padding:0 12px;border-radius:9px;background:color-mix(in srgb,var(--p) 20%,var(--card));font-size:12px;font-weight:500;color:var(--fg);transition:transform .12s}.add button:active{transform:scale(.96)}
+.note{--p:#2f9f9a}.tone{--p:#3f8fd8}.buzz{--p:#8b6fd6}.knock{--p:#c07a3e}.tick{--p:#c9a227}.air{--p:#7f8a94}
+.lanes{position:relative;flex:1;min-height:240px;margin:10px 10px 0;padding:8px 14px;border-radius:12px 12px 0 0;background:var(--well);overflow:hidden}
+.lane{position:relative;height:38px}.lane+.lane{margin-top:4px}
+.lane::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px dashed var(--fill)}
+.block{position:absolute;top:2px;height:34px;min-width:12px;border-radius:9px;background:color-mix(in srgb,var(--p) 30%,var(--card));cursor:grab;touch-action:none}
+.block:active{cursor:grabbing}.block svg{position:absolute;inset:0;width:100%;height:100%;fill:var(--p);stroke:none;opacity:.55;border-radius:9px}
+.block[aria-pressed=true]{box-shadow:0 0 0 2px var(--p)}
+.block>span{position:absolute;left:100%;top:0;margin-left:14px;font:400 11px/34px var(--mono);color:var(--muted);white-space:nowrap;pointer-events:none}
+.block.in>span{left:0;margin-left:10px;color:var(--fg)}
+.grip{position:absolute;right:-7px;top:0;width:16px;height:34px;cursor:ew-resize}.grip::after{content:"";position:absolute;left:4px;top:10px;width:2px;height:14px;border-radius:2px;background:var(--p)}
+.empty{display:grid;place-items:center;height:100%;min-height:220px;font-size:13px;color:var(--muted);text-align:center}
+.out{position:relative;margin:0 10px 10px;padding:6px 14px 4px;border-radius:0 0 12px 12px;background:var(--well);box-shadow:inset 0 1px var(--line)}
+.out canvas{display:block;width:100%;height:76px}
+.rule{display:flex;justify-content:space-between;font:400 10px/18px var(--mono);color:var(--faint)}
+.playbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 12px 12px;font-size:12px;line-height:17px;color:var(--muted)}
+.playbar .solid{display:flex;align-items:center;gap:8px;height:38px;padding:0 18px;border-radius:12px;font-size:13px;flex:none}
+.field input[type=text]{width:130px;height:100%;border:0;background:none;text-align:right;outline:0}
+.seg{display:flex;margin-right:-6px}.seg button{height:26px;padding:0 7px;border-radius:7px;font-size:11.5px;color:var(--muted)}.seg [aria-checked=true]{background:var(--card);color:var(--fg);box-shadow:0 1px 2px rgba(18,18,18,.08)}
+.about{margin:18px 4px 10px;font-size:12px;line-height:17px;color:var(--muted)}.about b{display:block;font-size:12.5px;font-weight:500;color:var(--fg)}
+#inspect{margin-top:6px}
+.rm{display:block;width:100%;height:34px;margin-top:6px;border-radius:12px;font-size:12px;color:var(--muted)}.rm:hover{color:var(--accent)}
+.take{margin-top:28px}.take .bar{padding-left:14px}.take pre{max-height:420px}
+@media(max-width:860px){.intro{display:block}.acts{margin-top:18px}.add button,.acts .btn{height:38px}.bench .list>div:first-child{display:grid;grid-template-columns:1fr 1fr;gap:2px}.bench .list button{height:38px}.seg button{height:34px}.rm{height:42px}.lanes{min-height:200px}}
+</style>
+</head>
+<body>
+<header><nav class="wrap" aria-label="Main">
+  <a class="brand" href="/"><img src="/Favicon.svg" alt="" width="16" height="20">sonic</a>
+  <div class="links">
+    <a href="/playground/" aria-current="page">Playground</a>
+    <a class="opt" href="/library/">Library</a>
+    <button id="mode" aria-label="Switch between light and dark"><svg width="16" height="16" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path fill="currentColor" d="M12 3v18a9 9 0 0 0 0-18z"/></svg></button>
+    <a href="https://github.com/uxasim-rgb/sonic" aria-label="Sonic on GitHub"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .5a11.500 11.500 0 0 0-3.640 22.410c.580.100.790-.250.790-.550v-2.100c-3.200.700-3.880-1.360-3.880-1.360-.520-1.330-1.280-1.690-1.280-1.690-1.040-.710.080-.700.080-.700 1.160.090 1.770 1.190 1.770 1.190 1.030 1.770 2.700 1.260 3.360.960.100-.750.400-1.260.730-1.550-2.550-.290-5.240-1.280-5.240-5.680 0-1.260.450-2.280 1.180-3.090-.120-.290-.510-1.460.110-3.040 0 0 .970-.310 3.160 1.180a11 11 0 0 1 5.760 0c2.190-1.490 3.150-1.180 3.150-1.180.630 1.580.240 2.750.120 3.040.740.810 1.180 1.830 1.180 3.090 0 4.410-2.690 5.380-5.250 5.670.410.360.780 1.060.780 2.130v3.160c0 .310.210.660.790.550A11.500 11.500 0 0 0 12 .5z"/></svg></a>
+    
+  </div>
+</nav></header>
+<main class="wrap">
+<div class="intro">
+  <div><h1>Playground</h1><p>Make your own sounds. Stack a few parts, move them around, take the code.</p></div>
+  <div class="acts"><button class="btn" id="undo">Undo</button><button class="btn" id="redo">Redo</button><button class="btn" id="fresh">Start over</button><button class="btn" id="share">Copy link<span class="cp"></span></button></div>
+</div>
+<div class="app bench">
+  <div><div class="bar"><b>Your sounds</b><small id="count"></small></div><div class="pad list">
+    <div id="list"></div>
+    <div class="field pick go"><span>Add a sound</span><span class="mono">+</span><select id="from" aria-label="Add a sound"></select></div>
+    <button class="btn" id="luck">Surprise me</button>
+  </div></div>
+  <div><div class="bar"><b id="title"></b><small id="ms"></small></div>
+    <div class="add" id="add" role="group" aria-label="Add a part"></div>
+    <div class="lanes" id="lanes"></div>
+    <div class="out"><canvas id="wave"></canvas><div class="rule" id="rule"></div></div>
+    <div class="playbar"><span>Drag a part to move it. Drag its right end to make it longer.</span><button class="solid" id="play"><svg width="11" height="12" viewBox="0 0 11 12"><path fill="currentColor" stroke="none" d="M1 .8v10.400a.6.600 0 0 0 .9.500l8.500-5.200a.6.600 0 0 0 0-1L1.900.3A.6.600 0 0 0 1 .8z"/></svg>Play</button></div>
+  </div>
+  <div><div class="bar"><b>Inspector</b></div><div class="pad">
+    <div class="field"><span>Material</span><div class="mats" role="radiogroup" aria-label="Material"><button type="button" role="radio" class="glass" data-m="glass" aria-label="glass" title="glass"><i></i></button><button type="button" role="radio" class="wood" data-m="wood" aria-label="wood" title="wood"><i></i></button><button type="button" role="radio" class="felt" data-m="felt" aria-label="felt" title="felt"><i></i></button><button type="button" role="radio" class="bell" data-m="bell" aria-label="bell" title="bell"><i></i></button></div></div>
+    <div id="inspect"></div>
+  </div></div>
+</div>
+<div class="panel code take"><div class="bar"><b>Your code</b><div class="acts"><button class="btn" id="wav">Save as WAV</button><button class="btn" id="copycode">Copy code<span class="cp"></span></button></div></div><pre id="code" tabindex="0" aria-label="Your code"></pre></div>
+</main>
+<footer><div class="wrap"><span>MIT licensed. Made by <a href="https://uxasim.com">Asim</a>.</span><div><a href="/playground/">Playground</a><a href="/library/">Library</a><a href="https://www.npmjs.com/package/sonic-flow">npm</a><a href="https://github.com/uxasim-rgb/sonic">GitHub</a><a href="/llms.txt">llms.txt</a></div></div></footer>
+<div class="sr" role="status" id="say"></div>
+<script type="module" src="/site/playground.js"></script>
+</body>
+</html>

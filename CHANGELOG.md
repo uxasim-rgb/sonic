@@ -1,5 +1,18 @@
 # Changelog
 
+## 3.0.0
+
+**Breaking:** `sonic-flow` is now a small set of 16 sounds. The 852 sounds of version 2 moved, unchanged, to `sonic-flow/library`. Change the import and everything works as before.
+
+- 16 new, quieter sounds. The more often one is heard, the softer it is. About 4 kB minified and gzipped.
+- `setTheme()`: glass, wood, felt or bell, with your own `pitch`, `length`, `tone` and `space`.
+- `addSound()` and `getParts()`: sounds of your own, made of six kinds of part.
+- `data-sf-typing` plays a soft tap for each letter.
+- Sounds asked for before the first click are dropped instead of all playing at once later.
+- The audio hardware rests when nothing has played for 20 seconds.
+- A playground on the site to make sounds, share them by link and save them as WAV. The library has its own page at `/library/`.
+- The main import has no default export and no `window.SonicFlow`. The library keeps both.
+
 ## 2.1.0
 
 - `setEnabled(on)`: your own sound setting. `false` silences everything, `true` plays even with reduced motion on, `null` (the default) follows the system.

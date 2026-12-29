@@ -3,7 +3,7 @@
  * Every sound plays through the npm package itself, so the site and the package can't drift apart.
  * The bars everywhere are fingerprints: each sound's real envelope, rendered offline (prints.js).
  */
-import { play, setVolume, getOutput } from './src/index.js';
+import { play, setVolume, getOutput } from './src/library.js';
 import { SD } from './sounds.js';
 import { PRINTS } from './prints.js';
 
@@ -637,7 +637,7 @@ import { PRINTS } from './prints.js';
   $('#ins-link').addEventListener('click', e => copyWithFeedback(e.currentTarget, linkTo(current.id), `Link to ${current.id} copied`));
   $('#kit-copy').addEventListener('click', e => {
     const ids = SD.filter(x => stars.has(x.id)).map(x => x.id);
-    const text = `import { play } from "sonic-flow";\n\n// Your Sonic kit\nexport const kit = {\n${ids.map(id => `  "${id}": () => play("${id}"),`).join('\n')}\n};\n`;
+    const text = `import { play } from "sonic-flow/library";\n\n// Your Sonic kit\nexport const kit = {\n${ids.map(id => `  "${id}": () => play("${id}"),`).join('\n')}\n};\n`;
     copyWithFeedback(e.currentTarget, text, `Copied a kit of ${plural(ids.length, 'sound')}`);
   });
   $('#ins-near').addEventListener('click', e => {

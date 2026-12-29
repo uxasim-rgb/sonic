@@ -1,11 +1,11 @@
 {
   "name": "Sonic",
   "short_name": "Sonic",
-  "description": "852 UI sounds made from code",
+  "description": "Quiet sounds for your interface",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0a0a0a",
-  "theme_color": "#0a0a0a",
+  "background_color": "#fbfaf9",
+  "theme_color": "#fbfaf9",
   "icons": [
     {
       "src": "/favicon-192.png",

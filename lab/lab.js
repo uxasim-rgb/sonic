@@ -1,5 +1,5 @@
 import { play as playOld } from '/lab/v1.js';
-import { play as playNew } from '/src/index.js';
+import { play as playNew } from '/src/library.js';
 import { SD } from '/sounds.js';
 
 // Round 4: the whole library. Old is the live 1.1 library, New is the revamped package.

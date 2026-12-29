@@ -1,46 +1,71 @@
 # Sonic
 
-> 852 UI sounds made from code with the Web Audio API. No audio files, no dependencies. npm package: sonic-flow. MIT, by Asim (https://uxasim.com/).
+> 16 quiet interface sounds in glass, wood, felt or bell, made live with the Web Audio API. About 4 kB, no audio files, no dependencies. npm package: sonic-flow. MIT, by Asim (https://uxasim.com/).
 
-Every sound is synthesized at the moment it plays. The 26 core sounds are struck from glass, wood, felt and bell. The rest are designed from their names: in `meow-soft-pop`, the first word sets pitch, direction, mood and material, the middle word the weight, and the last word how it is played.
+This describes version 3. In version 3 the main import is the small set. The 852 sounds of version 2 are at `sonic-flow/library`.
 
 ## Install
 
-- `npm install sonic-flow`. Types ship with the package; every sound name autocompletes.
-- No bundler: `import { bind } from "https://unpkg.com/sonic-flow@2"` inside a `<script type="module">`. Loaded this way, the functions are also on `window.SonicFlow`.
+- `npm install sonic-flow`. Types ship with the package.
+- No bundler: `import { bind } from "https://unpkg.com/sonic-flow@3"` inside a `<script type="module">`.
 
-## API
+## Sounds
 
-- `play(name, options?)`: plays a sound. Options: `volume` (0 to 1, this call only), `emphasis` ("subtle", "normal", "strong"), `direction` ("forward", "back"), `input` ("mouse", "touch", "pen", "keyboard"), `force` (plays even with reduced motion on).
-- `bind(options?)`: listens for `data-sf-*` attributes on the whole page. Calling again does nothing. Returns a function that removes the listeners. `bind({ volume })` also sets master volume.
-- `setVolume(value)`: master volume, 0 to 1, default 0.7.
-- `setPitch(semitones)`: shifts tones up or down, -24 to 24. Noise-based sounds stay as they are.
-- `setEnabled(on)`: the person's own sound setting. `false` silences everything, `true` plays even with reduced motion on, `null` (default) follows the system.
-- `getSounds()`: every sound name, 852 in all.
-- `getOutput()`: the master GainNode, for an analyser or a recorder. `null` where there is no Web Audio.
+- `click`: pressing a button
+- `typing`: each letter typed
+- `select`: picking from a list
+- `toggle-on`, `toggle-off`: a switch
+- `open`, `close`: a menu or a dialog
+- `page-in`: moving to another view
+- `copy`: copied to the clipboard
+- `undo`: taking a step back
+- `delete`: removing something
+- `loading`: work has started
+- `success`: it worked
+- `warning`: needs a look first
+- `error`: it did not work
+- `notification`: something arrived
+
+## Functions
+
+- `play(name, options?)`: options are `theme`, `volume` (0 to 1), `direction` ("forward", "back"), `pitch`, `length`, `tone`, `space`, and `force` (plays even when sounds are off).
+- `setTheme(name, shape?)`: "glass" (default), "wood", "felt" or "bell". Shape: `pitch` (-12 to 12 semitones), `length` (0.5 to 2), `tone` (-1 soft to 1 bright), `space` (0 to 3).
+- `setVolume(value)`: 0 to 1, default 0.7.
+- `setEnabled(on)`: `false` is silent, `true` plays even with reduced motion on, `null` (default) follows the system.
+- `bind()`: turns on the attributes for the whole page. Returns a function that stops it.
+- `addSound(name, parts, { gain, space })`: adds a sound, or replaces one of the sixteen.
+- `getParts(name)`, `getSounds()`, `getThemes()`.
 
 ## Data attributes
 
-- `data-sf-hover`: mouse enter, default `hover`
-- `data-sf-press`: pointer down, or Enter or Space, default `press`
-- `data-sf-release`: pointer up, or the key let go, default `release`
-- `data-sf-toggle`: click, plays `toggle-on` or `toggle-off` to match `checked`, `aria-checked` or `aria-pressed`
-- `data-sf-focus`, `data-sf-blur`: focus and blur
-- `data-sf="name"`: click, plays the named sound
+- `data-sf="name"`: plays the named sound on click
+- `data-sf-toggle`: on a checkbox, plays `toggle-on` or `toggle-off`
+- `data-sf-typing`: on a text field, plays `typing` for each letter
 
-## Categories
+## Your own sounds
 
-feedback, interaction, notification, system, form, media, gesture, navigation, commerce, social, ai, gaming, status, ambient (50 each); retro 20, arcade 18, nostalgia 16, loops 12, selection 8, progress 10, reward 10, health 10, education 10, devops 10, accessibility 8, iot 10, cinematic 10.
+`addSound("order-sent", [{ part: "note", pitch: 587, length: 200, level: 0.35 }, { part: "note", pitch: 880, start: 80, length: 320, level: 0.35 }], { gain: 0.25 })`
 
-## Notes
+- Every part: `pitch` in hertz (40 to 8000), `start` and `length` in milliseconds, `level` 0 to 1.
+- `note` rings in the chosen material (also `strike`, `fade`). `tone` is a smooth wave and `buzz` a rough one (also `to`, `fade`). `knock` is a low bump, `tick` a tiny tap, `air` moving air (also `to`).
+- The playground at https://sonic.uxasim.com/playground/ writes this code and works out `gain`.
 
-- Sounds respect `prefers-reduced-motion` and stay silent unless `setEnabled(true)` or `force` is used.
-- Play outcome sounds after the outcome: `success` once the save worked, not on the click.
-- Sound should never be the only signal; pair it with something visible.
-- Browser support: Chrome 66+, Firefox 60+, Safari 14.1+, Edge 79+.
+## Full library
+
+- `import { play, bind } from "sonic-flow/library"`: 852 sounds with the version 2 functions, including `setPitch`, `getOutput`, `emphasis`, `data-sf-hover`, `data-sf-press` and `data-sf-release`. Under 25 kB gzipped.
+- Upgrading from version 2: change the import to `sonic-flow/library` and nothing else changes.
+
+## Advice
+
+- Play `success` or `error` once the result is known, not on the click.
+- Give sound to a few moments that matter, not to every control.
+- Sound should never be the only signal; show the result too.
+- Offer a switch in settings and pass it to `setEnabled()`.
+- Works in Chrome 93, Firefox 92, Safari 15.4, Edge 93 and later.
 
 ## Links
 
-- Site and full library: https://sonic.uxasim.com/
+- Site: https://sonic.uxasim.com/
+- Library: https://sonic.uxasim.com/library/
 - Source: https://github.com/uxasim-rgb/sonic
 - npm: https://www.npmjs.com/package/sonic-flow
