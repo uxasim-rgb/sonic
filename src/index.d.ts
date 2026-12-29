@@ -86,5 +86,7 @@ export function getSounds(): string[];
 export function getThemes(): Theme[];
 /** How loud each sound is next to success, in dB. */
 export const LEVEL: Record<SoundName, number>;
+/** Echo of the sounds that have less than the usual 1. */
+export const SPACE: { click: number; typing: number };
 /** Renders a sound, or a list of parts, to an audio buffer. */
 export function render(sound: string | Part[], theme?: Theme, seconds?: number, shape?: Shape, options?: SoundOptions): Promise<AudioBuffer>;

@@ -26,6 +26,8 @@ export const LEVEL = {
   open: -6, close: -6, copy: -6, undo: -6, 'page-in': -6, delete: -5,
   warning: -1, success: 0, error: 0, notification: 0,
 };
+// Echo, as a multiple of the material's own. The sounds heard most get very little, so quick ones never blur together.
+export const SPACE = { click: .25, typing: .15 };
 const OFTEN = new Set(['typing', 'click', 'select', 'toggle-on', 'toggle-off']);
 
 let live = null, cur = null, T = THEMES.glass, lean = 1, soft = 1;
@@ -146,7 +148,7 @@ const known = name => added.has(name) || Object.hasOwn(SOUNDS, name);
 function strike(g, name, id, amount, own, made = added.get(name)) {
   const keep = [cur, T], voice = g.ctx.createGain(), send = g.ctx.createGain();
   T = { ...THEMES[id], ...own, modes: MODES[id] }; T.atk *= 2 ** -T.tone;
-  voice.gain.value = amount * (made ? made.gain : GAIN[id][name]); send.gain.value = T.room * T.space * (made?.space ?? 1);
+  voice.gain.value = amount * (made ? made.gain : GAIN[id][name]); send.gain.value = T.room * T.space * (made ? made.space : SPACE[name] ?? 1);
   // Soft also means darker: the top is taken off before the sound leaves.
   const lp = g.ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = -3; lp.frequency.value = 9000 * 2 ** (Math.min(0, T.tone) * 2.6);
   voice.connect(lp); lp.connect(g.bus); lp.connect(send); send.connect(g.room);

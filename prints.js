@@ -1,5 +1,5 @@
 /*
- * Sonic fingerprints: each sound's real envelope, rendered offline from src/index.js.
+ * Sonic fingerprints: each sound's real envelope, rendered offline from src/library.js.
  * One entry per sound, in sounds.js order: [id, ring time in ms (down to -50 dB), 48 levels].
  * Each level is one base36 character, 0 (-54 dB or quieter) to z (the peak).
  * Regenerate after changing sounds: render each one with bench/bench.js render().

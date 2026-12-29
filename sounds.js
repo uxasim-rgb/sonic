@@ -1,7 +1,7 @@
 /*
  * Sonic: the catalog behind the sonic.uxasim.com library.
  * One entry per sound: id (the name passed to play()), cat (category) and d (description).
- * The sounds themselves live in the npm package, src/index.js. Ids must match its names; npm test checks.
+ * The sounds themselves live in the npm package, src/library.js. Ids must match its names; npm test checks.
  */
 export const SD = [
 {id:'success',cat:'feedback',d:'Rising C E G on a felt mallet, in a small room'},

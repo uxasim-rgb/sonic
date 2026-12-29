@@ -1,4 +1,4 @@
-import { addSound, play, setTheme, getParts, getSounds, render } from '/src/index.js';
+import { addSound, play, setTheme, getParts, getSounds, render, SPACE } from '/src/index.js';
 import { $, $$, store, MATS, COLORS, copy, roving, mark, wave, heard, esc, lines } from '/site/ui.js';
 
 // ---- the six parts ----
@@ -22,7 +22,7 @@ const say = (hz, part) => part === 'tick' || part === 'air' ? hz < 1000 ? `${Mat
 const slug = t => String(t).toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 32);
 const free = (name, skip) => { let n = name, i = 2; while (set.sounds.some(s => s !== skip && s.name === n)) n = `${name}-${i++}`; return n; };
 const usual = name => ['typing', 'click', 'select', 'toggle-on', 'toggle-off'].includes(name) ? 'All day' : ['success', 'warning', 'error', 'notification'].includes(name) ? 'Rarely' : 'Often';
-const from = name => ({ name, often: usual(name), space: 1, parts: getParts(name).map(p => p.part === 'tick' ? { ...p, pitch: p.pitch || 2637.02, length: p.length || 6 } : p) });
+const from = name => ({ name, often: usual(name), space: SPACE[name] ?? 1, parts: getParts(name).map(p => p.part === 'tick' ? { ...p, pitch: p.pitch || 2637.02, length: p.length || 6 } : p) });
 const starter = () => ({ mat: 'glass', sounds: ['click', 'select', 'success', 'error'].map(from) });
 // Anything loaded from a link or from storage goes through the engine's own checks first.
 function tidy(raw) {

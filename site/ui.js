@@ -1,4 +1,4 @@
-// Shared by the home page and the playground: small helpers, light and dark, copying, and drawing a sound.
+// Shared by every page: small helpers, light and dark, copying, and drawing a sound.
 export const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 export const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch { return null; } };
 export const MATS = ['glass', 'wood', 'felt', 'bell'];
@@ -42,6 +42,7 @@ export function wave(canvas) {
       for (let i = 0; i < n; i++) { let m = 0; for (let j = 480 + i * step | 0; j < 480 + (i + 1) * step; j++) m = Math.max(m, Math.abs(d[j] || 0)); peaks.push(m); }
       const top = Math.max(...peaks) || 1; peaks = peaks.map(v => v / top); paint();
     },
+    bars(list, ms, c) { peaks = list; span = ms; color = c; paint(); },
     play() { from = performance.now(); paint(); }, watch(f) { watch = f; },
   };
 }
