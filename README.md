@@ -5,6 +5,7 @@ Quiet sounds for your interface. Sixteen of them, in glass, wood, felt or bell, 
 [![Live demo](https://img.shields.io/badge/demo-sonic.uxasim.com-d63400?style=flat-square)](https://sonic.uxasim.com/)
 [![npm](https://img.shields.io/npm/v/sonic-flow?style=flat-square&color=d63400)](https://www.npmjs.com/package/sonic-flow)
 [![License](https://img.shields.io/badge/license-MIT-d63400?style=flat-square)](./LICENSE)
+[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/uxasim-rgb/sonic)
 
 **[Hear them](https://sonic.uxasim.com/)** · **[Make your own](https://sonic.uxasim.com/playground/)** · **[Full library of 852](https://sonic.uxasim.com/library/)**
 
