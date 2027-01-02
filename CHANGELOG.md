@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.1.0
+
+- `play()` option `touch`: `"soft"` is a little gentler, `"firm"` is brighter and louder. The default is `"normal"`.
+- Sounds with more than one note take their time. Each note rings longer and the next one waits a little more. `click`, `typing` and `select` are as quick as before, and every sound is as loud as before.
+- The playground has a Touch control.
+
 ## 3.0.0
 
 **Breaking:** `sonic-flow` is now a small set of 16 sounds. The 852 sounds of version 2 moved, unchanged, to `sonic-flow/library`. Change the import and everything works as before.

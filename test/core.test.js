@@ -44,6 +44,13 @@ test('pitch, length and tone shape a sound, and nonsense is ignored', () => {
   core.setTheme('wood', { pitch: NaN, length: 'long', tone: 99 }); notes = 0; core.play('error', { pitch: 1e9 }); assert.ok(notes > 0);
   core.setTheme('glass');
 });
+test('soft and firm touch play, and an unknown touch is just normal', () => {
+  const Gain = FakeContext.prototype.createGain, made = []; FakeContext.prototype.createGain = () => { const g = Gain(); made.push(g); return g; };
+  const loud = touch => { made.length = 0; core.play('success', { touch }); return made[0].gain.value; }, normal = loud();
+  assert.ok(loud('soft') < normal && loud('firm') > normal);
+  for (const t of ['normal', 'constructor', null, 3]) assert.equal(loud(t), normal);
+  FakeContext.prototype.createGain = Gain;
+});
 test('a sound of your own plays, and broken parts are dropped or tamed', () => {
   core.addSound('order-sent', [{ part: 'note', pitch: 600, length: 90 }, { part: 'constructor' }, null, { part: 'tone', pitch: Infinity, to: -5, start: 1e9 }], { gain: 99 });
   assert.equal(core.getParts('order-sent').length, 2); assert.ok(core.getParts('order-sent')[1].start <= 2000);

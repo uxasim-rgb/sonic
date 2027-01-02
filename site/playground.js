@@ -59,14 +59,14 @@ async function gain(s) {
 }
 
 // ---- hearing it ----
-const view = wave($('#wave')); let turn = 0, span = 500;
+const view = wave($('#wave')); let turn = 0, span = 500, touch = 'normal';
 async function hear(sound) {
-  const mine = ++turn, s = cur(), g = await gain(s), buffer = await render(s.parts, set.mat, Math.max(span, 400) / 1000 + .6, undefined, { gain: g, space: s.space }); if (mine !== turn) return;
+  const mine = ++turn, s = cur(), g = await gain(s), buffer = await render(s.parts, set.mat, Math.max(span, 400) / 1000 + .6, undefined, { gain: g, space: s.space, touch }); if (mine !== turn) return;
   setTheme(set.mat); addSound('_now', s.parts, { gain: g, space: s.space }); view.show(buffer, span, COLORS[s.name] || '#2f9f9a'); $('#ms').textContent = s.parts.length ? `${heard(buffer)} ms` : '';
-  if (sound && s.parts.length) { play('_now', { force: true }); view.play(); } code();
+  if (sound && s.parts.length) { play('_now', { force: true, touch }); view.play(); } code();
 }
 // Pressing a part plays that part alone.
-async function solo(p) { const g = await gain(cur()); addSound('_part', [{ ...p, start: 0 }], { gain: g, space: cur().space }); play('_part', { force: true }); }
+async function solo(p) { const g = await gain(cur()); addSound('_part', [{ ...p, start: 0 }], { gain: g, space: cur().space }); play('_part', { force: true, touch }); }
 
 // ---- drawing the page ----
 const shapeOf = p => { let d = 'M0 34'; for (let i = 0; i <= 20; i++) { const t = i / 20, f = p.part === 'air' ? Math.sin(Math.PI * Math.min(1, t * 1.1)) : Math.min(1, t * p.length / (p.fade || 1)) * Math.exp(-3.2 * t); d += `L${i * 5} ${(34 - 30 * f * Math.min(1, .35 + p.level)).toFixed(1)}`; } return d + 'L100 34z'; };
@@ -108,7 +108,7 @@ let text = '', writing = 0;
 async function code() {
   const mine = ++writing, out = [`import { addSound, play, setTheme } from 'sonic-flow'`, '', `setTheme('${set.mat}')`];
   for (const s of set.sounds) if (s.parts.length) out.push('', `addSound('${s.name}', [`, ...s.parts.map(line), `], { gain: ${await gain(s)}${s.space !== 1 ? `, space: ${short(s.space)}` : ''} })`);
-  if (mine !== writing) return; out.push('', `play('${cur().name}')`); text = out.join('\n'); $('#code').innerHTML = lines(esc(text).replace(/'[^'\n]*'/g, '<b>$&</b>'));
+  if (mine !== writing) return; out.push('', `play('${cur().name}'${touch === 'normal' ? '' : `, { touch: '${touch}' }`})`); text = out.join('\n'); $('#code').innerHTML = lines(esc(text).replace(/'[^'\n]*'/g, '<b>$&</b>'));
 }
 
 // ---- your sounds ----
@@ -162,6 +162,8 @@ inspect.addEventListener('change', e => {
 });
 inspect.addEventListener('keydown', e => { if (e.target.id === 'rename' && e.key === 'Enter') e.target.blur(); const o = e.target.dataset.often, d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!o || !d) return; e.preventDefault(); const l = Object.keys(OFTEN); cur().often = l[(l.indexOf(o) + d + 3) % 3]; commit(); });
 inspect.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.often) { cur().often = b.dataset.often; commit(); } else if (b.id === 'cut') cut(); else if (b.id === 'drop') { set.sounds.splice(at, 1); at = Math.max(0, at - 1); sel = 0; commit(); } });
+// How hard you play it. The sound itself stays the same, so this is not part of the set.
+roving($('#touch'), b => { touch = b.dataset.t; mark($('#touch'), x => x === b, 'aria-checked'); hear(true); });
 roving($('.mats'), b => { set.mat = b.dataset.m; commit(); });
 
 // ---- the rest ----
@@ -176,7 +178,7 @@ $('#copycode').addEventListener('click', e => copy(e.currentTarget, text, play))
 $('#share').addEventListener('click', e => copy(e.currentTarget, `${location.origin}${location.pathname}#s=${pack(set)}`, play));
 $('#wav').addEventListener('click', async () => {
   const s = cur(); if (!s.parts.length) return;
-  const b = await render(s.parts, set.mat, end(s) / 1000 + 1.2, undefined, { gain: await gain(s), space: s.space }), l = b.getChannelData(0), r = b.getChannelData(1);
+  const b = await render(s.parts, set.mat, end(s) / 1000 + 1.2, undefined, { gain: await gain(s), space: s.space, touch }), l = b.getChannelData(0), r = b.getChannelData(1);
   let n = l.length; while (n > 480 && Math.abs(l[n - 1]) < 1e-4 && Math.abs(r[n - 1]) < 1e-4) n--;
   const v = new DataView(new ArrayBuffer(44 + n * 4)), word = (o, t) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
   word(0, 'RIFF'); v.setUint32(4, 36 + n * 4, true); word(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 2, true); v.setUint32(24, 48000, true); v.setUint32(28, 192000, true); v.setUint16(32, 4, true); v.setUint16(34, 16, true); word(36, 'data'); v.setUint32(40, n * 4, true);

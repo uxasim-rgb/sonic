@@ -81,6 +81,7 @@ play("success");
 play("success", { theme: "bell" });    // this call only
 play("copy", { volume: 0.4 });         // 0 to 1, this call only
 play("page-in", { direction: "back" }); // leans the pitch down; "forward" leans it up
+play("delete", { touch: "firm" });     // brighter and louder; "soft" is a little gentler
 play("click", { force: true });        // even when sounds are off, for a preview button
 ```
 

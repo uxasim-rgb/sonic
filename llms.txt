@@ -28,7 +28,7 @@ This describes version 3. In version 3 the main import is the small set. The 852
 
 ## Functions
 
-- `play(name, options?)`: options are `theme`, `volume` (0 to 1), `direction` ("forward", "back"), `pitch`, `length`, `tone`, `space`, and `force` (plays even when sounds are off).
+- `play(name, options?)`: options are `theme`, `volume` (0 to 1), `direction` ("forward", "back"), `touch` ("soft" a little gentler, "normal" the default, "firm" brighter and louder), `pitch`, `length`, `tone`, `space`, and `force` (plays even when sounds are off).
 - `setTheme(name, shape?)`: "glass" (default), "wood", "felt" or "bell". Shape: `pitch` (-12 to 12 semitones), `length` (0.5 to 2), `tone` (-1 soft to 1 bright), `space` (0 to 3).
 - `setVolume(value)`: 0 to 1, default 0.7.
 - `setEnabled(on)`: `false` is silent, `true` plays even with reduced motion on, `null` (default) follows the system.

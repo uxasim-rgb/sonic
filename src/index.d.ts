@@ -21,7 +21,10 @@ export type SoundName =
 /** What the sounds are made of. */
 export type Theme = "glass" | "wood" | "felt" | "bell";
 
-/** Your own touch on every sound. */
+/** How hard a sound is touched. */
+export type Touch = "soft" | "normal" | "firm";
+
+/** How you shape every sound. */
 export interface Shape {
   /** Semitones, -12 to 12. Default 0. */
   pitch?: number;
@@ -37,6 +40,8 @@ export interface PlayOptions extends Shape {
   theme?: Theme;
   /** 0 to 1, for this call only. Replaces the volume you set. */
   volume?: number;
+  /** How hard it is touched. Firm is brighter and louder, soft is rounder and quieter. Default "normal". */
+  touch?: Touch;
   /** Leans the pitch up a little for forward, down for back. */
   direction?: "forward" | "back";
   /** Plays even when sounds are off. For a sound the person asked to hear, like a preview. */
@@ -89,4 +94,4 @@ export const LEVEL: Record<SoundName, number>;
 /** Echo of the sounds that have less than the usual 1. */
 export const SPACE: { click: number; typing: number };
 /** Renders a sound, or a list of parts, to an audio buffer. */
-export function render(sound: string | Part[], theme?: Theme, seconds?: number, shape?: Shape, options?: SoundOptions): Promise<AudioBuffer>;
+export function render(sound: string | Part[], theme?: Theme, seconds?: number, shape?: Shape, options?: SoundOptions & { touch?: Touch }): Promise<AudioBuffer>;

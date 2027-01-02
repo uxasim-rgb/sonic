@@ -1,6 +1,6 @@
 {
   "name": "sonic-flow",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "description": "16 quiet interface sounds in glass, wood, felt and bell, made live with the Web Audio API. About 4 kB, no audio files, no dependencies. Add your own, or import the full library of 852.",
   "main": "src/index.js",
   "module": "src/index.js",

@@ -19,7 +19,7 @@ const THEMES = {
 };
 
 // Measured gains: they put every sound on its loudness target in every material.
-const GAIN = /*GAIN*/{"glass":{"click":0.891,"typing":0.501,"select":0.339,"toggle-on":0.14,"toggle-off":0.135,"open":0.218,"close":0.234,"page-in":0.242,"copy":0.295,"undo":0.184,"delete":0.245,"success":0.266,"warning":0.324,"error":0.302,"loading":0.281,"notification":0.308},"wood":{"click":1.274,"typing":0.716,"select":0.646,"toggle-on":0.226,"toggle-off":0.229,"open":0.347,"close":0.372,"page-in":0.398,"copy":0.479,"undo":0.272,"delete":0.327,"success":0.385,"warning":0.507,"error":0.417,"loading":0.442,"notification":0.457},"felt":{"click":0.966,"typing":0.531,"select":0.403,"toggle-on":0.162,"toggle-off":0.16,"open":0.266,"close":0.26,"page-in":0.276,"copy":0.359,"undo":0.202,"delete":0.221,"success":0.302,"warning":0.364,"error":0.313,"loading":0.327,"notification":0.384},"bell":{"click":0.725,"typing":0.447,"select":0.282,"toggle-on":0.11,"toggle-off":0.117,"open":0.18,"close":0.191,"page-in":0.207,"copy":0.269,"undo":0.159,"delete":0.216,"success":0.224,"warning":0.263,"error":0.266,"loading":0.224,"notification":0.269}}/*END*/;
+const GAIN = /*GAIN*/{"glass":{"click":0.891,"typing":0.501,"select":0.339,"toggle-on":0.124,"toggle-off":0.119,"open":0.19,"close":0.201,"page-in":0.218,"copy":0.258,"undo":0.175,"delete":0.22,"success":0.254,"warning":0.271,"error":0.257,"loading":0.235,"notification":0.293},"wood":{"click":1.274,"typing":0.716,"select":0.646,"toggle-on":0.194,"toggle-off":0.197,"open":0.309,"close":0.321,"page-in":0.343,"copy":0.422,"undo":0.254,"delete":0.295,"success":0.37,"warning":0.416,"error":0.349,"loading":0.366,"notification":0.414},"felt":{"click":0.966,"typing":0.531,"select":0.403,"toggle-on":0.144,"toggle-off":0.142,"open":0.23,"close":0.228,"page-in":0.247,"copy":0.316,"undo":0.195,"delete":0.205,"success":0.295,"warning":0.308,"error":0.273,"loading":0.275,"notification":0.357},"bell":{"click":0.725,"typing":0.447,"select":0.282,"toggle-on":0.096,"toggle-off":0.1,"open":0.159,"close":0.164,"page-in":0.185,"copy":0.239,"undo":0.142,"delete":0.19,"success":0.219,"warning":0.211,"error":0.225,"loading":0.183,"notification":0.248}}/*END*/;
 // Targets in dB below success. The more often a sound is heard, the softer it is.
 export const LEVEL = {
   typing: -16, select: -12, 'toggle-on': -12, 'toggle-off': -12, click: -8, loading: -8,
@@ -28,6 +28,8 @@ export const LEVEL = {
 };
 // Echo, as a multiple of the material's own. The sounds heard most get very little, so quick ones never blur together.
 export const SPACE = { click: .25, typing: .15 };
+// How hard it is touched: [tone, volume]. A firmer touch is brighter as well as louder, a softer one rounder and quieter.
+const TOUCH = { soft: [-.25, .82], firm: [.75, 1.45] };
 const OFTEN = new Set(['typing', 'click', 'select', 'toggle-on', 'toggle-off']);
 
 let live = null, cur = null, T = THEMES.glass, lean = 1, soft = 1;
@@ -126,28 +128,29 @@ const SOUNDS = {
   click: [clean({ part: 'tick', level: .8 }), K(240, 0, 40, .3), N(587.33, 0, 70, .3, 0)],
   typing: [N(880, 0, 40, .3, 1.1)],
   select: [N(1046.5, 0, 110, .4), K(330, 0, 30, .12)],
-  'toggle-on': [N(659.25, 0, 100, .3), N(987.77, 50, 170, .38)],
-  'toggle-off': [N(987.77, 0, 80, .28), N(659.25, 50, 170, .4)],
-  open: [A(420, 1500, 150, .22), N(523.25, 10, 220, .24, .2), N(783.99, 70, 340, .32, .2)],
-  close: [A(1400, 420, 120, .2), N(523.25, 0, 140, .26, .2), N(349.23, 60, 240, .4, .3)],
-  'page-in': [A(600, 1100, 100, .1), N(440, 0, 160, .34, .4), N(587.33, 60, 220, .38, .4)],
-  copy: [N(783.99, 0, 100, .42), N(783.99, 85, 200, .3)],
-  undo: [N(587.33, 0, 130, .3, .4), N(493.88, 70, 180, .35, .4), N(392, 140, 230, .4, .4)],
-  delete: [N(329.63, 0, 100, .3), N(246.94, 70, 200, .42), K(130, 70, 80, .35)],
-  success: [N(523.25, 0, 400, .3, .4), N(659.25, 70, 500, .33, .4), N(783.99, 140, 600, .36, .4)],
-  warning: [N(440, 0, 200, .4), N(587.33, 0, 160, .16, 0), N(440, 160, 300, .4), N(587.33, 160, 160, .16, 0)],
-  error: [N(293.66, 0, 160, .4), K(140, 0, 60, .25), N(220, 110, 300, .46), N(233.08, 110, 200, .16, 0)],
-  loading: [N(587.33, 0, 180, .3, .25), N(698.46, 130, 180, .26, .25), N(880, 260, 180, .22, .25)],
-  notification: [N(783.99, 0, 450, .34, .4), N(1174.66, 110, 700, .3, .3)],
+  'toggle-on': [N(659.25, 0, 125, .3), N(987.77, 56, 212, .38)],
+  'toggle-off': [N(987.77, 0, 100, .28), N(659.25, 56, 212, .4)],
+  open: [A(420, 1500, 188, .22), N(523.25, 11, 275, .24, .2), N(783.99, 79, 425, .32, .2)],
+  close: [A(1400, 420, 150, .2), N(523.25, 0, 175, .26, .2), N(349.23, 68, 300, .4, .3)],
+  'page-in': [A(600, 1100, 125, .1), N(440, 0, 200, .34, .4), N(587.33, 68, 275, .38, .4)],
+  copy: [N(783.99, 0, 125, .42), N(783.99, 96, 250, .3)],
+  undo: [N(587.33, 0, 195, .3, .4), N(493.88, 88, 270, .35, .4), N(392, 175, 345, .4, .4)],
+  delete: [N(329.63, 0, 125, .3), N(246.94, 79, 250, .42), K(130, 79, 100, .35)],
+  success: [N(523.25, 0, 600, .3, .4), N(659.25, 88, 700, .33, .4), N(783.99, 175, 800, .36, .4)],
+  warning: [N(440, 0, 300, .4), N(587.33, 0, 240, .16, 0), N(440, 200, 450, .4), N(587.33, 200, 240, .16, 0)],
+  error: [N(293.66, 0, 240, .4), K(140, 0, 90, .25), N(220, 138, 450, .46), N(233.08, 138, 300, .16, 0)],
+  loading: [N(587.33, 0, 270, .3, .25), N(698.46, 162, 270, .26, .25), N(880, 325, 270, .22, .25)],
+  notification: [N(783.99, 0, 675, .34, .4), N(1174.66, 138, 850, .3, .3)],
 };
 // Sounds heard often change a little each time. Typing also moves between a few pitches.
 const WOBBLE = { click: .015, typing: .01, select: .004 }, KEYS = [1, 1.1225, 1.1892, 1.3348, .8909];
 const added = new Map();
 const known = name => added.has(name) || Object.hasOwn(SOUNDS, name);
 
-function strike(g, name, id, amount, own, made = added.get(name)) {
+function strike(g, name, id, amount, own, made = added.get(name), touch) {
   const keep = [cur, T], voice = g.ctx.createGain(), send = g.ctx.createGain();
-  T = { ...THEMES[id], ...own, modes: MODES[id] }; T.atk *= 2 ** -T.tone;
+  const [tone, loud] = Object.hasOwn(TOUCH, touch ?? '') ? TOUCH[touch] : [0, 1];
+  T = { ...THEMES[id], ...own, modes: MODES[id] }; T.atk *= 2 ** -(T.tone + Math.min(0, tone)); T.tone = Math.max(-1, Math.min(1, T.tone + tone)); amount *= loud;
   voice.gain.value = amount * (made ? made.gain : GAIN[id][name]); send.gain.value = T.room * T.space * (made ? made.space : SPACE[name] ?? 1);
   // Soft also means darker: the top is taken off before the sound leaves.
   const lp = g.ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = -3; lp.frequency.value = 9000 * 2 ** (Math.min(0, T.tone) * 2.6);
@@ -174,7 +177,7 @@ export function play(name, o = {}) {
     sounding[name]?.gain.setTargetAtTime(0, t, .012);
     lean = o.direction === 'forward' ? 1.05 : o.direction === 'back' ? .95 : 1; soft = OFTEN.has(name) ? vary(.9, .15) : 1;
     const amount = (Number.isFinite(o.volume) ? Math.max(0, Math.min(1, o.volume)) : volume) * (OFTEN.has(name) && since < .2 ? .75 : 1);
-    try { sounding[name] = strike(live, name, THEMES[o.theme] ? o.theme : theme, amount, shape(o, mine)); } finally { lean = soft = 1; }
+    try { sounding[name] = strike(live, name, THEMES[o.theme] ? o.theme : theme, amount, shape(o, mine), undefined, o.touch); } finally { lean = soft = 1; }
     // Rest the audio hardware when nothing has played for a while.
     clearTimeout(idle); idle = setTimeout(() => ctx.suspend?.().catch(() => {}), 20000);
   };
@@ -209,6 +212,6 @@ export function bind() {
 /** Renders one sound, or a list of parts, to a buffer. For measuring, drawing and saving. */
 export function render(sound, id = theme, seconds = 3, own, options) {
   const ctx = new OfflineAudioContext(2, 48000 * seconds, 48000);
-  strike({ ...graph(ctx), at: .01 }, sound, id, .7, shape(own), typeof sound === 'string' ? undefined : make(sound, options));
+  strike({ ...graph(ctx), at: .01 }, sound, id, .7, shape(own), typeof sound === 'string' ? undefined : make(sound, options), options?.touch);
   return ctx.startRendering();
 }
